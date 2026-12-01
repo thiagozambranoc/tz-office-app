@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="TZ OFFICE">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-180.png">
-<script src="supabase.js?v=20261201134808"></script>
-<script src="app.js?v=20261201134808"></script>
+<script src="supabase.js?v=20261201135541"></script>
+<script src="app.js?v=20261201135541"></script>
 <title>TZ OFFICE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -269,7 +269,8 @@ let agAtual=null,ultimaResp='',conversa=[];
 
 /* ---------- atividade (estado dos neurônios) ---------- */
 const VIVO=15*60*1000;
-const estaAtivo=id=>{const a=ativ[id];return !!(a&&a.estado==='ativo'&&Date.now()-(a.inicio||0)<VIVO)};
+const VIVO_AG={editor:90*60*1000};
+const estaAtivo=id=>{const a=ativ[id];return !!(a&&a.estado==='ativo'&&Date.now()-(a.inicio||0)<(VIVO_AG[id]||VIVO))};
 let filaEscrita=Promise.resolve();
 function gravarAtiv(id,mud){
   const atual=ativ[id]||{estado:'ocioso',log:[]};
