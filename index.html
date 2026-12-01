@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TZ OFFICE">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<script src="supabase.js?v=20261201133216"></script>
+<script src="app.js?v=20261201133216"></script>
+<title>TZ OFFICE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sala de comando futurista de uma operação de conteúdo
+   IDEA: um sistema solar de IA: o orquestrador é a estrela, os agentes são planetas de luz em órbita
+   PICTURE: esferas de pontos luminosos em órbitas tracejadas 3D, raio rosa até o agente que trabalha, cartões de status embaixo
+   COLOUR and TYPE: índigo profundo #0d0b2e, violeta #6c4dff, dourado #ffd84d, rosa ativo #ff3d9a; Orbitron + Inter
+   LAYOUT: barra, cosmos em tela cheia, grade de cartões de status, páginas de agente em vidro */
+:root{color-scheme:dark;--bg:#000;--bg2:#15100a;--card:rgba(255,190,70,.07);--line:rgba(255,200,90,.30);--ink:#fbf4e4;--mut:#c8b68c;--vi:#e0a63a;--gold:#ffd84d;--hot:#ff3d9a;--cy:#7fe7ff;--ok:#7bf1a8;--warn:#ffc94d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#000;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Orbitron,"Space Grotesk",sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:.02em}
+h1{font-size:clamp(24px,3.4vw,38px)}h2{font-size:22px;margin-bottom:12px}h3{font-size:16px}
+a{color:var(--gold)}
+.band{padding:clamp(16px,3vw,32px) max(4vw,16px);max-width:1240px;margin:0 auto}
+header.band{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:end;justify-content:space-between;padding-bottom:6px}
+.sub{color:var(--mut);margin:6px 0 0}
+nav{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .in{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:0 auto;padding:8px max(4vw,16px)}
+nav a{flex:none;padding:10px 16px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center}
+nav a.on{background:linear-gradient(90deg,#ffe08a,#e0a63a);color:#1a1205;box-shadow:0 0 22px rgba(255,200,80,.45)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(100%,600px)}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;backdrop-filter:blur(6px)}
+.kpi b{display:block;font:700 clamp(22px,2.8vw,30px)/1 "Space Grotesk",sans-serif;color:var(--gold)}
+.kpi span{font-size:13px;color:var(--mut)}
+.view{display:none}.view.on{display:block}
+/* cosmos */
+#v-central.band{max-width:none;padding-left:0;padding-right:0}
+.cosmos{position:relative;height:clamp(400px,min(78vh,108vw),780px);user-select:none;overflow:hidden}
+.cosmos canvas{position:absolute;inset:0;width:100%;height:100%}
+.alvo{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:none;border:0;padding:0;cursor:pointer;color:transparent}
+.alvo:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.dica{position:absolute;left:max(4vw,16px);bottom:10px;font-size:13px;color:var(--mut)}
+.etq{position:absolute;transform:translate(-50%,-50%);pointer-events:none;background:rgba(24,17,6,.94);border:1.5px solid rgba(255,210,120,.7);color:#fff;font:600 14px Inter,sans-serif;padding:6px 14px;border-radius:10px;white-space:nowrap;box-shadow:0 0 22px rgba(255,61,154,.45);max-width:min(80vw,420px);overflow:hidden;text-overflow:ellipsis;display:none}
+.status{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px;max-width:1240px;margin:0 auto;padding:6px max(4vw,16px) 0}
+.sc{display:grid;grid-template-columns:132px minmax(0,1fr);gap:10px;align-items:center;text-align:left;background:linear-gradient(180deg,rgba(255,200,80,.13),rgba(255,160,40,.04));border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);min-height:68px;font:500 14px/1.3 Inter,sans-serif;cursor:pointer}
+.sc b{font:800 13px/1.15 Orbitron,sans-serif;color:var(--gold);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere}
+.sc.on{border-color:var(--hot);box-shadow:0 0 18px rgba(255,61,154,.45)}
+.sc:hover{border-color:rgba(255,215,130,.75)}
+.sc:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.feedbox{max-width:1240px;margin:14px auto 0;padding:0 max(4vw,16px)}
+.fila{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;backdrop-filter:blur(6px)}
+.fila h3{font-size:14px;margin-bottom:8px;color:var(--gold);text-transform:uppercase}
+.evt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+.evt:first-of-type{border-top:0}.evt time{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mut);margin-right:6px}.dot.on{background:var(--hot);box-shadow:0 0 10px var(--hot)}
+.lado{display:flex;flex-direction:column;gap:12px}
+/* cartões e formulários */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.card{background:var(--card);border-radius:16px;padding:18px;border:1px solid var(--line);backdrop-filter:blur(6px)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--bg2);margin-right:6px}
+.tag.alcance{background:#4a3410;color:#ffe2a0}.tag.autoridade{background:#2e2410;color:#f5d68a;border:1px solid rgba(255,200,90,.35)}.tag.conversao{background:var(--hot);color:#fff}
+.hl{font:700 20px/1.2 "Space Grotesk",Inter,sans-serif;margin:10px 0 6px}
+.gancho{border-left:4px solid var(--gold);padding-left:10px;font-weight:600}
+.card ul{padding-left:20px;margin:8px 0}
+.mut{color:var(--mut);font-size:14px}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:linear-gradient(90deg,#ffe08a,#e0a63a);color:#1a1205;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button.sm{min-height:36px;padding:0 12px;font-size:14px}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,nav a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,textarea,select{font:16px Inter,sans-serif;width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:rgba(22,16,6,.75);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.out{white-space:pre-wrap;background:rgba(22,16,6,.75);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;min-height:60px}
+.note{background:var(--card);border:1.5px dashed var(--gold);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:200px}
+.col h3{font-size:13px;display:flex;justify-content:space-between;margin-bottom:8px;color:var(--gold);text-transform:uppercase}
+.lead{background:rgba(22,16,6,.75);border-radius:10px;padding:10px;margin-bottom:8px;font-size:14px}
+.lead.pend{border:1.5px solid var(--hot);box-shadow:0 0 14px rgba(255,61,154,.3)}
+.msg-lead{margin-top:6px;font-style:italic;color:var(--mut)}
+.rasc{margin-top:8px;padding:8px 10px;border-left:3px solid var(--gold);background:rgba(255,216,77,.06);border-radius:6px;white-space:pre-wrap}
+.ok{color:var(--ok);font-weight:700}
+.vid{margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:rgba(255,200,80,.08);border:1px solid var(--line)}
+.vid.pend-v{border-color:var(--hot);box-shadow:0 0 14px rgba(255,61,154,.25)}
+.vid.ok-v{border-color:var(--ok)}
+.player{display:block;width:100%;max-height:70vh;aspect-ratio:9/16;background:#000;border-radius:12px;margin-top:10px}
+.vid label{margin-top:8px}.aj{margin-top:8px}
+#crmAviso:empty{display:none!important}
+.col h3 .mut{font-family:Inter,sans-serif}
+.lead b{font-size:15px}.lead .row{margin-top:6px;gap:6px}
+.temp-quente{color:var(--hot);font-weight:700}.temp-morno{color:var(--warn);font-weight:700}.temp-frio{color:var(--mut);font-weight:700}
+.refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+/* página do agente */
+.ag-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.ag-top canvas{width:96px;height:96px}
+.pill{display:inline-flex;align-items:center;font-size:14px;font-weight:600;padding:4px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:460px;overflow:auto;padding:4px}
+.msg{padding:10px 14px;border-radius:14px;max-width:88%;white-space:pre-wrap}
+.msg.eu{align-self:flex-end;background:linear-gradient(90deg,#ffe08a,#e0a63a);color:#1a1205}.msg.ia{align-self:flex-start;background:rgba(22,16,6,.75);border:1px solid var(--line)}
+.msg.sis{align-self:center;font-size:13px;color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{background:rgba(22,16,6,.75);border:1px solid var(--line);color:var(--ink);min-height:40px;font-size:14px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sc{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- app ---- */
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#login{position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 50% 30%,#2a1d08 0,#000 60%);display:grid;place-items:center;padding:24px}
+#login[hidden]{display:none}
+#login form{width:min(360px,100%);display:grid;gap:12px;background:rgba(255,190,70,.07);border:1px solid rgba(255,200,90,.3);border-radius:18px;padding:24px}
+#login h2{margin:0;font:800 26px/1 Orbitron,sans-serif;color:var(--gold);text-align:center;letter-spacing:.04em}
+#login p{margin:0;text-align:center}
+#login input{font-size:16px}
+#login .row{display:flex;gap:8px}#login .row button{flex:1}
+.rodape-app{text-align:center;padding:24px 0 40px}
+</style>
+</head>
+<body>
+<div id="login" hidden><form id="lgForm">
+  <h2>TZ OFFICE</h2><p class="mut">Entre para ver os teus agentes.</p>
+  <label for="lgEmail">E-mail</label><input id="lgEmail" type="email" autocomplete="username" required>
+  <label for="lgSenha">Senha</label><input id="lgSenha" type="password" autocomplete="current-password" minlength="6" required>
+  <div class="row"><button id="lgEntrar" type="submit">Entrar</button><button id="lgCriar" class="ghost" type="submit">Primeiro acesso</button></div>
+  <p class="mut" id="lgMsg" role="status" aria-live="polite"></p>
+</form></div>
+
+<header class="band">
+  <div>
+    <h1>TZ OFFICE</h1>
+    <p class="sub">Agentes de IA trabalhando na sua operação de conteúdo.</p>
+  </div>
+  <div class="kpis" id="kpis"></div>
+</header>
+<nav><div class="in" id="tabs">
+  <a href="#central">Cérebro</a><a href="#hoje">Roteiros</a><a href="#crm">CRM</a><a href="#perfil">Meu negócio</a>
+</div></nav>
+
+<main>
+<section class="view band" id="v-central">
+  <div class="cosmos" id="cosmos">
+    <canvas id="fundo" aria-hidden="true"></canvas><canvas id="tela" aria-hidden="true"></canvas>
+    <div id="alvos"></div>
+    <div class="etq" id="etq"></div>
+    <span class="dica">Toque numa esfera para abrir o agente.</span>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="feedbox"><div class="fila"><h3>Últimas sinapses</h3><div id="feed"></div></div></div>
+</section>
+
+<section class="view band" id="v-agente">
+  <p><a href="#central">← Voltar ao cérebro</a></p>
+  <div class="ag-top" id="agTop"></div>
+  <div class="cols">
+    <div>
+      <div class="card" id="trabalho">
+        <h3 id="tbTitulo">Trabalhar com este agente</h3>
+        <p class="mut" id="tbDesc"></p>
+        <label for="agIn" id="agLabel"></label>
+        <textarea id="agIn"></textarea>
+        <div class="row"><button id="agRun">Executar</button><button class="ghost" id="agCopy">Copiar resposta</button><span class="mut" id="agMsg"></span></div>
+        <div class="out" id="agOut">A resposta aparece aqui.</div>
+        <div class="row" id="agExtra"></div>
+      </div>
+      <div class="card" id="cerebroCard" style="display:none">
+        <h3>Converse com o Cérebro</h3>
+        <p class="mut">Peça em linguagem normal. Ele decide qual agente chamar e você vê as sinapses acontecendo.</p>
+        <div class="chat" id="chat"></div>
+        <div class="chips" id="chips"></div>
+        <form class="row" id="chatForm"><input id="chatIn" placeholder="Ex.: prepara os roteiros de hoje com foco em vender nutra" style="flex:1 1 260px"><button>Enviar</button></form>
+      </div>
+      <div id="analistaExtra" style="display:none;margin-top:16px">
+        <div class="note"><b>Perfis analisados.</b> Os dados chegam pela API oficial todo dia. Aqui dá para colar algo a mais (ex.: transcrição de um vídeo) e rodar uma nova análise.</div>
+        <div class="refs" id="refs"></div>
+        <div class="row"><button id="salvarRefs" class="ghost">Salvar perfis</button><button id="analisar">Analisar tudo de novo</button><span class="mut" id="anaMsg"></span></div>
+        <div id="analise"></div>
+      </div>
+    </div>
+    <div class="lado">
+      <div class="fila"><h3>O que faz</h3><ul id="agFaz" style="margin:0;padding-left:20px"></ul></div>
+      <div class="fila"><h3>Quando trabalha</h3><p id="agQuando" style="margin:0"></p></div>
+      <div class="fila"><h3>Conexões</h3><p id="agCon" style="margin:0"></p></div>
+      <div class="fila"><h3>Histórico</h3><div id="agLog"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="view band" id="v-hoje">
+  <div class="row" style="justify-content:space-between;margin:0 0 14px">
+    <h2 style="margin:0" id="hojeTitulo">Roteiros de hoje</h2>
+    <button id="gerarHoje">Gerar 5 roteiros agora</button>
+  </div>
+  <p class="mut" id="hojeMsg">Chegam sozinhos às 4h47. Gravou? Cole o link do Drive no roteiro e envie para edição.</p>
+  <form class="card row" id="extraForm" style="margin:0 0 14px"><b style="flex:1 1 100%">📤 Vídeo extra (fora dos roteiros)</b>
+    <input id="exTitulo" placeholder="Do que é o vídeo? (ex.: quem baixa preço)" style="flex:2 1 220px" required>
+    <input id="exLink" placeholder="Link do Google Drive" style="flex:3 1 260px" required>
+    <select id="exHora" style="flex:1 1 110px" aria-label="Horário"><option>11:00</option><option>13:00</option><option selected>15:00</option><option>17:00</option><option>19:00</option></select>
+    <button>Enviar para edição</button><span class="mut" id="exMsg"></span></form>
+  <div class="grid" id="roteiros"></div>
+</section>
+
+<section class="view band" id="v-crm">
+  <h2>CRM de leads</h2>
+  <form class="card row" id="leadForm" style="margin:0 0 14px">
+    <input id="lNome" placeholder="Nome" required style="flex:1 1 160px">
+    <input id="lInsta" placeholder="@instagram" style="flex:1 1 160px">
+    <input id="lNota" placeholder="Observação (ex.: comentou MERCADO)" style="flex:2 1 240px">
+    <button>Adicionar lead</button>
+  </form>
+  <p class="note" id="crmAviso" style="display:block"></p><div class="board" id="board"></div>
+</section>
+
+<section class="view band" id="v-perfil">
+  <h2>Meu negócio</h2>
+  <p class="mut">O Cérebro e todos os agentes leem isso antes de trabalhar.</p>
+  <div class="card">
+    <label for="pInsta">Meu Instagram</label><input id="pInsta">
+    <label for="pNicho">Nicho</label><input id="pNicho">
+    <label for="pOferta">O que eu vendo</label><textarea id="pOferta"></textarea>
+    <label for="pTom">Meu jeito de falar</label><input id="pTom">
+    <label for="pPalavra">Palavra-chave de CTA</label><input id="pPalavra">
+    <div class="row"><button id="salvarPerfil">Salvar</button><span class="mut" id="perfilMsg"></span></div>
+  </div>
+</section>
+<p class="band mut" id="dbMsg" style="padding-top:0"></p>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hoje=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
+const hora=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'});
+const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ETAPAS=['Novo','Em conversa','Qualificado','Proposta','Fechado'];
+const STATUS=['A gravar','Gravado','Em edição','Aprovar','Postado'];
+const PADRAO={insta:'@thiagozambranoc',nicho:'Empreendedorismo, vendas, nutra e renda extra',oferta:'Mentorias e acompanhamento individual',tom:'Direto, próximo, gaúcho, sem enrolação',palavra:'MERCADO',perfis:[]};
+const ICON={
+ analista:'<path d="M4 20V11M10 20V4M16 20v-8M21 20H3"/>',
+ estrategista:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>',
+ editor:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 3v18M16 3v18M4 8h4M4 16h4M16 8h4M16 16h4"/>',
+ copy:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ publicador:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
+ sdr:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>',
+ chamador:'<path d="M3 10v4h4l6 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',
+ cerebro:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/>'
+};
+const AG=[
+ {id:'analista',nome:'Analista',papel:'Lê os números e assiste os virais',faz:['Puxa as métricas do seu perfil pela API oficial (views, alcance, salvamentos, compartilhamentos)','Puxa os posts das 5 referências e marca o que viralizou','Assiste os virais: transcreve a fala e estuda a edição','Entrega o aprendizado para o Cérebro e o Estrategista'],quando:'Todo dia às 4h47, sozinho. E quando você pedir.',con:['estrategista','cerebro'],label:'Pergunte algo sobre os números ou cole dados novos',ph:'Ex.: o que funcionou melhor nos meus vídeos dessa semana?'},
+ {id:'estrategista',nome:'Estrategista',papel:'Escreve os 5 roteiros do dia',faz:['Escreve 5 roteiros por dia: 2 de alcance, 2 de autoridade, 1 de conversão','Usa os ganchos e temas que viralizaram nas referências','Define headline, modelo de edição e horário de cada vídeo'],quando:'Todo dia às 4h47, logo depois do Analista.',con:['editor','copy','cerebro'],label:'Foco de hoje (opcional)',ph:'Ex.: quero vender a mentoria para quem quer começar no nutra'},
+ {id:'editor',nome:'Editor de vídeo',papel:'Edita no padrão Chip Editor (EDIT IA PRO)',faz:['Corta pela onda do áudio: nenhum respiro, a melhor tomada','Câmera viva: zoom por frase e aproximação no rosto nas palavras fortes','Letreiros grandes que entram palavra por palavra, rótulos acima da cabeça, carimbos e listas na moldura','Efeitos sonoros no tempo de cada animação, volume do Instagram e portão de qualidade','Segue o padrão que o Thiago aprovou em 01/12. A edição roda numa sessão do Claude Code; aqui ele monta o plano em blocos.'],quando:'Quando você manda os vídeos gravados (ou o link do Drive).',con:['publicador','cerebro'],label:'Cole o roteiro ou o que você falou no vídeo',ph:'Cole aqui a fala do vídeo...'},
+
+ {id:'copy',nome:'Copywriter',papel:'Legenda, CTA e hashtags',faz:['Escreve 3 opções de legenda com primeira linha que prende','Coloca o CTA certo (siga / comenta MERCADO)','Escolhe hashtags do nicho'],quando:'Para cada vídeo antes de postar.',con:['publicador','cerebro'],label:'Sobre o que é o vídeo?',ph:'Ex.: quem baixa preço não sabe vender'},
+ {id:'publicador',nome:'Publicador',papel:'Posta nos melhores horários',faz:['Sobe o Reel pela API oficial do Instagram','Posta às 11h, 13h, 15h, 17h e 19h','Só posta o que você aprovou no painel'],quando:'Nos horários do dia.',con:['sdr','analista','cerebro'],label:'Quer um plano de horários? Cole os temas dos vídeos de hoje',ph:'Ex.: 1) CLT 2) preço 3) nutra 4) lista 5) mentoria'},
+ {id:'sdr',nome:'SDR',papel:'Responde e qualifica leads',faz:['Responde quem comentou ou mandou direct (só quem interagiu primeiro)','Qualifica: momento, objetivo, se já tentou','Classifica frio / morno / quente e joga no CRM'],quando:'Sempre que chegar comentário ou direct.',con:['cerebro'],label:'Cole a mensagem ou comentário do lead (com o @ se tiver)',ph:'@fulano: comentei MERCADO, como funciona?'},
+ {id:'chamador',nome:'Chamador',papel:'Leva gente ao post e ao direct',faz:['Cria sequências de stories para cada post','Respostas fixas para comentários','Mensagem para quem responder o story'],quando:'Depois de cada post.',con:['sdr','cerebro'],label:'Qual post você quer impulsionar?',ph:'Ex.: o vídeo de hoje sobre primeiros clientes'}
+];
+const NOMES={cerebro:'Cérebro',...Object.fromEntries(AG.map(a=>[a.id,a.nome]))};
+let db=null,sample=null,perfil={...PADRAO},roteiros=[],leads=[],analises=[],ativ={};
+let agAtual=null,ultimaResp='',conversa=[];
+
+/* ---------- atividade (estado dos neurônios) ---------- */
+const VIVO=15*60*1000;
+const estaAtivo=id=>{const a=ativ[id];return !!(a&&a.estado==='ativo'&&Date.now()-(a.inicio||0)<VIVO)};
+let filaEscrita=Promise.resolve();
+function gravarAtiv(id,mud){
+  const atual=ativ[id]||{estado:'ocioso',log:[]};
+  const novo={...atual,...mud};
+  if(mud.evento)novo.log=[{t:Date.now(),txt:mud.evento},...(atual.log||[])].slice(0,20);
+  delete novo.evento;ativ[id]=novo;pintarNos();
+  if(db)filaEscrita=filaEscrita.then(()=>db.doc('atividade/'+id).set(novo)).catch(()=>{});
+}
+async function trabalhar(id,tarefa,fn){
+  gravarAtiv(id,{estado:'ativo',tarefa,inicio:Date.now(),evento:'Começou: '+tarefa});
+  try{const r=await fn();gravarAtiv(id,{estado:'ocioso',tarefa:'',fim:Date.now(),evento:'Concluiu: '+tarefa});return r}
+  catch(e){gravarAtiv(id,{estado:'ocioso',tarefa:'',fim:Date.now(),evento:'Falhou: '+tarefa});throw e}
+}
+
+/* ---------- cosmos 3D ---------- */
+const COR={cerebro:'255,216,77',analista:'155,123,255',estrategista:'255,201,77',editor:'76,201,240',copy:'241,91,181',publicador:'123,241,168',sdr:'127,231,255',chamador:'255,140,66'};
+const clarear=c=>c.split(',').map(v=>Math.round(+v+(255-v)*.45)).join(',');
+const cosmos=$('cosmos'),tela=$('tela'),fundo=$('fundo'),ctx=tela.getContext('2d'),fctx=fundo.getContext('2d');
+let ultimoAmb=0,ultimoQuadro=0,visivel=true,W=0,H=0,DPR=1,pulsos=[],ultimoPulso=0,L=null,cache={},assinatura='';
+function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+function gerarHolo(seed,nArcos,nPts){
+  const R=rng(seed),arcos=[],pts=[];
+  const eixos=[[0,1,0],[1,.2,0],[.3,.4,1],[-.6,1,.4]];
+  for(let i=0;i<nArcos;i++){
+    const est=R()<.55;let ax=est?eixos[Math.floor(R()*eixos.length)].map(v=>v+(R()-.5)*.12):[R()*2-1,R()*2-1,R()*2-1];const m=Math.hypot(...ax)||1;ax=ax.map(v=>v/m);
+    const ref=Math.abs(ax[1])<.9?[0,1,0]:[1,0,0];
+    let u=[ax[1]*ref[2]-ax[2]*ref[1],ax[2]*ref[0]-ax[0]*ref[2],ax[0]*ref[1]-ax[1]*ref[0]];const mu=Math.hypot(...u);u=u.map(v=>v/mu);
+    const v=[ax[1]*u[2]-ax[2]*u[1],ax[2]*u[0]-ax[0]*u[2],ax[0]*u[1]-ax[1]*u[0]];
+    const rf=est||R()<.5?.82+R()*.24:.35+R()*.5,a0=R()*Math.PI*2,len=(est?.8:.4)+R()*(est?3.2:2),n=Math.max(5,Math.round(len*7)),seg=[];
+    for(let k=0;k<=n;k++){const t=a0+len*k/n,c=Math.cos(t)*rf,s=Math.sin(t)*rf;seg.push([u[0]*c+v[0]*s,u[1]*c+v[1]*s,u[2]*c+v[2]*s])}
+    arcos.push({seg,w:.4+R()*1.3,a:.3+R()*.7,k:[1,1,-1,2][Math.floor(R()*4)],f:R()*6.283});
+  }
+  for(let i=0;i<nPts;i++){const t=R()*Math.PI*2,p=Math.acos(2*R()-1),r=Math.pow(R(),.45)*1.08;pts.push([r*Math.sin(p)*Math.cos(t),r*Math.cos(p),r*Math.sin(p)*Math.sin(t),.6+R()*1.6])}
+  return{arcos,pts};
+}
+const HOLO={cerebro:gerarHolo(11,90,200)};
+/* desenha só o holograma (sem halo), girado pelo ângulo rot (0..2π, volta completa sem emenda) */
+function holo(c,x,y,r,cor,rot,h,dourado,ativo){
+  const base=ativo?'255,61,154':cor,quente=dourado&&!ativo,claro=clarear(base);
+  c.save();c.globalCompositeOperation='lighter';c.lineCap='round';c.lineJoin='round';
+  const ci=Math.cos(.35),si=Math.sin(.35),esc=r>60?1:.8;
+  for(const a of h.arcos){
+    const ang=rot*a.k+a.f,cs=Math.cos(ang),sn=Math.sin(ang);let zs=0;
+    c.beginPath();
+    a.seg.forEach((p,k)=>{const X=p[0]*cs+p[2]*sn,Z0=-p[0]*sn+p[2]*cs,Y=p[1]*ci-Z0*si;zs+=p[1]*si+Z0*ci;k?c.lineTo(x+X*r,y+Y*r):c.moveTo(x+X*r,y+Y*r)});
+    const z=(zs/a.seg.length+1)/2,al=a.a*(.18+.82*z),lw=a.w*esc*(.5+.7*z);
+    c.strokeStyle=quente?`rgba(255,120,30,${al*.22})`:`rgba(${base},${al*.2})`;c.lineWidth=lw*4;c.stroke();
+    c.strokeStyle=quente?`rgba(255,${160+Math.round(80*z)},${50+Math.round(60*z)},${al})`:`rgba(${claro},${al})`;c.lineWidth=lw;c.stroke();
+  }
+  const cs=Math.cos(rot),sn=Math.sin(rot);
+  for(let g=0;g<3;g++){
+    c.beginPath();
+    for(const p of h.pts){const X=p[0]*cs+p[2]*sn,Z0=-p[0]*sn+p[2]*cs,Y=p[1]*ci-Z0*si,z=(p[1]*si+Z0*ci+1)/2;
+      if(Math.min(2,Math.floor(z*3))!==g)continue;const px=x+X*r,py=y+Y*r,rr=p[3]*esc*.75*(.5+.6*z);c.moveTo(px+rr,py);c.arc(px,py,rr,0,7)}
+    c.fillStyle=quente?`rgba(255,${205+g*20},${120+g*40},${.2+.8*(g+.5)/3})`:`rgba(${claro},${.2+.8*(g+.5)/3})`;c.fill();
+  }
+  const nu=c.createRadialGradient(x,y,0,x,y,r*.35);nu.addColorStop(0,quente?'rgba(255,230,160,.55)':`rgba(${claro},.45)`);nu.addColorStop(1,'rgba(0,0,0,0)');
+  c.fillStyle=nu;c.beginPath();c.arc(x,y,r*.35,0,7);c.fill();
+  c.restore();
+}
+function halo(c,x,y,r,cor,forca){const h=c.createRadialGradient(x,y,0,x,y,r);h.addColorStop(0,`rgba(${cor},${forca})`);h.addColorStop(.5,`rgba(${cor},${forca*.3})`);h.addColorStop(1,`rgba(${cor},0)`);c.fillStyle=h;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+const PTS=(()=>{const p=[],n=190,g=Math.PI*(3-Math.sqrt(5));for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),t=g*i;p.push([Math.cos(t)*r,y,Math.sin(t)*r])}return p})();
+/* esfera só de pontinhos de luz, sem corpo e sem contorno */
+function pontosEsfera(c,x,y,r,cor,rot,ativo){
+  const claro=clarear(ativo?'255,61,154':cor),cs=Math.cos(rot),sn=Math.sin(rot),ci=Math.cos(.4),si=Math.sin(.4);
+  c.save();c.globalCompositeOperation='lighter';
+  for(let g=0;g<4;g++){
+    c.beginPath();
+    for(const p of PTS){const X=p[0]*cs+p[2]*sn,Z0=-p[0]*sn+p[2]*cs,Y=p[1]*ci-Z0*si,z=(p[1]*si+Z0*ci+1)/2;
+      if(Math.min(3,Math.floor(z*4))!==g)continue;const rr=Math.max(.7,r*.042)*(.45+.75*z);c.moveTo(x+X*r+rr,y+Y*r);c.arc(x+X*r,y+Y*r,rr,0,7)}
+    c.fillStyle=`rgba(${claro},${[.16,.34,.62,1][g]})`;c.fill();
+  }
+  c.restore();
+}
+function desenharAgente(c,x,y,r,id,rot,ativo){id==='cerebro'?holo(c,x,y,r,COR[id],rot,HOLO[id],true,ativo):pontosEsfera(c,x,y,r,COR[id],rot,ativo)}
+/* esfera para a página do agente (desenho ao vivo, só uma) */
+function esfera(c,x,y,r,id,rot,brilho,ativo){halo(c,x,y,r*2.2*brilho,ativo?'255,61,154':COR[id],.25);desenharAgente(c,x,y,r,id,rot,ativo)}
+/* quadros prontos de cada holograma: desenhados uma vez, depois só copiados */
+const NQ=48,PER={cerebro:16000};
+function quadroPronto(id,r,f,ativo){
+  const chave=id+(ativo?'*':''),lista=cache[chave]||(cache[chave]=[]);
+  if(!lista[f]){const s=Math.ceil(r*2.3),cv=document.createElement('canvas');cv.width=cv.height=Math.ceil(s*DPR);const c=cv.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);
+    desenharAgente(c,s/2,s/2,r,id,f/NQ*Math.PI*2,ativo);lista[f]=cv}
+  return lista[f];
+}
+function colar(id,x,y,r,ts,ativo){
+  if(reduz){const cv=quadroPronto(id,r,0,ativo),s=cv.width/DPR;ctx.drawImage(cv,x-s/2,y-s/2,s,s);return}
+  const per=PER[id]||11000,p=(ts%per)/per*NQ,f=Math.floor(p),fr=p-f,a=quadroPronto(id,r,f,ativo),b=quadroPronto(id,r,(f+1)%NQ,ativo),s=a.width/DPR;
+  ctx.globalCompositeOperation='lighter';ctx.globalAlpha=1-fr;ctx.drawImage(a,x-s/2,y-s/2,s,s);ctx.globalAlpha=fr;ctx.drawImage(b,x-s/2,y-s/2,s,s);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+}
+function calcular(){
+  const m=Math.min(W,H),cel=W<700,cx=W/2,cy=H/2;
+  const R=m*(cel?.355:.36),rc=Math.max(46,Math.min(130,m*.15)),rb=Math.max(24,Math.min(50,m*.07));
+  const nos=AG.map((a,i)=>{const t=-Math.PI/2+i*2*Math.PI/AG.length;return{a,x:cx+Math.cos(t)*R,y:cy+Math.sin(t)*R,r:rb}});
+  return{cx,cy,R,rc,rb,nos,cel};
+}
+function rotulo(c,txt,x,y,tam,cor){c.font=`700 ${tam}px Orbitron, "Space Grotesk", sans-serif`;c.textAlign='center';c.textBaseline='top';c.shadowColor='rgba(0,0,0,.85)';c.shadowBlur=6;c.fillStyle=cor;c.fillText(txt,x,y);c.shadowBlur=0}
+function pintarFundo(){
+  if(!L)return;const c=fctx;c.clearRect(0,0,W,H);
+  const R=rng(7);for(let i=0;i<W*H/5000;i++){c.fillStyle=`rgba(220,210,255,${.2+R()*.45})`;c.beginPath();c.arc(R()*W,R()*H,R()*1.3+.2,0,7);c.fill()}
+  c.strokeStyle='rgba(255,210,120,.4)';c.lineWidth=1.2;c.setLineDash([3,9]);
+  [[1,.42],[1.22,.16],[.62,.2]].forEach(([k,a])=>{c.strokeStyle=`rgba(255,210,120,${a})`;c.beginPath();c.arc(L.cx,L.cy,L.R*k,0,7);c.stroke()});
+  c.setLineDash([2,7]);c.strokeStyle='rgba(255,210,120,.2)';L.nos.forEach(n=>{c.beginPath();c.moveTo(L.cx,L.cy);c.lineTo(n.x,n.y);c.stroke()});c.setLineDash([]);
+  c.save();c.globalCompositeOperation='lighter';
+  halo(c,L.cx,L.cy,L.rc*2.6,'255,150,40',.10);halo(c,L.cx,L.cy,L.rc*1.6,COR.cerebro,.16);
+  L.nos.forEach(n=>halo(c,n.x,n.y,n.r*2.3,estaAtivo(n.a.id)?'255,61,154':COR[n.a.id],.24));
+  c.restore();
+  const tam=L.cel?13:15;
+  L.nos.forEach(n=>rotulo(c,n.a.nome,n.x,n.y+n.r*1.2,tam,estaAtivo(n.a.id)?'#ffc2df':'#eeeaff'));
+  rotulo(c,'CÉREBRO',L.cx,L.cy+L.rc*1.08,Math.round(Math.max(14,L.rc*.15)),'#ffffff');
+}
+function tamanho(){
+  const r=cosmos.getBoundingClientRect();DPR=Math.min(1.25,devicePixelRatio||1);W=r.width;H=r.height;
+  for(const cv of [tela,fundo]){cv.width=W*DPR;cv.height=H*DPR;cv.getContext('2d').setTransform(DPR,0,0,DPR,0,0)}
+  L=calcular();cache={};pintarFundo();
+  alvos.querySelectorAll('.alvo').forEach(b=>{const id=b.dataset.ag,n=L.nos.find(z=>z.a.id===id),x=n?n.x:L.cx,y=n?n.y:L.cy,r=n?n.r*1.3:L.rc;
+    b.style.left=x+'px';b.style.top=y+'px';b.style.width=b.style.height=Math.max(44,r*2)+'px'});
+}
+const alvos=$('alvos');
+['cerebro',...AG.map(a=>a.id)].forEach(id=>{const b=document.createElement('button');b.className='alvo';b.dataset.ag=id;b.setAttribute('aria-label','Abrir '+NOMES[id]);b.textContent=NOMES[id];alvos.appendChild(b)});
+alvos.addEventListener('click',e=>{const b=e.target.closest('.alvo');if(b)location.hash='agente-'+b.dataset.ag});
+const roCosmos=new ResizeObserver(tamanho);roCosmos.observe(cosmos);
+const ioCosmos=new IntersectionObserver(es=>{visivel=es[0].isIntersecting});ioCosmos.observe(cosmos);
+function quadro(ts){
+  requestAnimationFrame(quadro);
+  const vc=$('v-central').classList.contains('on'),va=$('v-agente').classList.contains('on');
+  if(document.hidden||(!vc&&!va)||(vc&&!visivel)||ts-ultimoQuadro<33)return;
+  ultimoQuadro=ts;
+  if(va&&agAtual){const c=$('agOrb');if(c){const k=c.getContext('2d');k.clearRect(0,0,192,192);esfera(k,96,96,52,agAtual,ts/3000,.62,estaAtivo(agAtual))}}
+  if(!vc||!L)return;
+  const ativosIds=AG.map(a=>a.id).filter(estaAtivo),ass=ativosIds.join(',')+(estaAtivo('cerebro')?'+c':'');
+  if(ass!==assinatura){assinatura=ass;pintarFundo()}
+  ctx.clearRect(0,0,W,H);
+  const ativos=L.nos.filter(n=>ativosIds.includes(n.a.id));
+  ativos.forEach(n=>{ctx.strokeStyle='rgba(255,61,154,.28)';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(L.cx,L.cy);ctx.lineTo(n.x,n.y);ctx.stroke();ctx.strokeStyle='rgba(255,90,170,.95)';ctx.lineWidth=2.5;ctx.stroke()});
+  if(!reduz&&ts-ultimoAmb>(ativos.length?700:260)){ultimoAmb=ts;const n=L.nos[Math.floor(Math.random()*L.nos.length)];pulsos.push({n,t:0,ida:Math.random()<.55,cor:'255,205,110',fraco:true,vel:.018+Math.random()*.014})}
+  if(!reduz&&ts-ultimoPulso>140){ultimoPulso=ts;ativos.forEach(n=>pulsos.push({n,t:0,ida:Math.random()<.7}));
+    if(estaAtivo('cerebro')&&Math.random()<.5)pulsos.push({n:L.nos[Math.floor(Math.random()*L.nos.length)],t:0,ida:true,cor:'255,216,77'})}
+  pulsos=pulsos.filter(p=>p.t<=1);
+  pulsos.forEach(p=>{p.t+=p.vel||.05;const t=p.ida?p.t:1-p.t,x=L.cx+(p.n.x-L.cx)*t,y=L.cy+(p.n.y-L.cy)*t,cor=p.cor||'255,61,154';
+    const al=p.fraco?.95*Math.sin(Math.PI*Math.min(1,p.t)):1,tr=p.ida?Math.max(0,t-.14):Math.min(1,t+.14),x2=L.cx+(p.n.x-L.cx)*tr,y2=L.cy+(p.n.y-L.cy)*tr;
+    const gr=ctx.createLinearGradient(x2,y2,x,y);gr.addColorStop(0,`rgba(${cor},0)`);gr.addColorStop(1,`rgba(${cor},${.8*al})`);ctx.strokeStyle=gr;ctx.lineWidth=p.fraco?2.4:3.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x,y);ctx.stroke();
+    ctx.fillStyle=`rgba(${cor},${.28*al})`;ctx.beginPath();ctx.arc(x,y,p.fraco?9:11,0,7);ctx.fill();ctx.fillStyle=`rgba(255,245,220,${al})`;ctx.beginPath();ctx.arc(x,y,p.fraco?3:3.6,0,7);ctx.fill()});
+  colar('cerebro',L.cx,L.cy,L.rc,ts,false);
+  L.nos.forEach(n=>colar(n.a.id,n.x,n.y,n.r,ts,ativosIds.includes(n.a.id)));
+  const etq=$('etq'),alvo=ativos[0];
+  if(alvo){etq.style.display='block';etq.textContent=`${alvo.a.nome}: ${ativ[alvo.a.id].tarefa||'trabalhando'}`;etq.style.left=L.cx+'px';etq.style.top=(L.cy-L.rc*1.22)+'px'}
+  else if(estaAtivo('cerebro')){etq.style.display='block';etq.textContent='Cérebro: '+(ativ.cerebro.tarefa||'pensando');etq.style.left=L.cx+'px';etq.style.top=(L.cy-L.rc*1.22)+'px'}
+  else etq.style.display='none';
+}
+const AGENDA={analista:[[4,47]],estrategista:[[4,47]],publicador:[[11,2],[13,2],[15,2],[17,2],[19,2]],sdr:Array.from({length:17},(_,i)=>[7+i,7])};
+const SOB={editor:'quando você mandar vídeo',copy:'quando você pedir',chamador:'quando você pedir',cerebro:'quando você falar com ele'};
+function proxima(id){
+  if(!AGENDA[id])return SOB[id]||'';
+  const p=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+  const agora=+p.find(x=>x.type==='hour').value*60+ +p.find(x=>x.type==='minute').value;
+  const lista=AGENDA[id].map(([hh,mm])=>hh*60+mm).sort((a,b)=>a-b),n=lista.find(m=>m>agora)??lista[0];
+  return 'próxima às '+Math.floor(n/60)+'h'+String(n%60).padStart(2,'0')+(n<=agora?' (amanhã)':'');
+}
+function pintarNos(){
+  $('status').innerHTML=['cerebro',...AG.map(a=>a.id)].map(id=>{const on=estaAtivo(id),a=ativ[id],ult=a&&a.log&&a.log[0];
+    const base=ult?ult.txt.replace(/^Concluiu: /,'✓ '):(id==='cerebro'?'Coordena todos os agentes':AG.find(x=>x.id===id).papel);
+    const txt=on?(a.tarefa||'trabalhando'):base+' · '+proxima(id);
+    return `<button class="sc${on?' on':''}" data-ag="${id}"><b>${esc(NOMES[id])}</b><span>${esc(txt)}</span></button>`}).join('');
+  const ev=[];for(const [id,a] of Object.entries(ativ))(a.log||[]).forEach(l=>ev.push({...l,id}));
+  ev.sort((a,b)=>b.t-a.t);
+  $('feed').innerHTML=ev.slice(0,8).map(e=>`<div class="evt"><time>${hora(e.t)}</time><span><b>${esc(NOMES[e.id]||e.id)}</b> · ${esc(e.txt)}</span></div>`).join('')||'<p class="mut" style="margin:0">Nada ainda hoje. Abra o Cérebro e peça algo.</p>';
+  if(agAtual)pintarAgente();
+}
+$('status').addEventListener('click',e=>{const b=e.target.closest('.sc');if(b)location.hash='agente-'+b.dataset.ag});
+setInterval(pintarNos,30000);
+
+/* ---------- contexto e agentes ---------- */
+function contexto(){
+  const a=analises[0];
+  return `CONTEXTO DO NEGÓCIO\nInstagram: ${perfil.insta}\nNicho: ${perfil.nicho}\nOferta: ${perfil.oferta}\nTom de voz: ${perfil.tom}\nPalavra-chave de CTA: ${perfil.palavra}\nPúblico: brasileiros que querem empreender, vender (inclusive nutra) ou ter renda extra.\nRegras: nunca prometer ganho garantido; nada de alegação de saúde/cura em nutra; nada de política partidária.\n`+(a?`\nAPRENDIZADO DA ANÁLISE DE VIRAIS (use como base):\n${JSON.stringify(a.r).slice(0,6000)}\n`:'');
+}
+async function pedir(prompt,json,onText,extra){
+  if(!sample)throw new Error('A conversa com os agentes ainda só funciona no painel do claude.ai. Aqui no app tu vê, envia e aprova tudo.');
+  try{return json?await sample.json(prompt,{modelTier:'complex'}):(await sample(prompt,{modelTier:'complex',cache:false,onText:onText?({text})=>onText(text):undefined,...(extra||{})})).text}
+  catch(e){throw new Error(e.code==='rate_limited'?'Muitos pedidos seguidos. Espere um minuto e tente de novo.':(e.message||'Falhou.'))}
+}
+const PROMPTS={
+ analista:t=>`\nTAREFA: você é o Analista. Responda com base nos dados e no aprendizado acima, com números quando houver, de forma curta e prática.\n\nPERGUNTA/DADOS:\n${t}`,
+ editor:t=>`\nTAREFA: você é o editor de Reels no padrão Chip Editor que o Thiago aprovou. Monte o PLANO EM BLOCOS (tabela: momento, fala, o que aparece): rótulo de gancho no 1º segundo; letreiros grandes de até 3 palavras tirados da fala, com a palavra-chave entre *asteriscos* (2 a 3 por minuto); rótulos acima da cabeça para conceitos; carimbo verde para a conclusão boa; listas (❌ evitar / ✅ fazer) dentro de moldura quando houver enumeração; zoom de ênfase nas palavras fortes; CTA final 'Comenta *MERCADO*' + 'e me segue' parado 1,5 s.\n\nMATERIAL:\n${t}`,
+ copy:t=>`\nTAREFA: escreva 3 opções de legenda (3 a 6 linhas, primeira linha que prende), cada uma com CTA (use ${perfil.palavra} quando fizer sentido) e 8 hashtags do nicho.\n\nVÍDEO: ${t}`,
+ publicador:t=>`\nTAREFA: monte o plano de postagem de hoje nos horários 11h, 13h, 15h, 17h e 19h: qual vídeo em qual horário e por quê, e o que fazer nos 30 minutos depois de cada post.\n\nVÍDEOS: ${t}`,
+ chamador:t=>`\nTAREFA: crie um plano para levar público a este post e gerar conversas no direct: 3 sequências de stories (texto de cada tela + figurinha/enquete/caixa de pergunta), 3 respostas fixas para comentários e uma mensagem para quem responder o story. Só para quem interagiu primeiro.\n\nPOST: ${t}`
+};
+async function gerarRoteiros(foco){
+  return trabalhar('estrategista','escrevendo os 5 roteiros',async()=>{
+    const r=await pedir(contexto()+`\nTAREFA: crie os 5 roteiros de Reels de hoje (${hoje()}), 25 a 60 segundos. Vídeos 1 e 2: Alcance. 3 e 4: Autoridade. 5: Conversão. TODOS os 5 terminam com CTA "comenta ${perfil.palavra}" (adaptado ao tema) e a legenda também usa ${perfil.palavra}; nunca use outra palavra-chave. ${foco?'Foco: '+foco:''}\nGancho = a tese na 1ª frase. Varie formatos.\nResponda SOMENTE JSON: {"roteiros":[{"n":1,"tipo":"Alcance|Autoridade|Conversão","tema":"","headline":"máx 8 palavras","gancho":"","roteiro":["tópico"],"cta":"","modelo":"caixa|palavra|faixa","gravacao":"","legenda":"","hashtags":["#"],"horario":"HH:MM"}]}`,true);
+    const lista=(r&&r.roteiros)||[];if(!lista.length)throw new Error('O agente não devolveu roteiros.');
+    const d=hoje();
+    if(db){for(const x of lista)await db.collection('roteiros').doc(`${d}-${x.n}`).set({...x,data:d,status:'A gravar',criado:Date.now()})}
+    else{roteiros=lista.map(x=>({...x,id:d+'-'+x.n,data:d,status:'A gravar'})).concat(roteiros);renderRoteiros();kpis()}
+    return lista;
+  });
+}
+async function sdr(t){
+  return trabalhar('sdr','respondendo um lead',async()=>{
+    const r=await pedir(contexto()+`\nTAREFA: você é o SDR. A pessoa INTERAGIU com o perfil. Escreva a resposta ideal para o direct: humana, curta, puxando conversa e qualificando (momento, objetivo, se já tentou), sem empurrar venda na primeira mensagem. Classifique o lead.\nResponda SOMENTE JSON: {"nome":"","insta":"","temperatura":"frio|morno|quente","resumo":"","resposta":"","proximo_passo":""}\n\nMENSAGEM:\n${t}`,true);
+    await addLead({nome:r.nome||r.insta||'Lead',insta:r.insta||'',nota:r.resumo||'',temp:r.temperatura||'',etapa:'Em conversa'});
+    return r;
+  });
+}
+async function textoAgente(id,t,onText){return trabalhar(id,AG.find(a=>a.id===id).papel.toLowerCase(),()=>pedir(contexto()+PROMPTS[id](t),false,onText))}
+
+/* ---------- Cérebro (orquestrador) ---------- */
+const FERR=[
+ {name:'gerar_roteiros',description:'Pede ao Estrategista os 5 roteiros de hoje e salva no painel.',inputSchema:{type:'object',properties:{foco:{type:'string'}}},execute:async i=>{const l=await gerarRoteiros(i.foco||'');return l.map(x=>`${x.n}. [${x.tipo}] ${x.headline}`).join('\n')}},
+ {name:'responder_lead',description:'Pede ao SDR para responder uma mensagem de lead e salvar no CRM.',inputSchema:{type:'object',properties:{mensagem:{type:'string'}},required:['mensagem']},execute:async i=>JSON.stringify(await sdr(i.mensagem))},
+ {name:'escrever_legendas',description:'Pede ao Copywriter legendas para um vídeo.',inputSchema:{type:'object',properties:{tema:{type:'string'}},required:['tema']},execute:async i=>(await textoAgente('copy',i.tema)).slice(0,3000)},
+ {name:'plano_edicao',description:'Pede ao Editor um plano de edição para um roteiro ou fala.',inputSchema:{type:'object',properties:{material:{type:'string'}},required:['material']},execute:async i=>(await textoAgente('editor',i.material)).slice(0,3000)},
+ {name:'plano_divulgacao',description:'Pede ao Chamador stories e respostas para impulsionar um post.',inputSchema:{type:'object',properties:{post:{type:'string'}},required:['post']},execute:async i=>(await textoAgente('chamador',i.post)).slice(0,3000)},
+ {name:'consultar_analista',description:'Pergunta ao Analista sobre números, virais e o que funciona.',inputSchema:{type:'object',properties:{pergunta:{type:'string'}},required:['pergunta']},execute:async i=>(await textoAgente('analista',i.pergunta)).slice(0,3000)},
+ {name:'status_operacao',description:'Mostra roteiros de hoje e status, leads do CRM e números do dia.',inputSchema:{type:'object',properties:{}},execute:async()=>{const h=roteiros.filter(r=>r.data===hoje());return JSON.stringify({roteiros_hoje:h.map(r=>({n:r.n,headline:r.headline,status:r.status})),leads_por_etapa:Object.fromEntries(ETAPAS.map(e=>[e,leads.filter(l=>(l.etapa||'Novo')===e).length])),leads_quentes:leads.filter(l=>l.temp==='quente').map(l=>l.nome)})}}
+];
+function addMsg(tipo,txt){const d=document.createElement('div');d.className='msg '+tipo;d.textContent=txt;$('chat').appendChild(d);$('chat').scrollTop=1e9;return d}
+async function falarCerebro(txt){
+  if(!txt.trim())return;addMsg('eu',txt);conversa.push({role:'user',content:txt});
+  const bolha=addMsg('ia','Pensando...');
+  const inst=contexto()+`\nVOCÊ É O CÉREBRO do TZ OFFICE: coordena os agentes Analista, Estrategista, Editor, Copywriter, Publicador, SDR e Chamador. Entenda o pedido, chame as ferramentas certas (pode chamar várias), e responda em português simples, curto, dizendo o que cada agente fez. Nunca publique nada sozinho.`;
+  try{
+    const msgs=[{role:'user',content:inst+'\n\nCONVERSA A SEGUIR.'},{role:'assistant',content:'Entendido. Estou pronto para coordenar os agentes.'},...conversa.slice(-10)];
+    const r=await trabalhar('cerebro','coordenando os agentes',()=>pedir(msgs,false,t=>{bolha.textContent=t},{tools:FERR.map(f=>({...f,execute:async i=>{addMsg('sis','Cérebro → '+NOMES[{gerar_roteiros:'estrategista',responder_lead:'sdr',escrever_legendas:'copy',plano_edicao:'editor',plano_divulgacao:'chamador',consultar_analista:'analista',status_operacao:'cerebro'}[f.name]]);return f.execute(i)}}))}));
+    bolha.textContent=r||'Feito.';conversa.push({role:'assistant',content:r||'Feito.'});
+  }catch(e){bolha.textContent=e.message;conversa.pop()}
+}
+$('chatForm').onsubmit=e=>{e.preventDefault();const v=$('chatIn').value;$('chatIn').value='';falarCerebro(v)};
+$('chips').innerHTML=['Prepara os roteiros de hoje','Como está a operação hoje?','O que mais viraliza no meu nicho?'].map(t=>`<button type="button">${t}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b)falarCerebro(b.textContent)};
+
+/* ---------- página do agente ---------- */
+function abrirAgente(id){
+  agAtual=id;const a=id==='cerebro'?null:AG.find(x=>x.id===id);
+  const cer=id==='cerebro';
+  $('trabalho').style.display=cer?'none':'';$('cerebroCard').style.display=cer?'':'none';$('analistaExtra').style.display=id==='analista'?'':'none';
+  $('agFaz').innerHTML=(cer?['Recebe seus pedidos em linguagem normal','Decide qual agente chamar e em que ordem','Junta as respostas e te devolve o resultado','Vê tudo: roteiros, leads e números']:a.faz).map(x=>`<li>${esc(x)}</li>`).join('');
+  $('agQuando').textContent=cer?'Sempre que você falar com ele.':a.quando;
+  $('agCon').innerHTML=(cer?AG.map(x=>x.id):a.con).map(c=>`<a href="#agente-${c}">${esc(NOMES[c])}</a>`).join(' · ');
+  if(!cer){$('agLabel').textContent=a.label;$('agIn').placeholder=a.ph;$('tbDesc').textContent=a.papel+'.';$('agOut').textContent='A resposta aparece aqui.';$('agExtra').innerHTML='';$('agMsg').textContent='';
+    $('agRun').textContent=id==='estrategista'?'Gerar os 5 roteiros':'Executar'}
+  if(cer&&!$('chat').children.length)addMsg('ia','Oi! Sou o Cérebro. Me diga o que precisa e eu coloco os agentes para trabalhar.');
+  pintarAgente();
+}
+function pintarAgente(){
+  const id=agAtual,cer=id==='cerebro',a=cer?{nome:'Cérebro',papel:'Coordena todos os agentes'}:AG.find(x=>x.id===id),on=estaAtivo(id),at=ativ[id]||{};
+  const top=$('agTop');top.classList.toggle('ativo',on);
+  top.innerHTML=`<canvas id="agOrb" width="192" height="192" aria-hidden="true"></canvas><div><h2 style="margin:0 0 6px">${esc(a.nome)}</h2><p class="mut" style="margin:0 0 8px">${esc(a.papel)}</p><span class="pill"><span class="dot${on?' on':''}"></span>${on?'Trabalhando: '+esc(at.tarefa||''):'Em espera'}</span></div>`;
+  $('agLog').innerHTML=(at.log||[]).slice(0,10).map(l=>`<div class="evt"><time>${hora(l.t)}</time><span>${esc(l.txt)}</span></div>`).join('')||'<p class="mut" style="margin:0">Sem atividade ainda.</p>';
+}
+$('agRun').onclick=async()=>{
+  const id=agAtual,t=$('agIn').value.trim(),out=$('agOut'),b=$('agRun');$('agExtra').innerHTML='';
+  if(id!=='estrategista'&&!t){$('agMsg').textContent='Preencha o campo primeiro.';return}
+  b.disabled=true;$('agMsg').textContent='Trabalhando...';out.textContent='';
+  try{
+    if(id==='estrategista'){const l=await gerarRoteiros(t);ultimaResp=l.map(x=>`${x.n}. [${x.tipo}] ${x.headline}\n   ${x.gancho}`).join('\n\n');out.textContent=ultimaResp;$('agExtra').innerHTML='<a href="#hoje">Ver os roteiros completos →</a>'}
+    else if(id==='sdr'){const r=await sdr(t);ultimaResp=r.resposta||'';out.textContent=`Temperatura: ${r.temperatura}\nO que quer: ${r.resumo}\n\nResposta para enviar:\n${r.resposta}\n\nPróximo passo: ${r.proximo_passo}\n\n✓ Lead salvo no CRM.`}
+    else{ultimaResp=await textoAgente(id,t,x=>{out.textContent=x});out.textContent=ultimaResp}
+    $('agMsg').textContent='Pronto.';
+  }catch(e){$('agMsg').textContent=e.message}
+  b.disabled=false;
+};
+$('agCopy').onclick=async()=>{try{await navigator.clipboard.writeText(ultimaResp||$('agOut').textContent);$('agMsg').textContent='Copiado.'}catch{$('agMsg').textContent='Selecione o texto e copie manualmente.'}};
+
+/* ---------- analista: perfis e análise ---------- */
+function renderRefs(){
+  const ps=[0,1,2,3,4,5].map(i=>perfil.perfis[i]||{handle:'',dados:''});
+  $('refs').innerHTML=ps.map((p,i)=>`<div class="card"><label for="rh${i}">${i===0?'Meu perfil':'Referência '+i}</label><input id="rh${i}" value="${esc(p.handle)}"><label for="rd${i}">Resumo e dados</label><textarea id="rd${i}">${esc(p.dados)}</textarea></div>`).join('');
+}
+function renderAnalise(){
+  const a=analises[0];if(!a){$('analise').innerHTML='';return}
+  const r=a.r||{},li=x=>(x||[]).map(v=>`<li>${esc(typeof v==='string'?v:Object.values(v).join(' — '))}</li>`).join('');
+  $('analise').innerHTML=`<div class="card" style="margin-top:16px"><h3>Análise de ${esc(a.data)}</h3><p>${esc(r.resumo)}</p><div class="grid">
+  <div><h3>Virais e por quê</h3><ul>${li(r.virais)}</ul></div><div><h3>Ganchos que funcionam</h3><ul>${li(r.ganchos)}</ul></div>
+  <div><h3>Temas</h3><ul>${li(r.temas)}</ul></div><div><h3>Padrões</h3><ul>${li(r.padroes)}</ul></div>
+  <div><h3>Evitar</h3><ul>${li(r.evitar)}</ul></div><div><h3>Oportunidades</h3><ul>${li(r.oportunidades)}</ul></div></div></div>`;
+}
+const lerRefs=()=>[0,1,2,3,4,5].map(i=>({handle:$('rh'+i).value.trim(),dados:$('rd'+i).value.trim()}));
+async function salvarPerfil(p){perfil={...perfil,...p};if(db)await db.doc('config/perfil').set(perfil)}
+$('salvarRefs').onclick=async()=>{await salvarPerfil({perfis:lerRefs()});$('anaMsg').textContent='Perfis salvos.'};
+$('analisar').onclick=async()=>{
+  const ps=lerRefs().filter(p=>p.dados);if(!ps.length){$('anaMsg').textContent='Preencha pelo menos um perfil.';return}
+  const b=$('analisar');b.disabled=true;$('anaMsg').textContent='Analisando...';
+  try{
+    await salvarPerfil({perfis:lerRefs()});
+    const r=await trabalhar('analista','analisando os perfis',()=>pedir(contexto()+`\nTAREFA: você é o Analista. Analise os perfis abaixo e o aprendizado acima. Diga o que viralizou e por quê, e onde o meu perfil perde oportunidade.\nResponda SOMENTE JSON: {"resumo":"","virais":[""],"ganchos":[""],"temas":[""],"padroes":[""],"evitar":[""],"oportunidades":[""]}\n\nDADOS:\n`+ps.map(p=>`=== ${p.handle} ===\n${p.dados}`).join('\n\n').slice(0,150000),true));
+    const doc={data:hoje(),criado:Date.now(),r};
+    if(db)await db.collection('analises').doc(String(doc.criado)).set(doc);else{analises.unshift(doc);renderAnalise()}
+    $('anaMsg').textContent='Análise pronta.';
+  }catch(e){$('anaMsg').textContent=e.message}
+  b.disabled=false;
+};
+
+/* ---------- roteiros, CRM, perfil ---------- */
+function kpis(){
+  const h=roteiros.filter(r=>r.data===hoje());
+  const k=[[h.length,'roteiros hoje'],[h.filter(r=>r.status==='Postado').length,'postados hoje'],[leads.filter(l=>l.etapa!=='Fechado').length,'leads ativos'],[leads.filter(l=>l.etapa==='Fechado').length,'fechados']];
+  $('kpis').innerHTML=k.map(([n,t])=>`<div class="kpi"><b>${n}</b><span>${t}</span></div>`).join('');
+}
+const ehBlob=u=>typeof u==='string'&&u.startsWith('https://jhwdnftfgdngwuicresy.supabase.co/storage/');
+function videoHTML(r){
+  const id=esc(r.id),player=ehBlob(r.video_url)?`<video class="player" src="${esc(r.video_url)}" controls playsinline preload="metadata"></video>`:'';
+  if(r.publicado)return `<div class="vid ok-v"><b>✓ Publicado</b>${r.permalink&&String(r.permalink).startsWith('https://')?` · <a href="${esc(r.permalink)}">ver no Instagram</a>`:''}${player}</div>`;
+  if(r.erro_pub)return `<div class="vid"><span class="temp-quente">Não publicou: ${esc(r.erro_pub)}</span>${player}</div>`;
+  const ed=r.edicao||'';
+  if(ed==='erro')return `<div class="vid"><span class="temp-quente">O Editor não conseguiu: ${esc(r.edicao_erro||'erro')}</span><div class="row"><button class="sm" data-reenviar="${id}">Tentar de novo</button></div></div>`;
+  if(ed==='na_fila'||ed==='ajuste')return `<div class="vid"><b>⏳ ${ed==='ajuste'?'Ajuste pedido':'Na fila de edição'}</b><span class="mut"> · o Editor pega na próxima rodada (de hora em hora, das 7h às 23h)</span>${ed==='ajuste'?`<p class="mut">“${esc(r.ajuste_pedido||'')}”</p>`:''}<div class="row"><button class="ghost sm" data-cancelaed="${id}">Cancelar</button></div></div>`;
+  if(ed==='editando')return `<div class="vid"><b>✂️ Editando agora…</b><span class="mut"> · leva uns 15 a 25 min por vídeo</span></div>`;
+  if(r.container_id&&!ehBlob(r.video_url)&&!r.publicar)return `<div class="vid pend-v"><b>🎬 Vídeo pronto</b><span class="mut"> · preparado no Instagram</span><div class="row"><button class="sm" data-pub="${id}">Aprovar publicação às ${esc(r.horario||'')}</button></div></div>`;
+  if(ed==='pronto'||ehBlob(r.video_url)){
+    const venc=r.container_em&&Date.now()-r.container_em>23*3600e3;
+    if(r.publicar&&!venc)return `<div class="vid"><b>✅ Aprovado</b><span class="mut"> · sai às ${esc(r.horario||'próximo horário')}</span> <button class="ghost sm" data-despub="${id}">Cancelar</button>${player}</div>`;
+    return `<div class="vid pend-v"><b>🎬 Vídeo pronto · assista antes de aprovar</b>${player}
+      ${venc?'<p class="temp-morno">A preparação no Instagram venceu (24h): toque em Pedir ajuste e escreva "preparar de novo".</p>':''}
+      <div class="row">${r.container_id&&!venc?`<button class="sm" data-pub="${id}">✅ Aprovar e postar às ${esc(r.horario||'')}</button>`:''}<button class="ghost sm" data-abreaj="${id}">✏️ Pedir ajuste</button></div>
+      <div class="aj" id="ajbox-${id}" hidden><label for="aj-${id}">O que você quer mudar?</label><textarea id="aj-${id}" placeholder="Ex.: tira o letreiro do começo, legenda maior, troca a cor para azul"></textarea><div class="row"><button class="sm" data-ajuste="${id}">Mandar para o Editor</button></div></div></div>`;
+  }
+  return `<div class="vid envio"><b>📤 Gravou? Envie para edição</b><label for="lk-${id}">Link do vídeo no Google Drive (qualquer pessoa com o link)</label><input id="lk-${id}" placeholder="https://drive.google.com/file/d/..." inputmode="url"><div class="row"><button class="sm" data-enviar="${id}">Enviar para edição</button><span class="mut" id="msg-${id}"></span></div></div>`;
+}
+function renderRoteiros(){
+  const h=roteiros.filter(r=>r.data===hoje()).sort((a,b)=>a.n-b.n),lista=h.length?h:roteiros.slice(0,5);
+  $('hojeTitulo').textContent=h.length||!lista.length?'Roteiros de hoje':'Últimos roteiros';
+  $('roteiros').innerHTML=lista.length?lista.map(r=>{const t=(r.tipo||'').toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');
+    return `<article class="card"><span class="tag ${esc(t)}">${esc(r.tipo)}</span><span class="mut">Vídeo ${esc(r.n)} · ${esc(r.horario||'')}</span>
+    <div class="hl">${esc(r.headline)}</div><p class="mut" style="margin:0">${esc(r.tema)}</p><p class="gancho">“${esc(r.gancho)}”</p>
+    <ul>${(r.roteiro||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p><b>CTA:</b> ${esc(r.cta)}</p>${r.modelo?`<p class="mut"><b>Destaques para a edição:</b> ${esc(r.modelo)}</p>`:''}<p class="mut"><b>Gravação:</b> ${esc(r.gravacao)}</p>
+    <details><summary>Legenda e hashtags</summary><p style="white-space:pre-wrap">${esc(r.legenda)}</p><p class="mut">${esc((r.hashtags||[]).join(' '))}</p></details>
+    ${videoHTML(r)}<label for="st-${esc(r.id)}">Status</label><select id="st-${esc(r.id)}" data-st="${esc(r.id)}">${STATUS.map(s=>`<option${s===r.status?' selected':''}>${s}</option>`).join('')}</select></article>`}).join('')
+    :`<div class="card"><h3>Nenhum roteiro ainda</h3><p class="mut">Eles chegam às 4h47. Ou toque em “Gerar 5 roteiros agora”.</p></div>`;
+}
+function rascunhoHTML(l){
+  if(!l.rascunho)return '';
+  const est=l.enviado?'<span class="ok">✓ Enviada</span>':l.erro_envio?`<span class="temp-quente">Falhou: ${esc(l.erro_envio)}</span>`:l.aprovado?'<span class="mut">Aprovada, sai na próxima rodada</span>':'';
+  return `${l.mensagem?`<div class="msg-lead">“${esc(l.mensagem)}”</div>`:''}<div class="rasc"><span class="mut">Resposta sugerida${l.origem?' · '+esc(l.origem):''}</span><div>${esc(l.rascunho)}</div></div>
+  <div class="row"><button class="ghost sm" data-copy="${esc(l.id)}">Copiar</button>${!l.aprovado&&!l.enviado?`<button class="sm" data-aprova="${esc(l.id)}">Aprovar envio</button>`:''}${est}</div>`;
+}
+function renderBoard(){
+  const pend=leads.filter(l=>l.rascunho&&!l.aprovado&&!l.enviado).length;
+  $('crmAviso').textContent=pend?`${pend} resposta${pend>1?'s':''} do SDR esperando a sua aprovação.`:'';
+  $('board').innerHTML=ETAPAS.map((e,i)=>{const ls=leads.filter(l=>(l.etapa||'Novo')===e);
+    return `<div class="col"><h3>${e}<span class="mut">${ls.length}</span></h3>${ls.map(l=>`<div class="lead${l.rascunho&&!l.aprovado&&!l.enviado?' pend':''}"><b>${esc(l.nome)}</b> <span class="mut">${esc(l.insta)}</span>${l.temp?`<div class="temp-${esc(l.temp)}">${esc(l.temp)}</div>`:''}<div>${esc(l.nota)}</div>${rascunhoHTML(l)}
+    <div class="row">${i>0?`<button class="ghost sm" data-mv="${esc(l.id)}" data-to="${i-1}" aria-label="Voltar etapa">←</button>`:''}${i<4?`<button class="sm" data-mv="${esc(l.id)}" data-to="${i+1}" aria-label="Avançar etapa">→</button>`:''}<button class="ghost sm" data-del="${esc(l.id)}">Excluir</button></div></div>`).join('')||'<p class="mut">Vazio</p>'}</div>`}).join('');
+}
+function renderPerfil(){$('pInsta').value=perfil.insta||'';$('pNicho').value=perfil.nicho||'';$('pOferta').value=perfil.oferta||'';$('pTom').value=perfil.tom||'';$('pPalavra').value=perfil.palavra||''}
+async function addLead(l){const x={nome:l.nome,insta:l.insta||'',nota:l.nota||'',temp:l.temp||'',etapa:l.etapa||'Novo',criado:Date.now()};
+  if(db)await db.collection('leads').add(x);else{leads.push({...x,id:String(x.criado)});renderBoard();kpis()}}
+$('gerarHoje').onclick=async()=>{const b=$('gerarHoje');b.disabled=true;$('hojeMsg').textContent='O Estrategista está escrevendo... (até 1 minuto)';try{await gerarRoteiros('');$('hojeMsg').textContent='Pronto! 5 roteiros gerados.'}catch(e){$('hojeMsg').textContent=e.message}b.disabled=false};
+$('salvarPerfil').onclick=async()=>{await salvarPerfil({insta:$('pInsta').value.trim(),nicho:$('pNicho').value.trim(),oferta:$('pOferta').value.trim(),tom:$('pTom').value.trim(),palavra:$('pPalavra').value.trim().toUpperCase()||'MERCADO'});$('perfilMsg').textContent='Salvo.'};
+$('leadForm').onsubmit=async e=>{e.preventDefault();await addLead({nome:$('lNome').value.trim(),insta:$('lInsta').value.trim(),nota:$('lNota').value.trim()});e.target.reset()};
+$('board').onclick=async e=>{const m=e.target.closest('[data-mv]'),d=e.target.closest('[data-del]'),cp=e.target.closest('[data-copy]'),ap=e.target.closest('[data-aprova]');
+  if(cp){const l=leads.find(x=>x.id===cp.dataset.copy);try{await navigator.clipboard.writeText(l.rascunho);cp.textContent='Copiado ✓'}catch{cp.textContent='Selecione e copie'}}
+  if(ap){const id=ap.dataset.aprova;ap.disabled=true;if(db)await db.doc('leads/'+id).update({aprovado:true,aprovado_em:Date.now()});else{leads.find(l=>l.id===id).aprovado=true;renderBoard()}}
+  if(m){const id=m.dataset.mv,et=ETAPAS[+m.dataset.to];if(db)await db.doc('leads/'+id).update({etapa:et});else{leads.find(l=>l.id===id).etapa=et;renderBoard();kpis()}}
+  if(d){if(d.dataset.ok){const id=d.dataset.del;if(db)await db.doc('leads/'+id).delete();else{leads=leads.filter(l=>l.id!==id);renderBoard();kpis()}}else{d.dataset.ok=1;d.textContent='Confirmar?'}}};
+const linkDrive=v=>{const m=String(v||'').match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([A-Za-z0-9_-]{10,})/)||String(v||'').match(/[?&]id=([A-Za-z0-9_-]{10,})/);return m?m[1]:null};
+async function mudar(id,campos){if(db)await db.doc('roteiros/'+id).update(campos);else{Object.assign(roteiros.find(r=>r.id===id),campos);renderRoteiros()}}
+$('roteiros').addEventListener('click',async e=>{
+  const env=e.target.closest('[data-enviar]'),aj=e.target.closest('[data-ajuste]'),abre=e.target.closest('[data-abreaj]'),canc=e.target.closest('[data-cancelaed]'),re=e.target.closest('[data-reenviar]');
+  if(abre){const b=$('ajbox-'+abre.dataset.abreaj);if(b){b.hidden=!b.hidden}return}
+  if(env){const id=env.dataset.enviar,v=$('lk-'+id).value.trim(),fid=linkDrive(v);if(!fid){$('msg-'+id).textContent='Cole um link do Google Drive válido.';return}
+    env.disabled=true;await mudar(id,{video_bruto:v,drive_id:fid,edicao:'na_fila',edicao_pedida_em:Date.now(),status:'Gravado'});return}
+  if(aj){const id=aj.dataset.ajuste,t=$('aj-'+id).value.trim();if(!t)return;aj.disabled=true;await mudar(id,{edicao:'ajuste',ajuste_pedido:t,ajuste_em:Date.now(),publicar:false});return}
+  if(canc){canc.disabled=true;await mudar(canc.dataset.cancelaed,{edicao:''});return}
+  if(re){re.disabled=true;await mudar(re.dataset.reenviar,{edicao:'na_fila',edicao_erro:''});return}
+});
+$('roteiros').onclick=async e=>{const p=e.target.closest('[data-pub]'),d=e.target.closest('[data-despub]');const id=(p||d)?.dataset.pub||(p||d)?.dataset.despub;if(!id)return;
+  const v=!!p;(p||d).disabled=true;if(db)await db.doc('roteiros/'+id).update({publicar:v,aprovado_pub_em:Date.now()});else{roteiros.find(r=>r.id===id).publicar=v;renderRoteiros()}};
+$('extraForm').onsubmit=async e=>{e.preventDefault();const v=$('exLink').value.trim(),fid=linkDrive(v);if(!fid){$('exMsg').textContent='Cole um link do Google Drive válido.';return}
+  const d=hoje(),id=d+'-x'+Date.now().toString(36),doc={n:0,tipo:'Extra',tema:$('exTitulo').value.trim(),headline:$('exTitulo').value.trim(),gancho:'',roteiro:[],cta:'Comenta MERCADO',horario:$('exHora').value,data:d,status:'Gravado',criado:Date.now(),video_bruto:v,drive_id:fid,edicao:'na_fila',edicao_pedida_em:Date.now()};
+  if(db)await db.collection('roteiros').doc(id).set(doc);else{roteiros.unshift({...doc,id});renderRoteiros()}
+  e.target.reset();$('exMsg').textContent='Enviado! O Editor pega na próxima rodada.'};
+$('roteiros').onchange=async e=>{const s=e.target.closest('[data-st]');if(!s)return;const id=s.dataset.st;if(db)await db.doc('roteiros/'+id).update({status:s.value});else{roteiros.find(r=>r.id===id).status=s.value;kpis()}};
+
+/* ---------- rotas ---------- */
+function rota(){
+  const h=(location.hash||'#central').slice(1);
+  let v=h.startsWith('agente-')?'agente':h;if(!$('v-'+v))v='central';
+  if(v==='agente'){const id=h.slice(7);if(id==='cerebro'||AG.some(a=>a.id===id))abrirAgente(id);else v='central'}else agAtual=null;
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(v==='agente'?'central':v)));
+  if(v==='central')tamanho();
+}
+addEventListener('hashchange',()=>{rota();scrollTo(0,0)});
+rota();renderRefs();renderPerfil();kpis();renderRoteiros();renderBoard();pintarNos();requestAnimationFrame(quadro);
+
+(async()=>{
+  db=await new Promise(r=>iniciarApp(r));
+  const t=setTimeout(()=>{$('dbMsg').textContent='Ainda carregando seus dados... confira a conexão.'},10000);
+  const ok=()=>{clearTimeout(t);if($('dbMsg').textContent.startsWith('Ainda'))$('dbMsg').textContent=''};
+  const map=s=>s.docs.map(d=>({...d.data(),id:d.id}));
+  const erro=e=>{clearTimeout(t);$('dbMsg').textContent='Erro ao carregar dados: '+(e.message||e.code)};
+  db.doc('config/perfil').onSnapshot(s=>{ok();if(s.exists){perfil={...PADRAO,...s.data()};renderRefs();renderPerfil()}},erro);
+  db.collection('roteiros').orderBy('criado','desc').limit(60).onSnapshot(s=>{ok();roteiros=map(s);kpis();renderRoteiros()},erro);
+  db.collection('leads').orderBy('criado','asc').limit(500).onSnapshot(s=>{ok();leads=map(s);kpis();renderBoard()},erro);
+  db.collection('analises').orderBy('criado','desc').limit(5).onSnapshot(s=>{ok();analises=map(s);renderAnalise()},erro);
+  db.collection('atividade').onSnapshot(s=>{ok();s.docs.forEach(d=>{ativ[d.id]=d.data()});pintarNos()},erro);
+})();
+}
+</script>
+<div class="rodape-app"><button id="btSair" class="ghost sm" type="button">Sair do app</button></div>
+</body>
+</html>
