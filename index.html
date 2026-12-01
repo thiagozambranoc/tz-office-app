@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
-<script src="supabase.js?v=20261201145217"></script>
-<script src="app.js?v=20261201145217"></script>
+<script src="supabase.js?v=20261201153631"></script>
+<script src="app.js?v=20261201153631"></script>
 <title>TZ OFFICE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -98,6 +98,11 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 #crmAviso:empty{display:none!important}
 .col h3 .mut{font-family:Inter,sans-serif}
 .lead b{font-size:15px}.lead .row{margin-top:6px;gap:6px}
+.tf{display:grid;gap:8px}.tf h3{margin:0;font-size:18px;color:var(--ink)}.tf p{margin:0;white-space:pre-wrap}
+.tf.feita{opacity:.6}.tf.feita h3{text-decoration:line-through}
+.tf.atrasada{border-color:var(--hot);box-shadow:0 0 0 1px var(--hot) inset}.tf.hoje{border-color:var(--gold)}
+.urg{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px}
+.urg-Baixa{background:#1d2a1d;color:#a8e6a8}.urg-Média{background:#2e2410;color:#f5d68a}.urg-Alta{background:#4a2a10;color:#ffc38a}.urg-Urgente{background:var(--hot);color:#fff}
 .temp-quente{color:var(--hot);font-weight:700}.temp-morno{color:var(--warn);font-weight:700}.temp-frio{color:var(--mut);font-weight:700}
 .refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
 /* página do agente */
@@ -143,7 +148,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
   <div class="kpis" id="kpis"></div>
 </header>
 <nav><div class="in" id="tabs">
-  <a href="#central">Cérebro</a><a href="#hoje">Roteiros</a><a href="#crm">CRM</a><a href="#perfil">Meu negócio</a>
+  <a href="#central">Cérebro</a><a href="#hoje">Roteiros</a><a href="#crm">CRM</a><a href="#tarefas">Tarefas</a><a href="#perfil">Meu negócio</a>
 </div></nav>
 
 <main>
@@ -220,6 +225,24 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
   <p class="note" id="crmAviso" style="display:block"></p><div class="board" id="board"></div>
 </section>
 
+<section class="view band" id="v-tarefas">
+  <h2>Tarefas</h2>
+  <form class="card" id="tfForm" style="margin:0 0 14px">
+    <label for="tfNome">Tarefa</label><input id="tfNome" placeholder="Ex.: gravar os vídeos 3, 4 e 5" required>
+    <label for="tfDesc">Descrição</label><textarea id="tfDesc" placeholder="Detalhes (opcional)" style="min-height:70px"></textarea>
+    <div class="row" style="align-items:flex-end">
+      <div style="flex:1 1 140px"><label for="tfUrg">Urgência</label><select id="tfUrg"><option>Baixa</option><option selected>Média</option><option>Alta</option><option>Urgente</option></select></div>
+      <div style="flex:1 1 150px"><label for="tfPrazo">Prazo (se tiver)</label><input id="tfPrazo" type="date"></div>
+      <div style="flex:1 1 150px"><label for="tfStatus">Status</label><select id="tfStatus"><option>Não começou</option><option>Em andamento</option><option>Concluída</option></select></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button>Adicionar tarefa</button><span class="mut" id="tfMsg" role="status"></span></div>
+  </form>
+  <div class="row" id="tfFiltro" style="margin:0 0 12px">
+    <button class="sm" data-f="abertas" type="button">Abertas</button><button class="sm ghost" data-f="concluidas" type="button">Concluídas</button><button class="sm ghost" data-f="todas" type="button">Todas</button>
+  </div>
+  <div class="grid" id="tarefasLista"></div>
+</section>
+
 <section class="view band" id="v-perfil">
   <h2>Meu negócio</h2>
   <p class="mut">O Cérebro e todos os agentes leem isso antes de trabalhar.</p>
@@ -266,6 +289,7 @@ const AG=[
  {id:'chamador',nome:'Chamador',papel:'Leva gente ao post e ao direct',faz:['Cria sequências de stories para cada post','Respostas fixas para comentários','Mensagem para quem responder o story'],quando:'Depois de cada post.',con:['sdr','cerebro'],label:'Qual post você quer impulsionar?',ph:'Ex.: o vídeo de hoje sobre primeiros clientes'}
 ];
 const NOMES={cerebro:'Cérebro',...Object.fromEntries(AG.map(a=>[a.id,a.nome]))};
+let tarefas=[],tfFiltro='abertas';
 let db=null,sample=null,perfil={...PADRAO},roteiros=[],leads=[],analises=[],ativ={};
 let agAtual=null,ultimaResp='',conversa=[];
 
@@ -649,6 +673,32 @@ $('extraForm').onsubmit=async e=>{e.preventDefault();const v=$('exLink').value.t
   e.target.reset();$('exMsg').textContent='Enviado! O Editor pega na próxima rodada.'};
 $('roteiros').onchange=async e=>{const s=e.target.closest('[data-st]');if(!s)return;const id=s.dataset.st;if(db)await db.doc('roteiros/'+id).update({status:s.value});else{roteiros.find(r=>r.id===id).status=s.value;kpis()}};
 
+/* ---------- tarefas ---------- */
+const URG={Urgente:0,Alta:1,'Média':2,Baixa:3},ST=['Não começou','Em andamento','Concluída'];
+function dataBR(d){if(!d)return '';const [a,m,dd]=d.split('-');return `${dd}/${m}/${a}`}
+function renderTarefas(){
+  const el=$('tarefasLista');if(!el)return;const h=hoje();
+  let l=tarefas.filter(t=>tfFiltro==='todas'||(tfFiltro==='concluidas'?t.status==='Concluída':t.status!=='Concluída'));
+  l.sort((a,b)=>(a.status==='Concluída')-(b.status==='Concluída')||(URG[a.urgencia]??9)-(URG[b.urgencia]??9)||(a.prazo||'9999').localeCompare(b.prazo||'9999')||(a.criado||0)-(b.criado||0));
+  el.innerHTML=l.length?l.map(t=>{const id=esc(t.id),feita=t.status==='Concluída',atras=!feita&&t.prazo&&t.prazo<h,ehHoje=!feita&&t.prazo===h;
+    return `<article class="card tf${feita?' feita':''}${atras?' atrasada':''}${ehHoje?' hoje':''}">
+      <div><span class="urg urg-${esc(t.urgencia||'Média')}">${esc(t.urgencia||'Média')}</span>${t.prazo?` <span class="${atras?'temp-quente':ehHoje?'temp-morno':'mut'}">${atras?'⚠️ Atrasada · ':ehHoje?'📌 Hoje · ':'📅 '}${dataBR(t.prazo)}</span>`:''}</div>
+      <h3>${esc(t.nome)}</h3>${t.desc?`<p class="mut">${esc(t.desc)}</p>`:''}
+      <div class="row" style="align-items:center"><select aria-label="Status de ${esc(t.nome)}" data-tfst="${id}" style="flex:1 1 160px">${ST.map(x=>`<option${x===t.status?' selected':''}>${x}</option>`).join('')}</select>
+      ${feita?'':`<button class="sm" data-tfok="${id}" type="button">✓ Concluir</button>`}<button class="sm ghost" data-tfdel="${id}" type="button">Apagar</button></div></article>`}).join('')
+    :`<div class="card"><p class="mut" style="margin:0">${tfFiltro==='concluidas'?'Nenhuma tarefa concluída ainda.':'Nenhuma tarefa aberta. 🎉'}</p></div>`;
+}
+$('tfForm').onsubmit=async e=>{e.preventDefault();const nome=$('tfNome').value.trim();if(!nome)return;
+  const doc={nome,desc:$('tfDesc').value.trim(),urgencia:$('tfUrg').value,prazo:$('tfPrazo').value||'',status:$('tfStatus').value,criado:Date.now()},id='t'+Date.now().toString(36);
+  if(db)await db.collection('tarefas').doc(id).set(doc);else{tarefas.push({...doc,id});renderTarefas()}
+  e.target.reset();$('tfUrg').value='Média';$('tfMsg').textContent='Tarefa adicionada.';setTimeout(()=>$('tfMsg').textContent='',2500)};
+async function mudarTarefa(id,campos){if(db)await db.doc('tarefas/'+id).update(campos);else{Object.assign(tarefas.find(t=>t.id===id),campos);renderTarefas()}}
+$('tarefasLista').addEventListener('change',e=>{const s=e.target.closest('[data-tfst]');if(s)mudarTarefa(s.dataset.tfst,{status:s.value,...(s.value==='Concluída'?{concluida_em:Date.now()}:{})})});
+$('tarefasLista').addEventListener('click',async e=>{const ok=e.target.closest('[data-tfok]'),d=e.target.closest('[data-tfdel]');
+  if(ok){ok.disabled=true;await mudarTarefa(ok.dataset.tfok,{status:'Concluída',concluida_em:Date.now()});return}
+  if(d){if(!d.dataset.ok){d.dataset.ok=1;d.textContent='Confirmar?';return}const id=d.dataset.tfdel;if(db)await db.doc('tarefas/'+id).delete();else{tarefas=tarefas.filter(t=>t.id!==id);renderTarefas()}}});
+$('tfFiltro').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;tfFiltro=b.dataset.f;$('tfFiltro').querySelectorAll('button').forEach(x=>x.classList.toggle('ghost',x!==b));renderTarefas()};
+
 /* ---------- rotas ---------- */
 function rota(){
   const h=(location.hash||'#central').slice(1);
@@ -659,7 +709,7 @@ function rota(){
   if(v==='central')tamanho();
 }
 addEventListener('hashchange',()=>{rota();scrollTo(0,0)});
-rota();renderRefs();renderPerfil();kpis();renderRoteiros();renderBoard();pintarNos();requestAnimationFrame(quadro);
+rota();renderTarefas();renderRefs();renderPerfil();kpis();renderRoteiros();renderBoard();pintarNos();requestAnimationFrame(quadro);
 
 (async()=>{
   db=await new Promise(r=>iniciarApp(r));
@@ -670,6 +720,7 @@ rota();renderRefs();renderPerfil();kpis();renderRoteiros();renderBoard();pintarN
   db.doc('config/perfil').onSnapshot(s=>{ok();if(s.exists){perfil={...PADRAO,...s.data()};renderRefs();renderPerfil()}},erro);
   db.collection('roteiros').orderBy('criado','desc').limit(60).onSnapshot(s=>{ok();roteiros=map(s);kpis();renderRoteiros()},erro);
   db.collection('leads').orderBy('criado','asc').limit(500).onSnapshot(s=>{ok();leads=map(s);kpis();renderBoard()},erro);
+  db.collection('tarefas').onSnapshot(s=>{ok();tarefas=map(s);renderTarefas()},erro);
   db.collection('analises').orderBy('criado','desc').limit(5).onSnapshot(s=>{ok();analises=map(s);renderAnalise()},erro);
   db.collection('atividade').onSnapshot(s=>{ok();s.docs.forEach(d=>{ativ[d.id]=d.data()});pintarNos()},erro);
 })();
