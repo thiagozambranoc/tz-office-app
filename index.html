@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
-<script src="supabase.js?v=20261201155640"></script>
-<script src="app.js?v=20261201155640"></script>
+<script src="supabase.js?v=20261201155922"></script>
+<script src="app.js?v=20261201155922"></script>
 <title>TZ OFFICE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -277,6 +277,7 @@ const ICON={
  publicador:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
  sdr:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>',
  chamador:'<path d="M3 10v4h4l6 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',
+ designer:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
  cerebro:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/>'
 };
 const AG=[
@@ -284,6 +285,7 @@ const AG=[
  {id:'estrategista',nome:'Estrategista',papel:'Escreve os 5 roteiros do dia',faz:['Escreve 5 roteiros por dia: 2 de alcance, 2 de autoridade, 1 de conversão','Usa os ganchos e temas que viralizaram nas referências','Define headline, modelo de edição e horário de cada vídeo'],quando:'Todo dia às 4h47, logo depois do Analista.',con:['editor','copy','cerebro'],label:'Foco de hoje (opcional)',ph:'Ex.: quero vender a mentoria para quem quer começar no nutra'},
  {id:'editor',nome:'Editor de vídeo',papel:'Edita no padrão Chip Editor (EDIT IA PRO)',faz:['Corta pela onda do áudio: nenhum respiro, a melhor tomada','Câmera viva: zoom por frase e aproximação no rosto nas palavras fortes','Letreiros grandes que entram palavra por palavra, rótulos acima da cabeça, carimbos e listas na moldura','Efeitos sonoros no tempo de cada animação, volume do Instagram e portão de qualidade','Segue o padrão que o Thiago aprovou em 01/12. A edição roda numa sessão do Claude Code; aqui ele monta o plano em blocos.'],quando:'Quando você manda os vídeos gravados (ou o link do Drive).',con:['publicador','cerebro'],label:'Cole o roteiro ou o que você falou no vídeo',ph:'Cole aqui a fala do vídeo...'},
 
+ {id:'designer',nome:'Designer',papel:'Desenha os carrosséis no padrão TZ',faz:['Pega o carrossel que o Estrategista escreveu (case de marca ou empreendedorismo)','Desenha as lâminas em preto e dourado, com as palavras-chave em destaque','Sobe para o app e deixa preparado no Instagram para tu aprovar','Refaz quando tu pede ajuste'],quando:'Automático: de hora em hora (7h17 às 23h17), quando tem carrossel na fila.',con:['estrategista','publicador','cerebro'],label:'Sobre o que é o carrossel?',ph:'Ex.: como a Apple vende todos os dias'},
  {id:'copy',nome:'Copywriter',papel:'Legenda, CTA e hashtags',faz:['Escreve a legenda dos vídeos extras sozinho (os roteiros já vêm com legenda)','Coloca o CTA certo (comenta MERCADO)','Escolhe hashtags do nicho'],quando:'Automático: quando o Editor pega um vídeo extra.',con:['publicador','cerebro'],label:'Sobre o que é o vídeo?',ph:'Ex.: quem baixa preço não sabe vender'},
  {id:'publicador',nome:'Publicador',papel:'Posta nos melhores horários',faz:['Sobe o Reel pela API oficial do Instagram','Posta às 11h, 13h, 15h, 17h e 19h','Vídeo atrasado sai logo depois que você aprova (em até 30 min)','Só posta o que você aprovou no painel'],quando:'Nos horários do dia.',con:['sdr','analista','cerebro'],label:'Quer um plano de horários? Cole os temas dos vídeos de hoje',ph:'Ex.: 1) CLT 2) preço 3) nutra 4) lista 5) mentoria'},
  {id:'sdr',nome:'SDR',papel:'Responde e qualifica leads',faz:['Responde quem comentou ou mandou direct (só quem interagiu primeiro)','Qualifica: momento, objetivo, se já tentou','Classifica frio / morno / quente e joga no CRM'],quando:'Sempre que chegar comentário ou direct.',con:['cerebro'],label:'Cole a mensagem ou comentário do lead (com o @ se tiver)',ph:'@fulano: comentei MERCADO, como funciona?'},
@@ -313,7 +315,7 @@ async function trabalhar(id,tarefa,fn){
 }
 
 /* ---------- cosmos 3D ---------- */
-const COR={cerebro:'255,216,77',analista:'155,123,255',estrategista:'255,201,77',editor:'76,201,240',copy:'241,91,181',publicador:'123,241,168',sdr:'127,231,255',chamador:'255,140,66'};
+const COR={cerebro:'255,216,77',designer:'255,170,90',analista:'155,123,255',estrategista:'255,201,77',editor:'76,201,240',copy:'241,91,181',publicador:'123,241,168',sdr:'127,231,255',chamador:'255,140,66'};
 const clarear=c=>c.split(',').map(v=>Math.round(+v+(255-v)*.45)).join(',');
 const cosmos=$('cosmos'),tela=$('tela'),fundo=$('fundo'),ctx=tela.getContext('2d'),fctx=fundo.getContext('2d');
 let ultimoAmb=0,ultimoQuadro=0,visivel=true,W=0,H=0,DPR=1,pulsos=[],ultimoPulso=0,L=null,cache={},assinatura='';
@@ -448,8 +450,8 @@ function quadro(ts){
   else if(estaAtivo('cerebro')){etq.style.display='block';etq.textContent='Cérebro: '+(ativ.cerebro.tarefa||'pensando');etq.style.left=L.cx+'px';etq.style.top=(L.cy-L.rc*1.22)+'px'}
   else etq.style.display='none';
 }
-const AGENDA={analista:[[4,47]],estrategista:[[4,47]],publicador:Array.from({length:34},(_,i)=>[7+(i>>1),i%2?32:2]),sdr:Array.from({length:17},(_,i)=>[7+i,7])};
-const SOB={editor:'quando você mandar vídeo',copy:'quando chegar vídeo extra',chamador:'logo depois de cada post',cerebro:'quando você falar com ele'};
+const AGENDA={analista:[[4,47]],estrategista:[[4,47]],publicador:Array.from({length:34},(_,i)=>[7+(i>>1),i%2?32:2]),sdr:Array.from({length:17},(_,i)=>[7+i,7]),designer:Array.from({length:17},(_,i)=>[7+i,17])};
+const SOB={editor:'quando você mandar vídeo',designer:'quando tiver carrossel na fila',copy:'quando chegar vídeo extra',chamador:'logo depois de cada post',cerebro:'quando você falar com ele'};
 function proxima(id){
   if(!AGENDA[id])return SOB[id]||'';
   const p=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
@@ -483,6 +485,7 @@ async function pedir(prompt,json,onText,extra){
 const PROMPTS={
  analista:t=>`\nTAREFA: você é o Analista. Responda com base nos dados e no aprendizado acima, com números quando houver, de forma curta e prática.\n\nPERGUNTA/DADOS:\n${t}`,
  editor:t=>`\nTAREFA: você é o editor de Reels no padrão Chip Editor que o Thiago aprovou. Monte o PLANO EM BLOCOS (tabela: momento, fala, o que aparece): rótulo de gancho no 1º segundo; letreiros grandes de até 3 palavras tirados da fala, com a palavra-chave entre *asteriscos* (2 a 3 por minuto); rótulos acima da cabeça para conceitos; carimbo verde para a conclusão boa; listas (❌ evitar / ✅ fazer) dentro de moldura quando houver enumeração; zoom de ênfase nas palavras fortes; CTA final 'Comenta *MERCADO*' + 'e me segue' parado 1,5 s.\n\nMATERIAL:\n${t}`,
+ designer:t=>`\nTAREFA: escreva o texto de um carrossel de 6 a 8 lâminas sobre o tema abaixo (capa com título que dá vontade de arrastar, uma ideia por lâmina, última lâmina com a lição e CTA ${perfil.palavra}). Só fatos que tu tem certeza; sem promessa de ganho nem alegação de saúde.\n\nTEMA: ${t}`,
  copy:t=>`\nTAREFA: escreva 3 opções de legenda (3 a 6 linhas, primeira linha que prende), cada uma com CTA (use ${perfil.palavra} quando fizer sentido) e 8 hashtags do nicho.\n\nVÍDEO: ${t}`,
  publicador:t=>`\nTAREFA: monte o plano de postagem de hoje nos horários 11h, 13h, 15h, 17h e 19h: qual vídeo em qual horário e por quê, e o que fazer nos 30 minutos depois de cada post.\n\nVÍDEOS: ${t}`,
  chamador:t=>`\nTAREFA: crie um plano para levar público a este post e gerar conversas no direct: 3 sequências de stories (texto de cada tela + figurinha/enquete/caixa de pergunta), 3 respostas fixas para comentários e uma mensagem para quem responder o story. Só para quem interagiu primeiro.\n\nPOST: ${t}`
