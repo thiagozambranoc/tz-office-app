@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="TZ OFFICE">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-180.png">
-<script src="supabase.js?v=20261201133216"></script>
-<script src="app.js?v=20261201133216"></script>
+<script src="supabase.js?v=20261201134444"></script>
+<script src="app.js?v=20261201134444"></script>
 <title>TZ OFFICE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -259,7 +259,7 @@ const AG=[
  {id:'editor',nome:'Editor de vídeo',papel:'Edita no padrão Chip Editor (EDIT IA PRO)',faz:['Corta pela onda do áudio: nenhum respiro, a melhor tomada','Câmera viva: zoom por frase e aproximação no rosto nas palavras fortes','Letreiros grandes que entram palavra por palavra, rótulos acima da cabeça, carimbos e listas na moldura','Efeitos sonoros no tempo de cada animação, volume do Instagram e portão de qualidade','Segue o padrão que o Thiago aprovou em 01/12. A edição roda numa sessão do Claude Code; aqui ele monta o plano em blocos.'],quando:'Quando você manda os vídeos gravados (ou o link do Drive).',con:['publicador','cerebro'],label:'Cole o roteiro ou o que você falou no vídeo',ph:'Cole aqui a fala do vídeo...'},
 
  {id:'copy',nome:'Copywriter',papel:'Legenda, CTA e hashtags',faz:['Escreve 3 opções de legenda com primeira linha que prende','Coloca o CTA certo (siga / comenta MERCADO)','Escolhe hashtags do nicho'],quando:'Para cada vídeo antes de postar.',con:['publicador','cerebro'],label:'Sobre o que é o vídeo?',ph:'Ex.: quem baixa preço não sabe vender'},
- {id:'publicador',nome:'Publicador',papel:'Posta nos melhores horários',faz:['Sobe o Reel pela API oficial do Instagram','Posta às 11h, 13h, 15h, 17h e 19h','Só posta o que você aprovou no painel'],quando:'Nos horários do dia.',con:['sdr','analista','cerebro'],label:'Quer um plano de horários? Cole os temas dos vídeos de hoje',ph:'Ex.: 1) CLT 2) preço 3) nutra 4) lista 5) mentoria'},
+ {id:'publicador',nome:'Publicador',papel:'Posta nos melhores horários',faz:['Sobe o Reel pela API oficial do Instagram','Posta às 11h, 13h, 15h, 17h e 19h','Vídeo atrasado sai logo depois que você aprova (em até 30 min)','Só posta o que você aprovou no painel'],quando:'Nos horários do dia.',con:['sdr','analista','cerebro'],label:'Quer um plano de horários? Cole os temas dos vídeos de hoje',ph:'Ex.: 1) CLT 2) preço 3) nutra 4) lista 5) mentoria'},
  {id:'sdr',nome:'SDR',papel:'Responde e qualifica leads',faz:['Responde quem comentou ou mandou direct (só quem interagiu primeiro)','Qualifica: momento, objetivo, se já tentou','Classifica frio / morno / quente e joga no CRM'],quando:'Sempre que chegar comentário ou direct.',con:['cerebro'],label:'Cole a mensagem ou comentário do lead (com o @ se tiver)',ph:'@fulano: comentei MERCADO, como funciona?'},
  {id:'chamador',nome:'Chamador',papel:'Leva gente ao post e ao direct',faz:['Cria sequências de stories para cada post','Respostas fixas para comentários','Mensagem para quem responder o story'],quando:'Depois de cada post.',con:['sdr','cerebro'],label:'Qual post você quer impulsionar?',ph:'Ex.: o vídeo de hoje sobre primeiros clientes'}
 ];
@@ -420,7 +420,7 @@ function quadro(ts){
   else if(estaAtivo('cerebro')){etq.style.display='block';etq.textContent='Cérebro: '+(ativ.cerebro.tarefa||'pensando');etq.style.left=L.cx+'px';etq.style.top=(L.cy-L.rc*1.22)+'px'}
   else etq.style.display='none';
 }
-const AGENDA={analista:[[4,47]],estrategista:[[4,47]],publicador:[[11,2],[13,2],[15,2],[17,2],[19,2]],sdr:Array.from({length:17},(_,i)=>[7+i,7])};
+const AGENDA={analista:[[4,47]],estrategista:[[4,47]],publicador:Array.from({length:34},(_,i)=>[7+(i>>1),i%2?32:2]),sdr:Array.from({length:17},(_,i)=>[7+i,7])};
 const SOB={editor:'quando você mandar vídeo',copy:'quando você pedir',chamador:'quando você pedir',cerebro:'quando você falar com ele'};
 function proxima(id){
   if(!AGENDA[id])return SOB[id]||'';
@@ -571,6 +571,7 @@ function kpis(){
   const k=[[h.length,'roteiros hoje'],[h.filter(r=>r.status==='Postado').length,'postados hoje'],[leads.filter(l=>l.etapa!=='Fechado').length,'leads ativos'],[leads.filter(l=>l.etapa==='Fechado').length,'fechados']];
   $('kpis').innerHTML=k.map(([n,t])=>`<div class="kpi"><b>${n}</b><span>${t}</span></div>`).join('');
 }
+const quando=r=>{const h=String(r.horario||'');const agora=new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hour12:false});return (r.data&&r.data<hoje())||(h&&h<=agora)?'agora (em até 30 min)':'às '+h};
 const ehBlob=u=>typeof u==='string'&&u.startsWith('https://jhwdnftfgdngwuicresy.supabase.co/storage/');
 function videoHTML(r){
   const id=esc(r.id),player=ehBlob(r.video_url)?`<video class="player" src="${esc(r.video_url)}" controls playsinline preload="metadata"></video>`:'';
@@ -580,13 +581,13 @@ function videoHTML(r){
   if(ed==='erro')return `<div class="vid"><span class="temp-quente">O Editor não conseguiu: ${esc(r.edicao_erro||'erro')}</span><div class="row"><button class="sm" data-reenviar="${id}">Tentar de novo</button></div></div>`;
   if(ed==='na_fila'||ed==='ajuste')return `<div class="vid"><b>⏳ ${ed==='ajuste'?'Ajuste pedido':'Na fila de edição'}</b><span class="mut"> · o Editor pega na próxima rodada (de hora em hora, das 7h às 23h)</span>${ed==='ajuste'?`<p class="mut">“${esc(r.ajuste_pedido||'')}”</p>`:''}<div class="row"><button class="ghost sm" data-cancelaed="${id}">Cancelar</button></div></div>`;
   if(ed==='editando')return `<div class="vid"><b>✂️ Editando agora…</b><span class="mut"> · leva uns 15 a 25 min por vídeo</span></div>`;
-  if(r.container_id&&!ehBlob(r.video_url)&&!r.publicar)return `<div class="vid pend-v"><b>🎬 Vídeo pronto</b><span class="mut"> · preparado no Instagram</span><div class="row"><button class="sm" data-pub="${id}">Aprovar publicação às ${esc(r.horario||'')}</button></div></div>`;
+  if(r.container_id&&!ehBlob(r.video_url)&&!r.publicar)return `<div class="vid pend-v"><b>🎬 Vídeo pronto</b><span class="mut"> · preparado no Instagram</span><div class="row"><button class="sm" data-pub="${id}">Aprovar e postar ${esc(quando(r))}</button></div></div>`;
   if(ed==='pronto'||ehBlob(r.video_url)){
     const venc=r.container_em&&Date.now()-r.container_em>23*3600e3;
-    if(r.publicar&&!venc)return `<div class="vid"><b>✅ Aprovado</b><span class="mut"> · sai às ${esc(r.horario||'próximo horário')}</span> <button class="ghost sm" data-despub="${id}">Cancelar</button>${player}</div>`;
+    if(r.publicar&&!venc)return `<div class="vid"><b>✅ Aprovado</b><span class="mut"> · sai ${esc(quando(r))}</span> <button class="ghost sm" data-despub="${id}">Cancelar</button>${player}</div>`;
     return `<div class="vid pend-v"><b>🎬 Vídeo pronto · assista antes de aprovar</b>${player}
       ${venc?'<p class="temp-morno">A preparação no Instagram venceu (24h): toque em Pedir ajuste e escreva "preparar de novo".</p>':''}
-      <div class="row">${r.container_id&&!venc?`<button class="sm" data-pub="${id}">✅ Aprovar e postar às ${esc(r.horario||'')}</button>`:''}<button class="ghost sm" data-abreaj="${id}">✏️ Pedir ajuste</button></div>
+      <div class="row">${r.container_id&&!venc?`<button class="sm" data-pub="${id}">✅ Aprovar e postar ${esc(quando(r))}</button>`:''}<button class="ghost sm" data-abreaj="${id}">✏️ Pedir ajuste</button></div>
       <div class="aj" id="ajbox-${id}" hidden><label for="aj-${id}">O que você quer mudar?</label><textarea id="aj-${id}" placeholder="Ex.: tira o letreiro do começo, legenda maior, troca a cor para azul"></textarea><div class="row"><button class="sm" data-ajuste="${id}">Mandar para o Editor</button></div></div></div>`;
   }
   return `<div class="vid envio"><b>📤 Gravou? Envie para edição</b><label for="lk-${id}">Link do vídeo no Google Drive (qualquer pessoa com o link)</label><input id="lk-${id}" placeholder="https://drive.google.com/file/d/..." inputmode="url"><div class="row"><button class="sm" data-enviar="${id}">Enviar para edição</button><span class="mut" id="msg-${id}"></span></div></div>`;
