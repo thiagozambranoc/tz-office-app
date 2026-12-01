@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
-<script src="supabase.js?v=20261201160245"></script>
-<script src="app.js?v=20261201160245"></script>
+<script src="supabase.js?v=20261201160820"></script>
+<script src="app.js?v=20261201160820"></script>
 <title>TZ OFFICE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -290,7 +290,7 @@ const AG=[
  {id:'copy',nome:'Copywriter',papel:'Legenda, CTA e hashtags',faz:['Escreve a legenda dos vídeos extras sozinho (os roteiros já vêm com legenda)','Coloca o CTA certo (comenta MERCADO)','Escolhe hashtags do nicho'],quando:'Automático: quando o Editor pega um vídeo extra.',con:['publicador','cerebro'],label:'Sobre o que é o vídeo?',ph:'Ex.: quem baixa preço não sabe vender'},
  {id:'publicador',nome:'Publicador',papel:'Posta nos melhores horários',faz:['Sobe o Reel pela API oficial do Instagram','Posta às 11h, 13h, 15h, 17h e 19h','Vídeo atrasado sai logo depois que você aprova (em até 30 min)','Só posta o que você aprovou no painel'],quando:'Nos horários do dia.',con:['sdr','analista','cerebro'],label:'Quer um plano de horários? Cole os temas dos vídeos de hoje',ph:'Ex.: 1) CLT 2) preço 3) nutra 4) lista 5) mentoria'},
  {id:'sdr',nome:'SDR',papel:'Responde e qualifica leads',faz:['Responde quem comentou ou mandou direct (só quem interagiu primeiro)','Qualifica: momento, objetivo, se já tentou','Classifica frio / morno / quente e joga no CRM'],quando:'Sempre que chegar comentário ou direct.',con:['cerebro'],label:'Cole a mensagem ou comentário do lead (com o @ se tiver)',ph:'@fulano: comentei MERCADO, como funciona?'},
- {id:'chamador',nome:'Chamador',papel:'Leva gente ao post e ao direct',faz:['Logo depois de cada post, cria o plano de stories para divulgar','Respostas prontas para comentários','Mensagem para quem responder o story','Aparece no cartão do vídeo, na aba Roteiros'],quando:'Automático: logo depois de cada post.',con:['sdr','cerebro'],label:'Qual post você quer impulsionar?',ph:'Ex.: o vídeo de hoje sobre primeiros clientes'}
+ {id:'chamador',nome:'Chamador',papel:'Leva gente ao post e ao direct',faz:['Escolhe com o Estrategista os 2 Reels do dia com mais potencial','Quando um deles é postado, escreve 1 story chamando para o Reels (texto + figurinha)','Aparece no cartão do vídeo, na aba Roteiros'],quando:'Automático: logo depois dos 2 Reels escolhidos do dia.',con:['sdr','cerebro'],label:'Qual post você quer impulsionar?',ph:'Ex.: o vídeo de hoje sobre primeiros clientes'}
 ];
 const NOMES={cerebro:'Cérebro',...Object.fromEntries(AG.map(a=>[a.id,a.nome]))};
 let tarefas=[],tfFiltro='abertas';
@@ -452,7 +452,7 @@ function quadro(ts){
   else etq.style.display='none';
 }
 const AGENDA={analista:[[4,47]],estrategista:[[4,47]],publicador:Array.from({length:34},(_,i)=>[7+(i>>1),i%2?32:2]),sdr:Array.from({length:17},(_,i)=>[7+i,7]),designer:Array.from({length:17},(_,i)=>[7+i,17])};
-const SOB={editor:'quando você mandar vídeo',designer:'quando tiver carrossel na fila',copy:'quando chegar vídeo extra',chamador:'logo depois de cada post',cerebro:'quando você falar com ele'};
+const SOB={editor:'quando você mandar vídeo',designer:'quando tiver carrossel na fila',copy:'quando chegar vídeo extra',chamador:'logo depois dos 2 Reels escolhidos',cerebro:'quando você falar com ele'};
 function proxima(id){
   if(!AGENDA[id])return SOB[id]||'';
   const p=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
@@ -642,8 +642,8 @@ function carrosselHTML(r){
 }
 function chamadorHTML(r){
   const c=r.chamador;if(!c||!c.texto)return '';
-  return `<details class="vid" style="margin-top:10px"><summary><b>📣 Plano de stories do Chamador</b> <span class="mut">· para divulgar este post</span></summary>
-    <p style="white-space:pre-wrap;margin:10px 0">${esc(c.texto)}</p><button class="sm ghost" type="button" data-copiar="${esc(r.id)}">Copiar plano</button></details>`;
+  return `<details class="vid" style="margin-top:10px"><summary><b>📣 Story do Chamador</b> <span class="mut">· poste até 30 min depois do Reels</span></summary>
+    <p style="white-space:pre-wrap;margin:10px 0">${esc(c.texto)}</p><button class="sm ghost" type="button" data-copiar="${esc(r.id)}">Copiar story</button></details>`;
 }
 function renderRoteiros(){
   const h=roteiros.filter(r=>r.data===hoje()).sort((a,b)=>a.n-b.n),lista=h.length?h:roteiros.slice(0,5);
