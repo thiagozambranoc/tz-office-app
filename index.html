@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
-<script src="supabase.js?v=20261201154255"></script>
-<script src="app.js?v=20261201154255"></script>
+<script src="supabase.js?v=20261201155640"></script>
+<script src="app.js?v=20261201155640"></script>
 <title>TZ OFFICE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -98,6 +98,7 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 #crmAviso:empty{display:none!important}
 .col h3 .mut{font-family:Inter,sans-serif}
 .lead b{font-size:15px}.lead .row{margin-top:6px;gap:6px}
+.lams{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:10px 0;padding-bottom:6px}.lams img{flex:0 0 78%;max-width:340px;aspect-ratio:4/5;object-fit:cover;border-radius:12px;border:1px solid var(--line);scroll-snap-align:start}
 .tf{display:grid;gap:8px}.tf h3{margin:0;font-size:18px;color:var(--ink)}.tf p{margin:0;white-space:pre-wrap}
 .tf.feita{opacity:.6}.tf.feita h3{text-decoration:line-through}
 .tf.atrasada{border-color:var(--hot);box-shadow:0 0 0 1px var(--hot) inset}.tf.hoje{border-color:var(--gold)}
@@ -266,7 +267,7 @@ const hoje=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paul
 const hora=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'});
 const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ETAPAS=['Novo','Em conversa','Qualificado','Proposta','Fechado'];
-const STATUS=['A gravar','Gravado','Em edição','Aprovar','Postado'];
+const STATUS=['A gravar','Gravado','Em edição','Design','Aprovar','Postado'];
 const PADRAO={insta:'@thiagozambranoc',nicho:'Empreendedorismo, vendas, nutra e renda extra',oferta:'Mentorias e acompanhamento individual',tom:'Direto, próximo, gaúcho, sem enrolação',palavra:'MERCADO',perfis:[]};
 const ICON={
  analista:'<path d="M4 20V11M10 20V4M16 20v-8M21 20H3"/>',
@@ -601,6 +602,7 @@ function kpis(){
 const quando=r=>{const h=String(r.horario||'');const agora=new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hour12:false});return (r.data&&r.data<hoje())||(h&&h<=agora)?'agora (em até 30 min)':'às '+h};
 const ehBlob=u=>typeof u==='string'&&u.startsWith('https://jhwdnftfgdngwuicresy.supabase.co/storage/');
 function videoHTML(r){
+  if(r.tipo==='Carrossel')return carrosselHTML(r);
   const id=esc(r.id),player=ehBlob(r.video_url)?`<video class="player" src="${esc(r.video_url)}#t=0.5" controls playsinline preload="metadata"></video>`:'';
   if(r.publicado)return `<div class="vid ok-v"><b>✓ Publicado</b>${r.permalink&&String(r.permalink).startsWith('https://')?` · <a href="${esc(r.permalink)}">ver no Instagram</a>`:''}${player}</div>`;
   if(r.erro_pub)return `<div class="vid"><span class="temp-quente">Não publicou: ${esc(r.erro_pub)}</span>${player}</div>`;
@@ -618,6 +620,21 @@ function videoHTML(r){
       <div class="aj" id="ajbox-${id}" hidden><label for="aj-${id}">O que você quer mudar?</label><textarea id="aj-${id}" placeholder="Ex.: tira o letreiro do começo, legenda maior, troca a cor para azul"></textarea><div class="row"><button class="sm" data-ajuste="${id}">Mandar para o Editor</button></div></div></div>`;
   }
   return `<div class="vid envio"><b>📤 Gravou? Envie para edição</b><label for="lk-${id}">Link do vídeo no Google Drive (qualquer pessoa com o link)</label><input id="lk-${id}" placeholder="https://drive.google.com/file/d/..." inputmode="url"><div class="row"><button class="sm" data-enviar="${id}">Enviar para edição</button><span class="mut" id="msg-${id}"></span></div></div>`;
+}
+function carrosselHTML(r){
+  const id=esc(r.id),ds=r.design||'',imgs=(r.imagens_url||[]).filter(u=>typeof u==='string'&&u.startsWith('https://jhwdnftfgdngwuicresy.supabase.co/storage/'));
+  const fotos=imgs.length?`<div class="lams">${imgs.map((u,i)=>`<img src="${esc(u)}" alt="Lâmina ${i+1}" loading="lazy">`).join('')}</div>`:'';
+  if(r.publicado)return `<div class="vid ok-v"><b>✓ Publicado</b>${r.permalink&&String(r.permalink).startsWith('https://')?` · <a href="${esc(r.permalink)}">ver no Instagram</a>`:''}${fotos}</div>`;
+  if(r.erro_pub)return `<div class="vid"><span class="temp-quente">Não publicou: ${esc(r.erro_pub)}</span>${fotos}</div>`;
+  if(ds==='erro')return `<div class="vid"><span class="temp-quente">O Designer não conseguiu: ${esc(r.design_erro||'erro')}</span><div class="row"><button class="sm" data-redesign="${id}">Tentar de novo</button></div></div>`;
+  if(r.edicao==='ajuste')return `<div class="vid"><b>⏳ Ajuste pedido</b><span class="mut"> · o Designer refaz na próxima rodada</span><p class="mut">“${esc(r.ajuste_pedido||'')}”</p></div>`;
+  if(ds!=='pronto')return `<div class="vid"><b>🎨 Carrossel na fila do Designer</b><span class="mut"> · as lâminas ficam prontas na próxima rodada (de hora em hora, 7h às 23h)</span></div>`;
+  const venc=r.container_em&&Date.now()-r.container_em>23*3600e3;
+  if(r.publicar&&!venc)return `<div class="vid"><b>✅ Aprovado</b><span class="mut"> · sai ${esc(quando(r))}</span> <button class="ghost sm" data-despub="${id}">Cancelar</button>${fotos}</div>`;
+  return `<div class="vid pend-v"><b>🎨 Carrossel pronto · arraste para ver as lâminas</b>${fotos}
+    ${venc?'<p class="temp-morno">A preparação no Instagram venceu (24h): toque em Pedir ajuste e escreva "preparar de novo".</p>':''}
+    <div class="row">${r.container_id&&!venc?`<button class="sm" data-pub="${id}">✅ Aprovar e postar ${esc(quando(r))}</button>`:''}<button class="ghost sm" data-abreaj="${id}">✏️ Pedir ajuste</button></div>
+    <div class="aj" id="ajbox-${id}" hidden><label for="aj-${id}">O que você quer mudar?</label><textarea id="aj-${id}" placeholder="Ex.: troca o título da capa, texto menor na lâmina 3, tira a lâmina 4"></textarea><div class="row"><button class="sm" data-ajuste="${id}">Mandar para o Designer</button></div></div></div>`;
 }
 function chamadorHTML(r){
   const c=r.chamador;if(!c||!c.texto)return '';
@@ -662,7 +679,8 @@ $('board').onclick=async e=>{const m=e.target.closest('[data-mv]'),d=e.target.cl
 const linkDrive=v=>{const m=String(v||'').match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([A-Za-z0-9_-]{10,})/)||String(v||'').match(/[?&]id=([A-Za-z0-9_-]{10,})/);return m?m[1]:null};
 async function mudar(id,campos){if(db)await db.doc('roteiros/'+id).update(campos);else{Object.assign(roteiros.find(r=>r.id===id),campos);renderRoteiros()}}
 $('roteiros').addEventListener('click',async e=>{
-  const env=e.target.closest('[data-enviar]'),aj=e.target.closest('[data-ajuste]'),abre=e.target.closest('[data-abreaj]'),canc=e.target.closest('[data-cancelaed]'),re=e.target.closest('[data-reenviar]');
+  const env=e.target.closest('[data-enviar]'),aj=e.target.closest('[data-ajuste]'),abre=e.target.closest('[data-abreaj]'),canc=e.target.closest('[data-cancelaed]'),re=e.target.closest('[data-reenviar]'),rd=e.target.closest('[data-redesign]');
+  if(rd){rd.disabled=true;await mudar(rd.dataset.redesign,{design:'na_fila',design_erro:''});return}
   if(abre){const b=$('ajbox-'+abre.dataset.abreaj);if(b){b.hidden=!b.hidden}return}
   if(env){const id=env.dataset.enviar,v=$('lk-'+id).value.trim(),fid=linkDrive(v);if(!fid){$('msg-'+id).textContent='Cole um link do Google Drive válido.';return}
     env.disabled=true;await mudar(id,{video_bruto:v,drive_id:fid,edicao:'na_fila',edicao_pedida_em:Date.now(),status:'Gravado'});return}
