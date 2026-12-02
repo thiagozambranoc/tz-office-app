@@ -125,10 +125,47 @@ window.iniciarApp = async function (conectar) {
     const { data: dono, error } = await sb.rpc('e_dono');
     if (error || !dono) { telaLogin('Conta ainda não liberada. Avise o Claude e depois entre de novo.'); await sb.auth.signOut(); return; }
     document.getElementById('login').hidden = true;
-    if (!ligado) { ligado = true; conectar(criarBanco()); }
+    if (!ligado) { ligado = true; conectar(criarBanco()); setTimeout(mostrarBannerPush, 1500); }
   };
   const { data } = await sb.auth.getSession();
   await tentar(data.session);
   sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_IN' && !ligado) tentar(s); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 };
+
+/* ---------- notificações (Web Push) ---------- */
+const VAPID_PUB = 'BE4DJt4kyhTkMBzcsg6LwN2YWbnjKDrtUgQm67m72P4VXBFGIjUebQHwd3y4ZnmZUwoxxneDeTQZCFq1BGApcvI';
+const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function idAparelho(endpoint) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(endpoint));
+  return 'a' + [...new Uint8Array(h)].slice(0, 10).map(x => x.toString(16).padStart(2, '0')).join('');
+}
+async function ativarPush(msg) {
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      msg.textContent = /iPhone|iPad/.test(navigator.userAgent) ? 'No iPhone, abra o TZ OFFICE pelo ícone da tela inicial (não pelo Safari) para ativar.' : 'Este navegador não aceita notificações.';
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { msg.textContent = 'Notificações bloqueadas. Libere nos Ajustes do celular → Notificações → TZ OFFICE.'; return; }
+    const reg = await navigator.serviceWorker.ready;
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUB) });
+    const id = await idAparelho(sub.endpoint);
+    const { error } = await sb.from('docs').upsert({ colecao: 'push', id, data: { sub: sub.toJSON(), criado: Date.now(), aparelho: navigator.userAgent.slice(0, 120) } });
+    if (error) throw error;
+    msg.textContent = '✅ Notificações ativadas neste aparelho.';
+    document.getElementById('pushBanner')?.remove();
+  } catch (e) { msg.textContent = 'Não deu para ativar: ' + (e.message || e); }
+}
+function mostrarBannerPush() {
+  if (!('Notification' in window) || Notification.permission === 'granted' || localStorage.getItem('pushDispensado')) return;
+  const d = document.createElement('div');
+  d.id = 'pushBanner';
+  d.className = 'band';
+  d.innerHTML = `<div class="card row" style="align-items:center;margin:10px 0"><b style="flex:1 1 220px">🔔 Quer ser avisado quando um vídeo ficar pronto para aprovar?</b>
+    <button type="button" id="pushSim">Ativar avisos</button><button type="button" class="ghost sm" id="pushNao">Agora não</button><span class="mut" id="pushMsg" role="status" style="flex:1 1 100%"></span></div>`;
+  document.querySelector('nav')?.after(d);
+  d.querySelector('#pushSim').onclick = () => ativarPush(d.querySelector('#pushMsg'));
+  d.querySelector('#pushNao').onclick = () => { localStorage.setItem('pushDispensado', '1'); d.remove(); };
+}
+document.addEventListener('click', e => { if (e.target.id === 'btPush') ativarPush(document.getElementById('pushMsgRod')); });
