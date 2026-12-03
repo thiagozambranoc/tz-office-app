@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
-<script src="supabase.js?v=20261202195230"></script>
-<script src="app.js?v=20261202195230"></script>
+<script src="supabase.js?v=20261203181525"></script>
+<script src="app.js?v=20261203181525"></script>
 <title>TZ OFFICE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -209,7 +209,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
   <p class="mut" id="hojeMsg">Chegam sozinhos às 4h47. Gravou? Cole o link do Drive no roteiro e envie para edição.</p>
   <form class="card row" id="extraForm" style="margin:0 0 14px"><b style="flex:1 1 100%">📤 Vídeo extra (fora dos roteiros)</b>
     <input id="exTitulo" placeholder="Do que é o vídeo? (ex.: quem baixa preço)" style="flex:2 1 220px" required>
-    <input id="exLink" placeholder="Link do Google Drive" style="flex:3 1 260px" required>
+    <input id="exLink" placeholder="Link do Google Drive (vídeo ou pasta)" style="flex:3 1 260px" required>
     <select id="exHora" style="flex:1 1 110px" aria-label="Horário"><option>11:00</option><option>13:00</option><option selected>15:00</option><option>17:00</option><option>19:00</option></select>
     <button>Enviar para edição</button><span class="mut" id="exMsg"></span></form>
   <div class="grid" id="roteiros"></div>
@@ -623,7 +623,7 @@ function videoHTML(r){
       <div class="row">${r.container_id&&!venc?`<button class="sm" data-pub="${id}">✅ Aprovar e postar ${esc(quando(r))}</button>`:''}<button class="ghost sm" data-abreaj="${id}">✏️ Pedir ajuste</button></div>
       <div class="aj" id="ajbox-${id}" hidden><label for="aj-${id}">O que você quer mudar?</label><textarea id="aj-${id}" placeholder="Ex.: tira o letreiro do começo, legenda maior, troca a cor para azul"></textarea><div class="row"><button class="sm" data-ajuste="${id}">Mandar para o Editor</button></div></div></div>`;
   }
-  return `<div class="vid envio"><b>📤 Gravou? Envie para edição</b><label for="lk-${id}">Link do vídeo no Google Drive (qualquer pessoa com o link)</label><input id="lk-${id}" placeholder="https://drive.google.com/file/d/..." inputmode="url"><div class="row"><button class="sm" data-enviar="${id}">Enviar para edição</button><span class="mut" id="msg-${id}"></span></div></div>`;
+  return `<div class="vid envio"><b>📤 Gravou? Envie para edição</b><label for="lk-${id}">Link do vídeo ou da pasta (vídeo + prints) no Google Drive · qualquer pessoa com o link</label><input id="lk-${id}" placeholder="https://drive.google.com/..." inputmode="url"><div class="row"><button class="sm" data-enviar="${id}">Enviar para edição</button><span class="mut" id="msg-${id}"></span></div></div>`;
 }
 function carrosselHTML(r){
   const id=esc(r.id),ds=r.design||'',imgs=(r.imagens_url||[]).filter(u=>typeof u==='string'&&u.startsWith('https://jhwdnftfgdngwuicresy.supabase.co/storage/'));
@@ -689,14 +689,16 @@ $('board').onclick=async e=>{const m=e.target.closest('[data-mv]'),d=e.target.cl
   if(ap){const id=ap.dataset.aprova;ap.disabled=true;if(db)await db.doc('leads/'+id).update({aprovado:true,aprovado_em:Date.now()});else{leads.find(l=>l.id===id).aprovado=true;renderBoard()}}
   if(m){const id=m.dataset.mv,et=ETAPAS[+m.dataset.to];if(db)await db.doc('leads/'+id).update({etapa:et});else{leads.find(l=>l.id===id).etapa=et;renderBoard();kpis()}}
   if(d){if(d.dataset.ok){const id=d.dataset.del;if(db)await db.doc('leads/'+id).delete();else{leads=leads.filter(l=>l.id!==id);renderBoard();kpis()}}else{d.dataset.ok=1;d.textContent='Confirmar?'}}};
+const pastaDrive=v=>{const m=String(v||'').match(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([A-Za-z0-9_-]{10,})/);return m?m[1]:null};
+const origemDrive=v=>{const p=pastaDrive(v);if(p)return{drive_pasta:p,drive_id:''};const f=linkDrive(v);return f?{drive_id:f,drive_pasta:''}:null};
 const linkDrive=v=>{const m=String(v||'').match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([A-Za-z0-9_-]{10,})/)||String(v||'').match(/[?&]id=([A-Za-z0-9_-]{10,})/);return m?m[1]:null};
 async function mudar(id,campos){if(db)await db.doc('roteiros/'+id).update(campos);else{Object.assign(roteiros.find(r=>r.id===id),campos);renderRoteiros()}}
 $('roteiros').addEventListener('click',async e=>{
   const env=e.target.closest('[data-enviar]'),aj=e.target.closest('[data-ajuste]'),abre=e.target.closest('[data-abreaj]'),canc=e.target.closest('[data-cancelaed]'),re=e.target.closest('[data-reenviar]'),rd=e.target.closest('[data-redesign]');
   if(rd){rd.disabled=true;await mudar(rd.dataset.redesign,{design:'na_fila',design_erro:''});return}
   if(abre){const b=$('ajbox-'+abre.dataset.abreaj);if(b){b.hidden=!b.hidden}return}
-  if(env){const id=env.dataset.enviar,v=$('lk-'+id).value.trim(),fid=linkDrive(v);if(!fid){$('msg-'+id).textContent='Cole um link do Google Drive válido.';return}
-    env.disabled=true;await mudar(id,{video_bruto:v,drive_id:fid,edicao:'na_fila',edicao_pedida_em:Date.now(),status:'Gravado'});return}
+  if(env){const id=env.dataset.enviar,v=$('lk-'+id).value.trim(),o=origemDrive(v);if(!o){$('msg-'+id).textContent='Cole um link do Google Drive válido (de um arquivo ou de uma pasta).';return}
+    env.disabled=true;await mudar(id,{video_bruto:v,...o,edicao:'na_fila',edicao_pedida_em:Date.now(),status:'Gravado'});return}
   if(aj){const id=aj.dataset.ajuste,t=$('aj-'+id).value.trim();if(!t)return;aj.disabled=true;await mudar(id,{edicao:'ajuste',ajuste_pedido:t,ajuste_em:Date.now(),publicar:false});return}
   if(canc){canc.disabled=true;await mudar(canc.dataset.cancelaed,{edicao:''});return}
   if(re){re.disabled=true;await mudar(re.dataset.reenviar,{edicao:'na_fila',edicao_erro:''});return}
@@ -705,8 +707,8 @@ $('roteiros').addEventListener('click',async e=>{const b=e.target.closest('[data
   try{await navigator.clipboard.writeText(r.chamador.texto);b.textContent='Copiado ✓'}catch(_){b.textContent='Não deu para copiar: selecione o texto'}});
 $('roteiros').onclick=async e=>{const p=e.target.closest('[data-pub]'),d=e.target.closest('[data-despub]');const id=(p||d)?.dataset.pub||(p||d)?.dataset.despub;if(!id)return;
   const v=!!p;(p||d).disabled=true;if(db)await db.doc('roteiros/'+id).update({publicar:v,aprovado_pub_em:Date.now()});else{roteiros.find(r=>r.id===id).publicar=v;renderRoteiros()}};
-$('extraForm').onsubmit=async e=>{e.preventDefault();const v=$('exLink').value.trim(),fid=linkDrive(v);if(!fid){$('exMsg').textContent='Cole um link do Google Drive válido.';return}
-  const d=hoje(),id=d+'-x'+Date.now().toString(36),doc={n:0,tipo:'Extra',tema:$('exTitulo').value.trim(),headline:$('exTitulo').value.trim(),gancho:'',roteiro:[],cta:'Comenta MERCADO',horario:$('exHora').value,data:d,status:'Gravado',criado:Date.now(),video_bruto:v,drive_id:fid,edicao:'na_fila',edicao_pedida_em:Date.now()};
+$('extraForm').onsubmit=async e=>{e.preventDefault();const v=$('exLink').value.trim(),o=origemDrive(v);if(!o){$('exMsg').textContent='Cole um link do Google Drive válido (de um arquivo ou de uma pasta).';return}
+  const d=hoje(),id=d+'-x'+Date.now().toString(36),doc={n:0,tipo:'Extra',tema:$('exTitulo').value.trim(),headline:$('exTitulo').value.trim(),gancho:'',roteiro:[],cta:'Comenta MERCADO',horario:$('exHora').value,data:d,status:'Gravado',criado:Date.now(),video_bruto:v,...o,edicao:'na_fila',edicao_pedida_em:Date.now()};
   if(db)await db.collection('roteiros').doc(id).set(doc);else{roteiros.unshift({...doc,id});renderRoteiros()}
   e.target.reset();$('exMsg').textContent='Enviado! O Editor pega na próxima rodada.'};
 $('roteiros').onchange=async e=>{const s=e.target.closest('[data-st]');if(!s)return;const id=s.dataset.st;if(db)await db.doc('roteiros/'+id).update({status:s.value});else{roteiros.find(r=>r.id===id).status=s.value;kpis()}};
