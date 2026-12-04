@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
-<script src="supabase.js?v=20261204015448"></script>
-<script src="app.js?v=20261204015448"></script>
+<script src="supabase.js?v=20261204022058"></script>
+<script src="app.js?v=20261204022058"></script>
 <title>TZ OFFICE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -80,6 +80,16 @@ input,textarea,select{font:16px Inter,sans-serif;width:100%;padding:10px 12px;bo
 textarea{min-height:110px;resize:vertical}
 label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.subabas{display:flex;gap:6px;margin:0 0 16px;padding:4px;border-radius:999px;background:var(--bg2);width:max-content;max-width:100%}
+.subabas button{min-height:38px;border-radius:999px;background:transparent;color:inherit;border:0;padding:0 16px;font-weight:700}
+.subabas button.on{background:linear-gradient(90deg,#ffe08a,#e9a93a);color:#1b1205}
+.rt{display:grid;grid-template-columns:minmax(104px,36%) minmax(0,1fr);gap:12px;align-items:start}.rt-info{display:grid;gap:8px;min-width:0}
+.rt .frase{background:#fff;color:#111;font-weight:800;padding:8px 10px;border-radius:8px;line-height:1.25;font-size:14px}
+.rt video,.rt .rt-vazio{width:100%;aspect-ratio:9/16;background:#000;border-radius:12px;display:grid;place-items:center;font-size:28px}
+.rt .row{margin-top:0;gap:6px}.rt .row button{flex:1 1 100%}
+.rt.feito{opacity:.55}.rt .ok{color:#7bf1a8;font-weight:700}
+.rt-check{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);cursor:pointer;font-weight:700}
+.rt-check input{width:22px;height:22px;accent-color:#7bf1a8}
 .out{white-space:pre-wrap;background:rgba(22,16,6,.75);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;min-height:60px}
 .note{background:var(--card);border:1.5px dashed var(--gold);border-radius:14px;padding:14px 16px;margin-bottom:16px}
 .board{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
@@ -202,6 +212,16 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 </section>
 
 <section class="view band" id="v-hoje">
+  <div class="subabas" role="tablist"><button class="on" data-sub="rot" role="tab">📝 Roteiros</button><button data-sub="rt" role="tab">🧪 Reels Teste</button></div>
+  <div id="sub-rt" hidden>
+    <div class="row" style="justify-content:space-between;margin:0 0 6px"><h2 style="margin:0">Reels Teste de hoje</h2><span class="pill" id="rtConta"></span></div>
+    <p class="mut" style="margin:0 0 12px">30 vídeos por dia, 15 a 20 s, sem som e com uma frase. Toque em <b>Salvar na galeria</b>, poste no Instagram como <b>Reel de teste</b> com uma música em alta e marque <b>Postado</b>.</p>
+    <details class="card" id="rtPastaBox" style="margin:0 0 14px"><summary><b>📁 Pasta de vídeos no Google Drive</b> <span class="mut" id="rtPastaInfo"></span></summary>
+      <p class="mut">Coloque nessa pasta os seus vídeos (pode ir adicionando sempre). Compartilhe como "qualquer pessoa com o link" e cole aqui.</p>
+      <div class="row"><input id="rtPasta" placeholder="https://drive.google.com/drive/folders/..." inputmode="url" style="flex:3 1 260px"><button class="sm" id="rtSalvarPasta">Salvar pasta</button><span class="mut" id="rtPastaMsg"></span></div></details>
+    <div class="grid" id="reelsTeste"></div>
+  </div>
+  <div id="sub-rot">
   <div class="row" style="justify-content:space-between;margin:0 0 14px">
     <h2 style="margin:0" id="hojeTitulo">Roteiros de hoje</h2>
     <button id="gerarHoje">Gerar 5 roteiros agora</button>
@@ -213,6 +233,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
     <select id="exHora" style="flex:1 1 110px" aria-label="Horário"><option>11:00</option><option>13:00</option><option selected>15:00</option><option>17:00</option><option>19:00</option></select>
     <button>Enviar para edição</button><span class="mut" id="exMsg"></span></form>
   <div class="grid" id="roteiros"></div>
+  </div>
 </section>
 
 <section class="view band" id="v-crm">
@@ -294,7 +315,51 @@ const AG=[
 ];
 const NOMES={cerebro:'Cérebro',...Object.fromEntries(AG.map(a=>[a.id,a.nome]))};
 let tarefas=[],tfFiltro='abertas';
-let db=null,sample=null,perfil={...PADRAO},roteiros=[],leads=[],analises=[],ativ={};
+let db=null,sample=null,perfil={...PADRAO},roteiros=[],leads=[],analises=[],ativ={},reelsTeste=[],rtCfg={};
+/* ---------- Reels Teste ---------- */
+document.querySelector('.subabas').addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(!b)return;
+  document.querySelectorAll('.subabas button').forEach(x=>x.classList.toggle('on',x===b));$('sub-rt').hidden=b.dataset.sub!=='rt';$('sub-rot').hidden=b.dataset.sub!=='rt'?false:true;
+  try{localStorage.setItem('tzSub',b.dataset.sub)}catch(_){}});
+try{if(localStorage.getItem('tzSub')==='rt')document.querySelector('[data-sub="rt"]').click()}catch(_){}
+const rtArquivos={};
+window.__rtTeste=v=>{reelsTeste=v;renderReelsTeste()};
+function renderReelsTeste(){
+  const d=hoje(),l=reelsTeste.filter(r=>r.data===d).sort((a,b)=>(a.n||0)-(b.n||0));
+  const prontos=l.filter(r=>r.status==='pronto').length,post=l.filter(r=>r.postado).length;
+  $('rtConta').textContent=l.length?`${prontos}/${l.length} prontos · ${post} postados`:'';
+  $('rtPastaInfo').textContent=rtCfg.pasta?'· configurada ✓':'· falta configurar';
+  if(rtCfg.link&&!$('rtPasta').value)$('rtPasta').value=rtCfg.link;
+  if(!rtCfg.pasta)$('rtPastaBox').open=true;
+  $('reelsTeste').innerHTML=l.length?l.map(r=>{const id=esc(r.id);
+    const pronto=r.status==='pronto'&&r.video_url;
+    const vid=pronto?`<video src="${esc(r.video_url)}#t=0.5" controls playsinline muted preload="metadata"></video>`:`<div class="rt-vazio" aria-hidden="true">${r.status==='erro'?'⚠️':'⏳'}</div>`;
+    const acoes=pronto?`<div class="row"><button class="sm" data-rtbaixar="${id}">⬇️ Salvar na galeria</button><button class="sm ghost" data-rtcopiar="${id}">📋 Copiar legenda</button></div>
+      <label class="rt-check"><input type="checkbox" data-rtpost="${id}"${r.postado?' checked':''}> Postado</label>`
+      :r.status==='erro'?`<p class="mut" style="margin:0">⚠️ ${esc(r.erro||'erro na edição')}</p>`
+      :`<p class="mut" style="margin:0">${r.status==='editando'?'O Editor está fazendo este vídeo…':'Na fila do Editor'}</p>`;
+    return `<article class="card rt${r.postado?' feito':''}">${vid}<div class="rt-info"><b>Reels Teste ${r.n||''}${r.postado?' <span class="ok">✓</span>':''}</b><div class="frase">${esc(r.frase||'')}</div>${acoes}</div></article>`}).join('')
+    :`<div class="card mut">Os Reels Teste de hoje ainda não chegaram. O Estrategista escreve as 30 frases às 4h47 e o Editor monta os vídeos a partir das 7h17.</div>`;
+}
+$('rtSalvarPasta').onclick=async()=>{const v=$('rtPasta').value.trim(),m=v.match(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([A-Za-z0-9_-]{10,})/);
+  if(!m){$('rtPastaMsg').textContent='Cole o link de uma PASTA do Google Drive.';return}
+  if(db)await db.doc('config/reels_teste').update({pasta:m[1],link:v,em:Date.now()});rtCfg={...rtCfg,pasta:m[1],link:v};$('rtPastaMsg').textContent='Pasta salva ✓';renderReelsTeste()};
+$('reelsTeste').addEventListener('click',async e=>{
+  const bx=e.target.closest('[data-rtbaixar]'),cp=e.target.closest('[data-rtcopiar]');
+  if(cp){const r=reelsTeste.find(x=>x.id===cp.dataset.rtcopiar);const t=(r.legenda||r.frase||'')+((r.hashtags||[]).length?'\n\n'+r.hashtags.join(' '):'');
+    try{await navigator.clipboard.writeText(t);cp.textContent='Copiada ✓'}catch(_){cp.textContent='Não deu para copiar'}return}
+  if(bx){const id=bx.dataset.rtbaixar,r=reelsTeste.find(x=>x.id===id),nome=`reels-teste-${r.n||id}.mp4`;
+    try{
+      if(!rtArquivos[id]){bx.textContent='Baixando…';const b=await(await fetch(r.video_url)).blob();rtArquivos[id]=new File([b],nome,{type:'video/mp4'})}
+      const f=rtArquivos[id];
+      if(navigator.canShare&&navigator.canShare({files:[f]})){
+        try{await navigator.share({files:[f]});bx.textContent='⬇️ Salvar de novo'}
+        catch(er){bx.textContent=er.name==='AbortError'?'⬇️ Salvar na galeria':'📲 Toque de novo para salvar'}
+      }else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nome;document.body.appendChild(a);a.click();a.remove();bx.textContent='✓ Baixado'}
+    }catch(er){bx.textContent='Erro ao baixar, tente de novo'}}
+});
+$('reelsTeste').addEventListener('change',async e=>{const c=e.target.closest('[data-rtpost]');if(!c)return;const id=c.dataset.rtpost,v=c.checked;
+  const r=reelsTeste.find(x=>x.id===id);if(r){r.postado=v;renderReelsTeste()}
+  if(db)await db.doc('reels_teste/'+id).update({postado:v,postado_em:v?Date.now():null})});
 let agAtual=null,ultimaResp='',conversa=[];
 
 /* ---------- atividade (estado dos neurônios) ---------- */
@@ -822,7 +887,7 @@ function rota(){
   if(v==='central')tamanho();
 }
 addEventListener('hashchange',()=>{rota();scrollTo(0,0)});
-rota();renderTarefas();renderRefs();renderPerfil();kpis();renderRoteiros();renderBoard();pintarNos();requestAnimationFrame(quadro);
+rota();renderTarefas();renderRefs();renderPerfil();kpis();renderRoteiros();renderReelsTeste();renderBoard();pintarNos();requestAnimationFrame(quadro);
 
 (async()=>{
   db=await new Promise(r=>iniciarApp(r));
@@ -832,6 +897,8 @@ rota();renderTarefas();renderRefs();renderPerfil();kpis();renderRoteiros();rende
   const erro=e=>{clearTimeout(t);$('dbMsg').textContent='Erro ao carregar dados: '+(e.message||e.code)};
   db.doc('config/perfil').onSnapshot(s=>{ok();if(s.exists){perfil={...PADRAO,...s.data()};renderRefs();renderPerfil()}},erro);
   db.collection('roteiros').orderBy('criado','desc').limit(60).onSnapshot(s=>{ok();roteiros=map(s);kpis();renderRoteiros()},erro);
+  db.collection('reels_teste').onSnapshot(s=>{ok();reelsTeste=map(s);renderReelsTeste()},erro);
+  db.doc('config/reels_teste').onSnapshot(s=>{rtCfg=s.exists?s.data():{};renderReelsTeste()},erro);
   db.collection('leads').orderBy('criado','asc').limit(500).onSnapshot(s=>{ok();leads=map(s);kpis();renderBoard()},erro);
   db.collection('tarefas').onSnapshot(s=>{ok();tarefas=map(s);renderTarefas()},erro);
   db.collection('analises').orderBy('criado','desc').limit(5).onSnapshot(s=>{ok();analises=map(s);renderAnalise()},erro);
