@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
-<script src="supabase.js?v=20261204023826"></script>
-<script src="app.js?v=20261204023826"></script>
+<script src="supabase.js?v=20261204130632"></script>
+<script src="app.js?v=20261204130632"></script>
 <title>TZ OFFICE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -85,7 +85,7 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 .subabas button.on{background:linear-gradient(90deg,#ffe08a,#e9a93a);color:#1b1205}
 .rt{display:grid;grid-template-columns:minmax(104px,36%) minmax(0,1fr);gap:12px;align-items:start}.rt-info{display:grid;gap:8px;min-width:0}
 .rt .frase{background:#fff;color:#111;font-weight:800;padding:8px 10px;border-radius:8px;line-height:1.25;font-size:14px}
-.rt video,.rt .rt-vazio{width:100%;aspect-ratio:9/16;background:#000;border-radius:12px;display:grid;place-items:center;font-size:28px}
+.rt img,.rt .rt-vazio{object-fit:cover;width:100%;aspect-ratio:9/16;background:#000;border-radius:12px;display:grid;place-items:center;font-size:28px}
 .rt .row{margin-top:0;gap:6px}.rt .row button{flex:1 1 100%}
 .rt.feito{opacity:.55}.rt .ok{color:#7bf1a8;font-weight:700}
 .rt-lista{display:grid;gap:4px;font-size:14px}.rt-lista small{font-size:12px}
@@ -322,12 +322,14 @@ document.querySelector('.subabas').addEventListener('click',e=>{const b=e.target
   document.querySelectorAll('.subabas button').forEach(x=>x.classList.toggle('on',x===b));$('sub-rt').hidden=b.dataset.sub!=='rt';$('sub-rot').hidden=b.dataset.sub!=='rt'?false:true;
   try{localStorage.setItem('tzSub',b.dataset.sub)}catch(_){}});
 try{if(localStorage.getItem('tzSub')==='rt')document.querySelector('[data-sub="rt"]').click()}catch(_){}
-const rtArquivos={};
+const rtArquivos={};let rtAssin='';
 window.__rtTeste=v=>{reelsTeste=v;renderReelsTeste()};
 function renderReelsTeste(){
   let d=hoje(),l=reelsTeste.filter(r=>r.data===d);
   if(!l.length&&reelsTeste.length){d=reelsTeste.map(r=>r.data||'').sort().pop();l=reelsTeste.filter(r=>r.data===d)}
   l.sort((a,b)=>(a.n||0)-(b.n||0));
+  const assin=JSON.stringify([d,rtCfg.pasta,(rtCfg.videos||[]).length,l.map(r=>[r.id,r.status,!!r.postado,r.frase,r.thumb_path,r.erro,r.fonte,!!r.video_url,!!r.thumb_url])]);
+  if(assin===rtAssin)return;rtAssin=assin;
   $('rtTitulo').textContent=d===hoje()?'Reels Teste de hoje':`Últimos Reels Teste (${d.split('-').reverse().slice(0,2).join('/')})`;
   const prontos=l.filter(r=>r.status==='pronto').length,post=l.filter(r=>r.postado).length;
   $('rtConta').textContent=l.length?`${prontos}/${l.length} prontos · ${post} postados`:'';
@@ -339,7 +341,7 @@ function renderReelsTeste(){
   if(!rtCfg.pasta)$('rtPastaBox').open=true;
   $('reelsTeste').innerHTML=l.length?l.map(r=>{const id=esc(r.id);
     const pronto=r.status==='pronto'&&r.video_url;
-    const vid=pronto?`<video src="${esc(r.video_url)}#t=0.5" controls playsinline muted preload="metadata"></video>`:`<div class="rt-vazio" aria-hidden="true">${r.status==='erro'?'⚠️':'⏳'}</div>`;
+    const vid=pronto&&r.thumb_url?`<img src="${esc(r.thumb_url)}" alt="" loading="lazy" decoding="async">`:`<div class="rt-vazio" aria-hidden="true">${r.status==='erro'?'⚠️':pronto?'🎬':'⏳'}</div>`;
     const acoes=pronto?`<div class="row"><button class="sm" data-rtbaixar="${id}">⬇️ Salvar na galeria</button><button class="sm ghost" data-rtcopiar="${id}">📋 Copiar legenda</button></div>
       <label class="rt-check"><input type="checkbox" data-rtpost="${id}"${r.postado?' checked':''}> Postado</label>`
       :r.status==='erro'?`<p class="mut" style="margin:0">⚠️ ${esc(r.erro||'erro na edição')}</p>`

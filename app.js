@@ -10,14 +10,14 @@ function criarBanco() {
 
   async function hidratar(c, docs) {
     if (c !== 'roteiros' && c !== 'reels_teste') return;
-    const todos = docs.flatMap(d => [d.data.video_path, ...(Array.isArray(d.data.imagens) ? d.data.imagens : [])]);
+    const todos = docs.flatMap(d => [d.data.video_path, d.data.thumb_path, ...(Array.isArray(d.data.imagens) ? d.data.imagens : [])]);
     const faltam = [...new Set(todos.filter(p => p && !urls[p]))];
     if (faltam.length) {
       const { data } = await sb.storage.from('videos').createSignedUrls(faltam, 12 * 3600);
       (data || []).forEach(x => { if (x.signedUrl) urls[x.path] = x.signedUrl; });
     }
     docs.forEach(d => {
-      const p = d.data.video_path; d.data.video_url = p && urls[p] ? urls[p] : '';
+      const p = d.data.video_path; d.data.video_url = p && urls[p] ? urls[p] : ''; const tp = d.data.thumb_path; d.data.thumb_url = tp && urls[tp] ? urls[tp] : '';
       if (Array.isArray(d.data.imagens)) d.data.imagens_url = d.data.imagens.map(x => urls[x]).filter(Boolean);
     });
   }
