@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
-<script src="supabase.js?v=20261204130632"></script>
-<script src="app.js?v=20261204130632"></script>
+<script src="supabase.js?v=20261204230209"></script>
+<script src="app.js?v=20261204230209"></script>
 <title>TZ OFFICE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -216,7 +216,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
   <div class="subabas" role="tablist"><button class="on" data-sub="rot" role="tab">📝 Roteiros</button><button data-sub="rt" role="tab">🧪 Reels Teste</button></div>
   <div id="sub-rt" hidden>
     <div class="row" style="justify-content:space-between;margin:0 0 6px"><h2 style="margin:0" id="rtTitulo">Reels Teste de hoje</h2><span class="pill" id="rtConta"></span></div>
-    <p class="mut" style="margin:0 0 12px">30 vídeos por dia, 15 a 20 s, sem som e com uma frase. Toque em <b>Salvar na galeria</b>, poste no Instagram como <b>Reel de teste</b> com uma música em alta e marque <b>Postado</b>.</p>
+    <p class="mut" style="margin:0 0 12px">20 vídeos por dia (o limite do Instagram para reels de teste é ~20 a cada 24 h), 15 a 20 s, sem som e com uma frase. Toque em <b>Salvar na galeria</b>, poste no Instagram como <b>Reel de teste</b> com uma música em alta e marque <b>Postado</b>.</p>
     <details class="card" id="rtPastaBox" style="margin:0 0 14px"><summary><b>📁 Pasta de vídeos no Google Drive</b> <span class="mut" id="rtPastaInfo"></span></summary>
       <p class="mut">Coloque nessa pasta os seus vídeos (pode ir adicionando sempre). Compartilhe como "qualquer pessoa com o link" e cole aqui.</p>
       <div class="row"><input id="rtPasta" placeholder="https://drive.google.com/drive/folders/..." inputmode="url" style="flex:3 1 260px"><button class="sm" id="rtSalvarPasta">Salvar pasta</button><span class="mut" id="rtPastaMsg"></span></div><div id="rtVideos"></div></details>
@@ -328,6 +328,9 @@ function renderReelsTeste(){
   let d=hoje(),l=reelsTeste.filter(r=>r.data===d);
   if(!l.length&&reelsTeste.length){d=reelsTeste.map(r=>r.data||'').sort().pop();l=reelsTeste.filter(r=>r.data===d)}
   l.sort((a,b)=>(a.n||0)-(b.n||0));
+  /* os que ficaram sem postar nos dias anteriores aparecem no fim (o Instagram limita ~20 por 24 h) */
+  const sobras=reelsTeste.filter(r=>r.data<d&&!r.postado&&r.status==='pronto').sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:(a.n||0)-(b.n||0));
+  l=l.concat(sobras);
   const assin=JSON.stringify([d,rtCfg.pasta,(rtCfg.videos||[]).length,l.map(r=>[r.id,r.status,!!r.postado,r.frase,r.thumb_path,r.erro,r.fonte,!!r.video_url,!!r.thumb_url])]);
   if(assin===rtAssin)return;rtAssin=assin;
   $('rtTitulo').textContent=d===hoje()?'Reels Teste de hoje':`Últimos Reels Teste (${d.split('-').reverse().slice(0,2).join('/')})`;
@@ -346,8 +349,8 @@ function renderReelsTeste(){
       <label class="rt-check"><input type="checkbox" data-rtpost="${id}"${r.postado?' checked':''}> Postado</label>`
       :r.status==='erro'?`<p class="mut" style="margin:0">⚠️ ${esc(r.erro||'erro na edição')}</p>`
       :`<p class="mut" style="margin:0">${r.status==='editando'?'O Editor está fazendo este vídeo…':'Na fila do Editor'}</p>`;
-    return `<article class="card rt${r.postado?' feito':''}">${vid}<div class="rt-info"><b>Reels Teste ${r.n||''}${r.postado?' <span class="ok">✓</span>':''}</b>${r.fonte?`<small class="mut">feito com ${esc(r.fonte)}</small>`:''}<div class="frase">${esc(r.frase||'')}</div>${acoes}</div></article>`}).join('')
-    :`<div class="card mut">Os Reels Teste de hoje ainda não chegaram. O Estrategista escreve as 30 frases às 4h47 e o Editor monta os vídeos a partir das 6h17.</div>`;
+    return `<article class="card rt${r.postado?' feito':''}">${vid}<div class="rt-info"><b>${r.data!==d?`<span class="tag">de ${esc(r.data.split('-').reverse().slice(0,2).join('/'))}</span>`:''}Reels Teste ${r.n||''}${r.postado?' <span class="ok">✓</span>':''}</b>${r.fonte?`<small class="mut">feito com ${esc(r.fonte)}</small>`:''}<div class="frase">${esc(r.frase||'')}</div>${acoes}</div></article>`}).join('')
+    :`<div class="card mut">Os Reels Teste de hoje ainda não chegaram. O Estrategista escreve as 20 frases às 4h47 e o Editor monta os vídeos a partir das 6h17.</div>`;
 }
 $('rtSalvarPasta').onclick=async()=>{const v=$('rtPasta').value.trim(),m=v.match(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([A-Za-z0-9_-]{10,})/);
   if(!m){$('rtPastaMsg').textContent='Cole o link de uma PASTA do Google Drive.';return}
