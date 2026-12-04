@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
-<script src="supabase.js?v=20261204022654"></script>
-<script src="app.js?v=20261204022654"></script>
+<script src="supabase.js?v=20261204023826"></script>
+<script src="app.js?v=20261204023826"></script>
 <title>TZ OFFICE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -215,7 +215,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 <section class="view band" id="v-hoje">
   <div class="subabas" role="tablist"><button class="on" data-sub="rot" role="tab">📝 Roteiros</button><button data-sub="rt" role="tab">🧪 Reels Teste</button></div>
   <div id="sub-rt" hidden>
-    <div class="row" style="justify-content:space-between;margin:0 0 6px"><h2 style="margin:0">Reels Teste de hoje</h2><span class="pill" id="rtConta"></span></div>
+    <div class="row" style="justify-content:space-between;margin:0 0 6px"><h2 style="margin:0" id="rtTitulo">Reels Teste de hoje</h2><span class="pill" id="rtConta"></span></div>
     <p class="mut" style="margin:0 0 12px">30 vídeos por dia, 15 a 20 s, sem som e com uma frase. Toque em <b>Salvar na galeria</b>, poste no Instagram como <b>Reel de teste</b> com uma música em alta e marque <b>Postado</b>.</p>
     <details class="card" id="rtPastaBox" style="margin:0 0 14px"><summary><b>📁 Pasta de vídeos no Google Drive</b> <span class="mut" id="rtPastaInfo"></span></summary>
       <p class="mut">Coloque nessa pasta os seus vídeos (pode ir adicionando sempre). Compartilhe como "qualquer pessoa com o link" e cole aqui.</p>
@@ -308,7 +308,7 @@ const AG=[
  {id:'estrategista',nome:'Estrategista',papel:'Escreve os 5 roteiros do dia',faz:['Escreve 5 roteiros por dia: 2 de alcance, 2 de autoridade, 1 de conversão','Usa os ganchos e temas que viralizaram nas referências','Define headline, modelo de edição e horário de cada vídeo'],quando:'Todo dia às 4h47, logo depois do Analista.',con:['editor','copy','cerebro'],label:'Foco de hoje (opcional)',ph:'Ex.: quero vender a mentoria para quem quer começar no nutra'},
  {id:'editor',nome:'Editor de vídeo',papel:'Edita no padrão Chip Editor (EDIT IA PRO)',faz:['Corta pela onda do áudio: nenhum respiro, a melhor tomada','Câmera viva: zoom por frase e aproximação no rosto nas palavras fortes','Letreiros grandes que entram palavra por palavra, rótulos acima da cabeça, carimbos e listas na moldura','Efeitos sonoros no tempo de cada animação, volume do Instagram e portão de qualidade','Segue o padrão que o Thiago aprovou em 01/12. A edição roda numa sessão do Claude Code; aqui ele monta o plano em blocos.'],quando:'Quando você manda os vídeos gravados (ou o link do Drive).',con:['publicador','cerebro'],label:'Cole o roteiro ou o que você falou no vídeo',ph:'Cole aqui a fala do vídeo...'},
 
- {id:'designer',nome:'Designer',papel:'Desenha os carrosséis no padrão TZ',faz:['Pega o carrossel que o Estrategista escreveu (case de marca ou empreendedorismo)','Desenha as lâminas em preto e dourado, com as palavras-chave em destaque','Sobe para o app e deixa preparado no Instagram para tu aprovar','Refaz quando tu pede ajuste'],quando:'Automático: de hora em hora (7h17 às 23h17), quando tem carrossel na fila.',con:['estrategista','publicador','cerebro'],label:'Sobre o que é o carrossel?',ph:'Ex.: como a Apple vende todos os dias'},
+ {id:'designer',nome:'Designer',papel:'Desenha os carrosséis no padrão TZ',faz:['Pega o carrossel que o Estrategista escreveu (case de marca ou empreendedorismo)','Desenha as lâminas em preto e dourado, com as palavras-chave em destaque','Sobe para o app e deixa preparado no Instagram para tu aprovar','Refaz quando tu pede ajuste'],quando:'Automático: de hora em hora (6h17 às 23h17), quando tem carrossel na fila.',con:['estrategista','publicador','cerebro'],label:'Sobre o que é o carrossel?',ph:'Ex.: como a Apple vende todos os dias'},
  {id:'copy',nome:'Copywriter',papel:'Legenda, CTA e hashtags',faz:['Escreve a legenda dos vídeos extras sozinho (os roteiros já vêm com legenda)','Coloca o CTA certo (comenta MERCADO)','Escolhe hashtags do nicho'],quando:'Automático: quando o Editor pega um vídeo extra.',con:['publicador','cerebro'],label:'Sobre o que é o vídeo?',ph:'Ex.: quem baixa preço não sabe vender'},
  {id:'publicador',nome:'Publicador',papel:'Posta nos melhores horários',faz:['Sobe o Reel pela API oficial do Instagram','Posta às 11h, 13h, 15h, 17h e 19h','Vídeo atrasado sai logo depois que você aprova (em até 30 min)','Só posta o que você aprovou no painel'],quando:'Nos horários do dia.',con:['sdr','analista','cerebro'],label:'Quer um plano de horários? Cole os temas dos vídeos de hoje',ph:'Ex.: 1) CLT 2) preço 3) nutra 4) lista 5) mentoria'},
  {id:'sdr',nome:'SDR',papel:'Responde e qualifica leads',faz:['Responde quem comentou ou mandou direct (só quem interagiu primeiro)','Qualifica: momento, objetivo, se já tentou','Classifica frio / morno / quente e joga no CRM'],quando:'Sempre que chegar comentário ou direct.',con:['cerebro'],label:'Cole a mensagem ou comentário do lead (com o @ se tiver)',ph:'@fulano: comentei MERCADO, como funciona?'},
@@ -325,7 +325,10 @@ try{if(localStorage.getItem('tzSub')==='rt')document.querySelector('[data-sub="r
 const rtArquivos={};
 window.__rtTeste=v=>{reelsTeste=v;renderReelsTeste()};
 function renderReelsTeste(){
-  const d=hoje(),l=reelsTeste.filter(r=>r.data===d).sort((a,b)=>(a.n||0)-(b.n||0));
+  let d=hoje(),l=reelsTeste.filter(r=>r.data===d);
+  if(!l.length&&reelsTeste.length){d=reelsTeste.map(r=>r.data||'').sort().pop();l=reelsTeste.filter(r=>r.data===d)}
+  l.sort((a,b)=>(a.n||0)-(b.n||0));
+  $('rtTitulo').textContent=d===hoje()?'Reels Teste de hoje':`Últimos Reels Teste (${d.split('-').reverse().slice(0,2).join('/')})`;
   const prontos=l.filter(r=>r.status==='pronto').length,post=l.filter(r=>r.postado).length;
   $('rtConta').textContent=l.length?`${prontos}/${l.length} prontos · ${post} postados`:'';
   const vids=rtCfg.videos||[];
@@ -342,7 +345,7 @@ function renderReelsTeste(){
       :r.status==='erro'?`<p class="mut" style="margin:0">⚠️ ${esc(r.erro||'erro na edição')}</p>`
       :`<p class="mut" style="margin:0">${r.status==='editando'?'O Editor está fazendo este vídeo…':'Na fila do Editor'}</p>`;
     return `<article class="card rt${r.postado?' feito':''}">${vid}<div class="rt-info"><b>Reels Teste ${r.n||''}${r.postado?' <span class="ok">✓</span>':''}</b>${r.fonte?`<small class="mut">feito com ${esc(r.fonte)}</small>`:''}<div class="frase">${esc(r.frase||'')}</div>${acoes}</div></article>`}).join('')
-    :`<div class="card mut">Os Reels Teste de hoje ainda não chegaram. O Estrategista escreve as 30 frases às 4h47 e o Editor monta os vídeos a partir das 7h17.</div>`;
+    :`<div class="card mut">Os Reels Teste de hoje ainda não chegaram. O Estrategista escreve as 30 frases às 4h47 e o Editor monta os vídeos a partir das 6h17.</div>`;
 }
 $('rtSalvarPasta').onclick=async()=>{const v=$('rtPasta').value.trim(),m=v.match(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([A-Za-z0-9_-]{10,})/);
   if(!m){$('rtPastaMsg').textContent='Cole o link de uma PASTA do Google Drive.';return}
@@ -593,7 +596,7 @@ function quadro(ts){
   else if(estaAtivo('cerebro')){etq.style.display='block';etq.textContent='Cérebro: '+(ativ.cerebro.tarefa||'pensando');etq.style.left=L.cx+'px';etq.style.top=(L.cy-L.rc*1.22)+'px'}
   else etq.style.display='none';
 }
-const AGENDA={analista:[[4,47]],estrategista:[[4,47]],publicador:Array.from({length:34},(_,i)=>[7+(i>>1),i%2?32:2]),sdr:Array.from({length:17},(_,i)=>[7+i,7]),designer:Array.from({length:17},(_,i)=>[7+i,17])};
+const AGENDA={analista:[[4,47]],estrategista:[[4,47]],publicador:Array.from({length:34},(_,i)=>[7+(i>>1),i%2?32:2]),sdr:Array.from({length:17},(_,i)=>[7+i,7]),designer:Array.from({length:18},(_,i)=>[6+i,17])};
 const SOB={editor:'quando você mandar vídeo',designer:'quando tiver carrossel na fila',copy:'quando chegar vídeo extra',chamador:'logo depois dos 2 Reels escolhidos',cerebro:'quando você falar com ele'};
 function proxima(id){
   if(!AGENDA[id])return SOB[id]||'';
