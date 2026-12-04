@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
-<script src="supabase.js?v=20261204022058"></script>
-<script src="app.js?v=20261204022058"></script>
+<script src="supabase.js?v=20261204022654"></script>
+<script src="app.js?v=20261204022654"></script>
 <title>TZ OFFICE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -88,6 +88,7 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 .rt video,.rt .rt-vazio{width:100%;aspect-ratio:9/16;background:#000;border-radius:12px;display:grid;place-items:center;font-size:28px}
 .rt .row{margin-top:0;gap:6px}.rt .row button{flex:1 1 100%}
 .rt.feito{opacity:.55}.rt .ok{color:#7bf1a8;font-weight:700}
+.rt-lista{display:grid;gap:4px;font-size:14px}.rt-lista small{font-size:12px}
 .rt-check{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);cursor:pointer;font-weight:700}
 .rt-check input{width:22px;height:22px;accent-color:#7bf1a8}
 .out{white-space:pre-wrap;background:rgba(22,16,6,.75);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;min-height:60px}
@@ -218,7 +219,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
     <p class="mut" style="margin:0 0 12px">30 vídeos por dia, 15 a 20 s, sem som e com uma frase. Toque em <b>Salvar na galeria</b>, poste no Instagram como <b>Reel de teste</b> com uma música em alta e marque <b>Postado</b>.</p>
     <details class="card" id="rtPastaBox" style="margin:0 0 14px"><summary><b>📁 Pasta de vídeos no Google Drive</b> <span class="mut" id="rtPastaInfo"></span></summary>
       <p class="mut">Coloque nessa pasta os seus vídeos (pode ir adicionando sempre). Compartilhe como "qualquer pessoa com o link" e cole aqui.</p>
-      <div class="row"><input id="rtPasta" placeholder="https://drive.google.com/drive/folders/..." inputmode="url" style="flex:3 1 260px"><button class="sm" id="rtSalvarPasta">Salvar pasta</button><span class="mut" id="rtPastaMsg"></span></div></details>
+      <div class="row"><input id="rtPasta" placeholder="https://drive.google.com/drive/folders/..." inputmode="url" style="flex:3 1 260px"><button class="sm" id="rtSalvarPasta">Salvar pasta</button><span class="mut" id="rtPastaMsg"></span></div><div id="rtVideos"></div></details>
     <div class="grid" id="reelsTeste"></div>
   </div>
   <div id="sub-rot">
@@ -327,7 +328,10 @@ function renderReelsTeste(){
   const d=hoje(),l=reelsTeste.filter(r=>r.data===d).sort((a,b)=>(a.n||0)-(b.n||0));
   const prontos=l.filter(r=>r.status==='pronto').length,post=l.filter(r=>r.postado).length;
   $('rtConta').textContent=l.length?`${prontos}/${l.length} prontos · ${post} postados`:'';
-  $('rtPastaInfo').textContent=rtCfg.pasta?'· configurada ✓':'· falta configurar';
+  const vids=rtCfg.videos||[];
+  $('rtPastaInfo').textContent=rtCfg.pasta?(vids.length?`· ${vids.length} vídeos ✓`:'· configurada ✓'):'· falta configurar';
+  const uso={};l.forEach(r=>String(r.fonte||'').split(' + ').forEach(f=>{if(f)uso[f]=(uso[f]||0)+1}));
+  $('rtVideos').innerHTML=vids.length?`<p class="mut" style="margin:10px 0 6px">Numerados na ordem em que entraram na pasta. Hoje cada um gerou:</p><div class="rt-lista">${vids.map(v=>`<span><b>${esc(v.nome)}</b> · ${uso[v.nome]||0} reels <small class="mut">(${esc(v.original)}, ${String(v.dur).replace('.',',')} s)</small></span>`).join('')}</div>`:'';
   if(rtCfg.link&&!$('rtPasta').value)$('rtPasta').value=rtCfg.link;
   if(!rtCfg.pasta)$('rtPastaBox').open=true;
   $('reelsTeste').innerHTML=l.length?l.map(r=>{const id=esc(r.id);
@@ -337,7 +341,7 @@ function renderReelsTeste(){
       <label class="rt-check"><input type="checkbox" data-rtpost="${id}"${r.postado?' checked':''}> Postado</label>`
       :r.status==='erro'?`<p class="mut" style="margin:0">⚠️ ${esc(r.erro||'erro na edição')}</p>`
       :`<p class="mut" style="margin:0">${r.status==='editando'?'O Editor está fazendo este vídeo…':'Na fila do Editor'}</p>`;
-    return `<article class="card rt${r.postado?' feito':''}">${vid}<div class="rt-info"><b>Reels Teste ${r.n||''}${r.postado?' <span class="ok">✓</span>':''}</b><div class="frase">${esc(r.frase||'')}</div>${acoes}</div></article>`}).join('')
+    return `<article class="card rt${r.postado?' feito':''}">${vid}<div class="rt-info"><b>Reels Teste ${r.n||''}${r.postado?' <span class="ok">✓</span>':''}</b>${r.fonte?`<small class="mut">feito com ${esc(r.fonte)}</small>`:''}<div class="frase">${esc(r.frase||'')}</div>${acoes}</div></article>`}).join('')
     :`<div class="card mut">Os Reels Teste de hoje ainda não chegaram. O Estrategista escreve as 30 frases às 4h47 e o Editor monta os vídeos a partir das 7h17.</div>`;
 }
 $('rtSalvarPasta').onclick=async()=>{const v=$('rtPasta').value.trim(),m=v.match(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([A-Za-z0-9_-]{10,})/);
