@@ -1,5 +1,5 @@
 /* TZ OFFICE: guarda a "casca" do app para abrir rápido. Dados e vídeos sempre vêm ao vivo do Supabase. */
-const CACHE = 'tz-office-20261204014942';
+const CACHE = 'tz-office-20261204015448';
 const CASCA = ['./', 'index.html', 'app.js', 'supabase.js', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png'];
 
 self.addEventListener('install', e => {
@@ -13,7 +13,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   // rede primeiro (app sempre atualizado); sem internet, usa a cópia guardada
-  e.respondWith(fetch(e.request).then(r => {
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => {
     const copia = r.clone();
     caches.open(CACHE).then(c => c.put(e.request, copia));
     return r;
