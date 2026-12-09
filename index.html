@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
-<script src="supabase.js?v=20261209005222"></script>
-<script src="app.js?v=20261209005222"></script>
+<script src="supabase.js?v=20261209005344"></script>
+<script src="app.js?v=20261209005344"></script>
 <title>TZ OFFICE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -734,6 +734,7 @@ function pintarExtra(){
     ${rt.nota?`<p class="mut"><b>Reels Teste:</b> ${esc(rt.nota)}</p>`:''}</div>`;return}
   const its=espiaoItens.slice().sort((a,b)=>(b.criado||0)-(a.criado||0));
   box.innerHTML=(r?`<div class="card"><h3>🕵️ Semana ${esc(r.semana||'')}</h3><p>${esc(r.resumo||'')}</p>
+    ${(r.anuncios||[]).length?`<h4>📣 Anúncios na Biblioteca (os mais antigos dão lucro)</h4>${r.anuncios.slice().sort((x,y)=>(y.dias_rodando||0)-(x.dias_rodando||0)).slice(0,12).map(x=>`<details><summary><b>${esc(x.anunciante)}</b> · ${esc(x.dias_rodando??'?')} dias no ar${x.versoes>1?' · '+esc(x.versoes)+' versões':''}</summary><p>${esc(x.texto||'')}</p><p class="mut">${esc(x.formato||'')}${x.chamada?' · botão: '+esc(x.chamada):''}${x.link&&/^https?:/.test(x.link)?` · <a href="${esc(x.link)}" target="_blank" rel="noopener">destino</a>`:''}</p></details>`).join('')}`:''}
     ${(r.perfis||[]).map(p=>`<details><summary><b>${esc(p.perfil)}</b> · ${esc(p.vendendo||'')}</summary><p class="mut">${p.palavra_comentario?'Palavra: '+esc(p.palavra_comentario)+' · ':''}${p.melhor_post?'Gancho: “'+esc(p.melhor_post.gancho||'')+'”':''}${p.pagina&&p.pagina.preco?' · Preço: '+esc(p.pagina.preco):''}</p></details>`).join('')}
     ${(r.padroes||[]).length?`<h4>Padrões</h4><ul>${r.padroes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
     <h4>💡 3 ideias para testar</h4><ol>${(r.ideias||[]).map(x=>`<li><b>${esc(x.o_que)}</b><br><small class="mut">${esc(x.porque||'')}</small></li>`).join('')}</ol></div>`
