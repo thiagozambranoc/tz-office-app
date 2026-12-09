@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
-<script src="supabase.js?v=20261209005536"></script>
-<script src="app.js?v=20261209005536"></script>
+<script src="supabase.js?v=20261209010214"></script>
+<script src="app.js?v=20261209010214"></script>
 <title>TZ OFFICE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -324,7 +324,7 @@ const AG=[
 ];
 const NOMES={cerebro:'Super cérebro',...Object.fromEntries(AG.map(a=>[a.id,a.nome]))};
 let tarefas=[],tfFiltro='abertas';
-let db=null,sample=null,perfil={...PADRAO},roteiros=[],leads=[],analises=[],ativ={},reelsTeste=[],rtCfg={},regras=[],relat={},espiaoItens=[];
+let db=null,sample=null,perfil={...PADRAO},roteiros=[],leads=[],analises=[],ativ={},reelsTeste=[],rtCfg={},regras=[],relat={},espiaoItens=[],base=null;
 /* ---------- Reels Teste ---------- */
 document.querySelector('.subabas').addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(!b)return;
   document.querySelectorAll('.subabas button').forEach(x=>x.classList.toggle('on',x===b));$('sub-rt').hidden=b.dataset.sub!=='rt';$('sub-rot').hidden=b.dataset.sub!=='rt'?false:true;
@@ -720,7 +720,13 @@ function pintarExtra(){
   const id=agAtual,box=$('novoExtra');if(!box||!['cerebro','oraculo','espiao'].includes(id))return;
   const dt=ms=>ms?new Date(ms).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'';
   if(id==='cerebro'){
-    box.innerHTML=`<div class="card"><h3>🌟 Regras que todos os agentes seguem <span class="mut">${regras.length}</span></h3><p class="mut">Para criar uma regra, é só mandar uma ordem: “a partir de agora, nunca...”.</p>${regras.length?`<ul class="regras">${regras.map(r=>`<li><span>${esc(r.texto)}<small class="mut"> · ${esc(r.origem||'')}${r.em?' · '+dt(r.em):''}</small></span><button class="ghost sm" data-rgdel="${esc(r.id)}">Apagar</button></li>`).join('')}</ul>`:'<p class="mut">Nenhuma regra ainda.</p>'}</div>`;return}
+    const bs=base||{};
+    const baseHTML=bs.produtos?`<div class="card"><h3>📘 Base estratégica</h3><p class="mut">Todos os agentes leem antes de trabalhar. Para mudar, manda uma ordem: “na base, muda o preço do 0 aos 20K para...”.</p>
+     <h4>O que tu vende</h4><ul>${bs.produtos.map(p=>`<li><b>${esc(p.nome)}</b>: ${esc(p.o_que)} <span class="mut">· ${esc(p.valor||'')}</span></li>`).join('')}</ul>
+     <p><b>Objetivo:</b> ${esc(bs.objetivo||'')}</p><p><b>Diferencial:</b> ${esc(bs.diferencial||'')}</p><p><b>Cliente:</b> ${esc(bs.cliente||'')}</p>
+     <p><b>Objeções:</b> ${esc((bs.objecoes||[]).join(' · '))}</p><p><b>Tua história:</b> ${esc(bs.historia||'')}</p>
+     <h4>Como a venda acontece</h4><ol>${(bs.venda||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p><b>Valores:</b> ${esc(bs.valores||'')}</p></div>`:'';
+    box.innerHTML=baseHTML+`<div class="card"><h3>🌟 Regras que todos os agentes seguem <span class="mut">${regras.length}</span></h3><p class="mut">Para criar uma regra, é só mandar uma ordem: “a partir de agora, nunca...”.</p>${regras.length?`<ul class="regras">${regras.map(r=>`<li><span>${esc(r.texto)}<small class="mut"> · ${esc(r.origem||'')}${r.em?' · '+dt(r.em):''}</small></span><button class="ghost sm" data-rgdel="${esc(r.id)}">Apagar</button></li>`).join('')}</ul>`:'<p class="mut">Nenhuma regra ainda.</p>'}</div>`;return}
   const r=relat[id];
   if(id==='oraculo'){
     if(!r){box.innerHTML='<div class="card"><h3>🔮 Relatório do dia</h3><p class="mut">O primeiro sai amanhã às 4h17 (todo dia, sobre o dia anterior).</p></div>';return}
@@ -965,6 +971,7 @@ rota();renderTarefas();renderRefs();renderPerfil();kpis();renderRoteiros();rende
   db.collection('leads').orderBy('criado','asc').limit(500).onSnapshot(s=>{ok();leads=map(s);kpis();renderBoard()},erro);
   db.collection('tarefas').onSnapshot(s=>{ok();tarefas=map(s);renderTarefas()},erro);
   db.collection('analises').orderBy('criado','desc').limit(5).onSnapshot(s=>{ok();analises=map(s);renderAnalise()},erro);
+  db.doc('config/base').onSnapshot(s=>{base=s.exists?s.data():null;pintarExtra()},erro);
   db.doc('config/regras').onSnapshot(s=>{regras=s.exists?(s.data().regras||[]):[];pintarExtra()},erro);
   db.collection('relatorios').onSnapshot(s=>{s.docs.forEach(d=>{if(d.id==='oraculo'||d.id==='espiao')relat[d.id]=d.data()});pintarExtra()},erro);
   db.collection('ordens').onSnapshot(s=>{ordens=map(s);pintarOrdens()},erro);
