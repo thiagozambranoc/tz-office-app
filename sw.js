@@ -1,5 +1,5 @@
 /* TZ OFFICE: guarda a "casca" do app para abrir rápido. Dados e vídeos sempre vêm ao vivo do Supabase. */
-const CACHE = 'tz-office-20261209004532';
+const CACHE = 'tz-office-20261209005222';
 const CASCA = ['./', 'index.html', 'app.js', 'supabase.js', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png'];
 
 self.addEventListener('install', e => {

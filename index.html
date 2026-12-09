@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
-<script src="supabase.js?v=20261209004532"></script>
-<script src="app.js?v=20261209004532"></script>
+<script src="supabase.js?v=20261209005222"></script>
+<script src="app.js?v=20261209005222"></script>
 <title>TZ OFFICE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -191,11 +191,11 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
         <div class="row" id="agExtra"></div>
       </div>
       <div class="card" id="cerebroCard" style="display:none">
-        <h3>Converse com o Cérebro</h3>
-        <p class="mut">Peça em linguagem normal. Ele decide qual agente chamar e você vê as sinapses acontecendo.</p>
+        <h3>Dê uma ordem ao Super cérebro</h3>
+        <p class="mut">Escreve normal, como se fosse no WhatsApp. Ele manda o agente certo fazer e te avisa no celular.</p>
         <div class="chat" id="chat"></div>
         <div class="chips" id="chips"></div>
-        <form class="row" id="chatForm"><input id="chatIn" placeholder="Ex.: prepara os roteiros de hoje com foco em vender nutra" style="flex:1 1 260px"><button>Enviar</button></form>
+        <form class="row" id="chatForm"><input id="chatIn" placeholder="Ex.: troca o gancho do vídeo 3 por algo mais polêmico" style="flex:1 1 260px"><button>Enviar</button></form>
       </div>
       <div id="novoExtra" style="display:none;margin-top:16px"></div>
       <div id="analistaExtra" style="display:none;margin-top:16px">
@@ -304,10 +304,9 @@ const ICON={
  chamador:'<path d="M3 10v4h4l6 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',
  designer:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
  revisor:'<path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',
- supercerebro:'<path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/>',
  oraculo:'<circle cx="12" cy="11" r="7"/><path d="M8 21h8M9 18l-1 3M15 18l1 3M9.5 9a3 3 0 0 1 3-2"/>',
  espiao:'<circle cx="7" cy="15" r="3"/><circle cx="17" cy="15" r="3"/><path d="M10 15h4M2 11h20M5 11l2-6h10l2 6"/>',
- cerebro:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/>'
+ cerebro:'<path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/>'
 };
 const AG=[
  {id:'analista',nome:'Analista',papel:'Lê os números e assiste os virais',faz:['Puxa as métricas do seu perfil pela API oficial (views, alcance, salvamentos, compartilhamentos)','Puxa os posts das 5 referências e marca o que viralizou','Assiste os virais: transcreve a fala e estuda a edição','Entrega o aprendizado para o Cérebro e o Estrategista'],quando:'Todo dia às 4h47, sozinho. E quando você pedir.',con:['estrategista','cerebro'],label:'Pergunte algo sobre os números ou cole dados novos',ph:'Ex.: o que funcionou melhor nos meus vídeos dessa semana?'},
@@ -319,12 +318,11 @@ const AG=[
  {id:'publicador',nome:'Publicador',papel:'Posta nos melhores horários',faz:['Sobe o Reel pela API oficial do Instagram','Posta às 11h, 13h, 15h, 17h e 19h','Vídeo atrasado sai logo depois que você aprova (em até 30 min)','Só posta o que você aprovou no painel'],quando:'Nos horários do dia.',con:['sdr','analista','cerebro'],label:'Quer um plano de horários? Cole os temas dos vídeos de hoje',ph:'Ex.: 1) CLT 2) preço 3) nutra 4) lista 5) mentoria'},
  {id:'sdr',nome:'SDR',papel:'Responde e qualifica leads',faz:['Responde quem comentou ou mandou direct (só quem interagiu primeiro)','Qualifica: momento, objetivo, se já tentou','Classifica frio / morno / quente e joga no CRM'],quando:'Sempre que chegar comentário ou direct.',con:['cerebro'],label:'Cole a mensagem ou comentário do lead (com o @ se tiver)',ph:'@fulano: comentei MERCADO, como funciona?'},
  {id:'chamador',nome:'Chamador',papel:'Leva gente ao post e ao direct',faz:['Escolhe com o Estrategista os 2 Reels do dia com mais potencial','Quando um deles é postado, escreve 1 story chamando para o Reels (texto + figurinha)','Aparece no cartão do vídeo, na aba Roteiros'],quando:'Automático: logo depois dos 2 Reels escolhidos do dia.',con:['sdr','cerebro'],label:'Qual post você quer impulsionar?',ph:'Ex.: o vídeo de hoje sobre primeiros clientes'},
- {id:'revisor',nome:'Revisor',papel:'Confere tudo antes de chegar em você',faz:['Relê os 5 roteiros, o carrossel e as 20 frases dos Reels Teste logo depois que o Estrategista escreve','Confere a legenda de cada vídeo editado antes de ir para o Instagram','Confere as respostas do SDR antes de você aprovar','Procura promessa de ganho, alegação de saúde, política, falta do MERCADO, gancho fraco, erro de português e qualquer coisa que tu já recusou','Corrige sozinho e deixa o selo ✅ revisado no cartão'],quando:'Automático: depois dos roteiros (4h47), a cada vídeo editado e a cada rodada do SDR.',con:['estrategista','editor','sdr','supercerebro'],label:'Cole um texto para revisar (roteiro, legenda ou resposta)',ph:'Ex.: legenda do vídeo de amanhã'},
- {id:'supercerebro',nome:'Super cérebro',papel:'A memória do que tu aprovou e recusou',faz:['Guarda as tuas regras: o que tu aprovou, recusou ou mandou mudar','Todos os agentes leem essa lista antes de trabalhar','Aprende sozinho quando tu pede um ajuste que vale para os próximos vídeos ou edita uma resposta do SDR','Aqui tu vê, acrescenta e apaga regras'],quando:'Sempre: todos os agentes consultam antes de trabalhar.',con:['estrategista','editor','sdr','revisor','oraculo','espiao'],label:'Nova regra (o que os agentes devem sempre ou nunca fazer)',ph:'Ex.: nunca usar a palavra "fácil" nos ganchos'},
- {id:'oraculo',nome:'Oráculo',papel:'Mede a semana e diz o que mudar',faz:['Todo domingo de manhã olha a semana inteira','Seguidores ganhos e quanto falta para os 10 mil','Os 3 vídeos campeões e o porquê','Qual estilo de Reels Teste venceu (frase no meio ou caixa)','Quantos MERCADO viraram conversa no direct','As 3 mudanças para a próxima semana: o Estrategista já aplica sozinho'],quando:'Domingo às 8h41, sozinho. Te avisa no celular.',con:['analista','estrategista','supercerebro'],label:'Pergunte sobre o relatório da semana',ph:'Ex.: por que o vídeo de terça foi melhor?'},
- {id:'espiao',nome:'Espião',papel:'Descobre o que os concorrentes estão vendendo',faz:['Toda segunda olha os posts de venda das referências e dos concorrentes','Anota oferta, promessa, gancho, palavra de comentário e preço das páginas de venda','Analisa os anúncios que tu salvar aqui (cola o texto ou o link)','Entrega 3 ideias para tu testar, sem copiar ninguém'],quando:'Segunda às 9h23, sozinho. Te avisa no celular.',con:['estrategista','supercerebro'],label:'Salvar um anúncio que tu viu (cola o texto, o @ e o link)',ph:'Ex.: @fulano — "Mentoria 90 dias, últimas 10 vagas, comenta EU QUERO" — link'}
+ {id:'revisor',nome:'Revisor',papel:'Confere tudo antes de chegar em você',faz:['Relê os 5 roteiros, o carrossel e as 20 frases dos Reels Teste logo depois que o Estrategista escreve','Confere a legenda de cada vídeo editado antes de ir para o Instagram','Confere as respostas do SDR antes de você aprovar','Procura promessa de ganho, alegação de saúde, política, falta do MERCADO, gancho fraco, erro de português e qualquer coisa que tu já recusou','Corrige sozinho e deixa o selo ✅ revisado no cartão'],quando:'Automático: depois dos roteiros (4h47), a cada vídeo editado e a cada rodada do SDR.',con:['estrategista','editor','sdr'],label:'Cole um texto para revisar (roteiro, legenda ou resposta)',ph:'Ex.: legenda do vídeo de amanhã'},
+ {id:'oraculo',nome:'Oráculo',papel:'Mede o dia de ontem e diz o que ajustar',faz:['Todo dia de madrugada olha o dia anterior','Ganho de seguidores e ganho de engajamento (comparando com o dia antes)','O vídeo mais visto, o que mais trouxe seguidores, o mais salvo e o mais compartilhado','Qual estilo de Reels Teste venceu (frase no meio ou caixa)','Quantos MERCADO viraram conversa no direct','3 ajustes para o dia: o Estrategista já aplica sozinho às 4h47'],quando:'Todo dia às 4h17, sozinho. Te avisa no celular.',con:['analista','estrategista'],label:'Pergunte sobre o relatório do dia',ph:'Ex.: por que o vídeo de ontem foi melhor?'},
+ {id:'espiao',nome:'Espião',papel:'Descobre o que os concorrentes estão vendendo',faz:['Toda segunda olha os posts de venda das referências e dos concorrentes','Anota oferta, promessa, gancho, palavra de comentário e preço das páginas de venda','Analisa os anúncios que tu salvar aqui (cola o texto ou o link)','Entrega 3 ideias para tu testar, sem copiar ninguém'],quando:'Segunda às 9h23, sozinho. Te avisa no celular.',con:['estrategista'],label:'Salvar um anúncio que tu viu (cola o texto, o @ e o link)',ph:'Ex.: @fulano — "Mentoria 90 dias, últimas 10 vagas, comenta EU QUERO" — link'}
 ];
-const NOMES={cerebro:'Cérebro',...Object.fromEntries(AG.map(a=>[a.id,a.nome]))};
+const NOMES={cerebro:'Super cérebro',...Object.fromEntries(AG.map(a=>[a.id,a.nome]))};
 let tarefas=[],tfFiltro='abertas';
 let db=null,sample=null,perfil={...PADRAO},roteiros=[],leads=[],analises=[],ativ={},reelsTeste=[],rtCfg={},regras=[],relat={},espiaoItens=[];
 /* ---------- Reels Teste ---------- */
@@ -403,7 +401,7 @@ async function trabalhar(id,tarefa,fn){
 }
 
 /* ---------- cosmos 3D ---------- */
-const COR={cerebro:'255,216,77',designer:'255,170,90',analista:'155,123,255',estrategista:'255,201,77',editor:'76,201,240',copy:'241,91,181',publicador:'123,241,168',sdr:'127,231,255',chamador:'255,140,66',revisor:'120,230,120',supercerebro:'255,236,140',oraculo:'190,140,255',espiao:'160,170,190'};
+const COR={cerebro:'255,216,77',designer:'255,170,90',analista:'155,123,255',estrategista:'255,201,77',editor:'76,201,240',copy:'241,91,181',publicador:'123,241,168',sdr:'127,231,255',chamador:'255,140,66',revisor:'120,230,120',oraculo:'190,140,255',espiao:'160,170,190'};
 const clarear=c=>c.split(',').map(v=>Math.round(+v+(255-v)*.45)).join(',');
 const cosmos=$('cosmos'),tela=$('tela'),fundo=$('fundo'),ctx=tela.getContext('2d'),fctx=fundo.getContext('2d');
 let ultimoAmb=0,ultimoQuadro=0,visivel=true,W=0,H=0,DPR=1,pulsos=[],ultimoPulso=0,L=null,cache={},assinatura='';
@@ -531,7 +529,7 @@ function desenharAgente(c,x,y,r,id,rot,ativo,ts){id==='cerebro'?holo(c,x,y,r,COR
 /* esfera para a página do agente (desenho ao vivo, só uma) */
 function esfera(c,x,y,r,id,rot,brilho,ativo,ts){halo(c,x,y,r*2.2*brilho,ativo?'255,61,154':COR[id],.25);desenharAgente(c,x,y,r,id,rot,ativo,ts)}
 /* quadros prontos de cada holograma: desenhados uma vez, depois só copiados */
-const NQ=48,PER={cerebro:16000},FASE={analista:.1,estrategista:.27,editor:.43,designer:.58,copy:.71,publicador:.86,sdr:.33,chamador:.64,revisor:.5,supercerebro:.05,oraculo:.78,espiao:.92};
+const NQ=48,PER={cerebro:16000},FASE={analista:.1,estrategista:.27,editor:.43,designer:.58,copy:.71,publicador:.86,sdr:.33,chamador:.64,revisor:.5,oraculo:.78,espiao:.92};
 function quadroPronto(id,r,f,ativo){
   const chave=id+(ativo?'*':''),lista=cache[chave]||(cache[chave]=[]);
   if(!lista[f]){const s=Math.ceil(r*2.3),cv=document.createElement('canvas');cv.width=cv.height=Math.ceil(s*DPR);const c=cv.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);
@@ -559,7 +557,7 @@ function pintarFundo(){
   c.restore();
   const tam=L.cel?13:15;
   L.nos.forEach(n=>rotulo(c,n.a.nome,n.x,n.y+n.r*1.2,tam,estaAtivo(n.a.id)?'#ffc2df':'#eeeaff'));
-  rotulo(c,'CÉREBRO',L.cx,L.cy+L.rc*1.08,Math.round(Math.max(14,L.rc*.15)),'#ffffff');
+  rotulo(c,'SUPER CÉREBRO',L.cx,L.cy+L.rc*1.08,Math.round(Math.max(14,L.rc*.15)),'#ffffff');
 }
 function tamanho(){
   const r=cosmos.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;
@@ -608,11 +606,11 @@ function quadro(ts){
   L.nos.forEach(n=>colar(n.a.id,n.x,n.y,n.r,ts,ativosIds.includes(n.a.id)))}
   const etq=$('etq'),alvo=ativos[0];
   if(alvo){etq.style.display='block';etq.textContent=`${alvo.a.nome}: ${ativ[alvo.a.id].tarefa||'trabalhando'}`;etq.style.left=L.cx+'px';etq.style.top=(L.cy-L.rc*1.22)+'px'}
-  else if(estaAtivo('cerebro')){etq.style.display='block';etq.textContent='Cérebro: '+(ativ.cerebro.tarefa||'pensando');etq.style.left=L.cx+'px';etq.style.top=(L.cy-L.rc*1.22)+'px'}
+  else if(estaAtivo('cerebro')){etq.style.display='block';etq.textContent='Super cérebro: '+(ativ.cerebro.tarefa||'pensando');etq.style.left=L.cx+'px';etq.style.top=(L.cy-L.rc*1.22)+'px'}
   else etq.style.display='none';
 }
-const AGENDA={analista:[[4,47]],estrategista:[[4,47]],publicador:Array.from({length:34},(_,i)=>[7+(i>>1),i%2?32:2]),sdr:Array.from({length:17},(_,i)=>[7+i,7]),designer:Array.from({length:18},(_,i)=>[6+i,17]),revisor:[[4,47]]};
-const SOB={editor:'quando você mandar vídeo',designer:'quando tiver carrossel na fila',copy:'quando chegar vídeo extra',chamador:'logo depois dos 2 Reels escolhidos',supercerebro:'sempre ligado',oraculo:'domingo às 8h41',espiao:'segunda às 9h23',cerebro:'quando você falar com ele'};
+const AGENDA={analista:[[4,47]],estrategista:[[4,47]],publicador:Array.from({length:34},(_,i)=>[7+(i>>1),i%2?32:2]),sdr:Array.from({length:17},(_,i)=>[7+i,7]),designer:Array.from({length:18},(_,i)=>[6+i,17]),revisor:[[4,47]],oraculo:[[4,17]],cerebro:Array.from({length:36},(_,i)=>[6+(i>>1),i%2?57:27])};
+const SOB={editor:'quando você mandar vídeo',designer:'quando tiver carrossel na fila',copy:'quando chegar vídeo extra',chamador:'logo depois dos 2 Reels escolhidos',espiao:'segunda às 9h23',cerebro:'quando você falar com ele'};
 function proxima(id){
   if(!AGENDA[id])return SOB[id]||'';
   const p=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
@@ -622,7 +620,7 @@ function proxima(id){
 }
 function pintarNos(){
   $('status').innerHTML=['cerebro',...AG.map(a=>a.id)].map(id=>{const on=estaAtivo(id),a=ativ[id],ult=a&&a.log&&a.log[0];
-    const base=ult?ult.txt.replace(/^Concluiu: /,'✓ '):(id==='cerebro'?'Coordena todos os agentes':AG.find(x=>x.id===id).papel);
+    const base=ult?ult.txt.replace(/^Concluiu: /,'✓ '):(id==='cerebro'?'Coordena os agentes e guarda as tuas regras':AG.find(x=>x.id===id).papel);
     const txt=on?(a.tarefa||'trabalhando'):base+' · '+proxima(id);
     return `<button class="sc${on?' on':''}" data-ag="${id}"><b>${esc(NOMES[id])}</b><span>${esc(txt)}</span></button>`}).join('');
   const ev=[];for(const [id,a] of Object.entries(ativ))(a.log||[]).forEach(l=>ev.push({...l,id}));
@@ -683,48 +681,56 @@ const FERR=[
  {name:'status_operacao',description:'Mostra roteiros de hoje e status, leads do CRM e números do dia.',inputSchema:{type:'object',properties:{}},execute:async()=>{const h=roteiros.filter(r=>r.data===hoje());return JSON.stringify({roteiros_hoje:h.map(r=>({n:r.n,headline:r.headline,status:r.status})),leads_por_etapa:Object.fromEntries(ETAPAS.map(e=>[e,leads.filter(l=>(l.etapa||'Novo')===e).length])),leads_quentes:leads.filter(l=>l.temp==='quente').map(l=>l.nome)})}}
 ];
 function addMsg(tipo,txt){const d=document.createElement('div');d.className='msg '+tipo;d.textContent=txt;$('chat').appendChild(d);$('chat').scrollTop=1e9;return d}
+let ordens=[];
+function pintarOrdens(){
+  if(agAtual!=='cerebro')return;
+  const l=ordens.slice().sort((a,b)=>(a.criado||0)-(b.criado||0)).slice(-25);
+  const est={na_fila:'⏳ na fila · ele pega às HH:27 ou HH:57',fazendo:'⚙️ fazendo agora...',erro:'⚠️ não deu'};
+  $('chat').innerHTML=(l.length?'':'<div class="msg ia">Oi! Sou o Super cérebro. Me dá uma ordem e eu coloco os agentes para trabalhar. Eu pego as ordens a cada 30 min e te aviso no celular quando terminar.</div>')
+   +l.map(o=>`<div class="msg eu">${esc(o.texto)}</div>`+(o.resposta?`<div class="msg ia">${esc(o.resposta)}</div>`:`<div class="msg sis">${est[o.status]||est.na_fila}${o.status==='na_fila'?` <button class="ghost sm" data-ordcancel="${esc(o.id)}">Cancelar</button>`:''}</div>`)).join('');
+  $('chat').scrollTop=1e9;
+}
 async function falarCerebro(txt){
-  if(!txt.trim())return;addMsg('eu',txt);conversa.push({role:'user',content:txt});
-  const bolha=addMsg('ia','Pensando...');
-  const inst=contexto()+`\nVOCÊ É O CÉREBRO do TZ OFFICE: coordena os agentes Analista, Estrategista, Editor, Copywriter, Publicador, SDR e Chamador. Entenda o pedido, chame as ferramentas certas (pode chamar várias), e responda em português simples, curto, dizendo o que cada agente fez. Nunca publique nada sozinho.`;
-  try{
-    const msgs=[{role:'user',content:inst+'\n\nCONVERSA A SEGUIR.'},{role:'assistant',content:'Entendido. Estou pronto para coordenar os agentes.'},...conversa.slice(-10)];
-    const r=await trabalhar('cerebro','coordenando os agentes',()=>pedir(msgs,false,t=>{bolha.textContent=t},{tools:FERR.map(f=>({...f,execute:async i=>{addMsg('sis','Cérebro → '+NOMES[{gerar_roteiros:'estrategista',responder_lead:'sdr',escrever_legendas:'copy',plano_edicao:'editor',plano_divulgacao:'chamador',consultar_analista:'analista',status_operacao:'cerebro'}[f.name]]);return f.execute(i)}}))}));
-    bolha.textContent=r||'Feito.';conversa.push({role:'assistant',content:r||'Feito.'});
-  }catch(e){bolha.textContent=e.message;conversa.pop()}
+  txt=(txt||'').trim();if(!txt)return;
+  if(!db){addMsg('sis','Sem conexão com o banco: tenta de novo.');return}
+  const id='o'+Date.now();ordens.push({id,texto:txt,status:'na_fila',criado:Date.now()});pintarOrdens();
+  try{await db.doc('ordens/'+id).update({texto:txt,status:'na_fila',criado:Date.now()})}catch(e){addMsg('sis','Não consegui enviar: '+e.message)}
 }
 $('chatForm').onsubmit=e=>{e.preventDefault();const v=$('chatIn').value;$('chatIn').value='';falarCerebro(v)};
-$('chips').innerHTML=['Prepara os roteiros de hoje','Como está a operação hoje?','O que mais viraliza no meu nicho?'].map(t=>`<button type="button">${t}</button>`).join('');
-$('chips').onclick=e=>{const b=e.target.closest('button');if(b)falarCerebro(b.textContent)};
+$('chat').addEventListener('click',async e=>{const b=e.target.closest('[data-ordcancel]');if(!b||!db)return;b.disabled=true;await db.doc('ordens/'+b.dataset.ordcancel).delete()});
+$('chips').innerHTML=['Refaz a frase do Reels Teste 3','Como foi o dia de ontem?','Aprova o vídeo 2 para sair no horário','A partir de agora, nunca usar a palavra fácil'].map(t=>`<button type="button">${t}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){$('chatIn').value=b.textContent;$('chatIn').focus()}};
 
 /* ---------- página do agente ---------- */
 function abrirAgente(id){
   agAtual=id;const a=id==='cerebro'?null:AG.find(x=>x.id===id);
   const cer=id==='cerebro';
-  $('trabalho').style.display=cer?'none':'';$('cerebroCard').style.display=cer?'':'none';$('analistaExtra').style.display=id==='analista'?'':'none';$('novoExtra').style.display=['supercerebro','oraculo','espiao'].includes(id)?'':'none';
-  $('agFaz').innerHTML=(cer?['Recebe seus pedidos em linguagem normal','Decide qual agente chamar e em que ordem','Junta as respostas e te devolve o resultado','Vê tudo: roteiros, leads e números']:a.faz).map(x=>`<li>${esc(x)}</li>`).join('');
-  $('agQuando').textContent=cer?'Sempre que você falar com ele.':a.quando;
+  $('trabalho').style.display=cer?'none':'';$('cerebroCard').style.display=cer?'':'none';$('analistaExtra').style.display=id==='analista'?'':'none';$('novoExtra').style.display=['cerebro','oraculo','espiao'].includes(id)?'':'none';
+  $('agFaz').innerHTML=(cer?['Recebe as tuas ordens aqui no app, em linguagem normal','Manda o agente certo fazer (ou faz ele mesmo): roteiro, ajuste de vídeo, Reels Teste, resposta de lead, aprovar post, tarefa','Guarda as tuas regras (o que tu aprovou e recusou): todos os agentes seguem','Aprende sozinho quando tu pede um ajuste que vale para os próximos','Te avisa no celular quando termina']:a.faz).map(x=>`<li>${esc(x)}</li>`).join('');
+  $('agQuando').textContent=cer?'Pega as tuas ordens a cada 30 min (HH:27 e HH:57, das 6h às 23h) e te avisa quando terminar.':a.quando;
   $('agCon').innerHTML=(cer?AG.map(x=>x.id):a.con).map(c=>`<a href="#agente-${c}">${esc(NOMES[c])}</a>`).join(' · ');
   if(!cer){$('agLabel').textContent=a.label;$('agIn').placeholder=a.ph;$('tbDesc').textContent=a.papel+'.';$('agOut').textContent='A resposta aparece aqui.';$('agExtra').innerHTML='';$('agMsg').textContent='';
     $('agRun').textContent=id==='estrategista'?'Gerar os 5 roteiros':id==='supercerebro'?'Guardar regra':id==='espiao'?'Salvar anúncio':'Executar'}
-  $('agCopy').style.display=['supercerebro','espiao'].includes(id)?'none':'';$('agOut').style.display=['supercerebro','espiao'].includes(id)?'none':'';
+  $('agCopy').style.display=['espiao'].includes(id)?'none':'';$('agOut').style.display=['espiao'].includes(id)?'none':'';
   pintarExtra();
-  if(cer&&!$('chat').children.length)addMsg('ia','Oi! Sou o Cérebro. Me diga o que precisa e eu coloco os agentes para trabalhar.');
+  if(cer){pintarOrdens();pintarExtra()}
   pintarAgente();
 }
 function pintarExtra(){
-  const id=agAtual,box=$('novoExtra');if(!box||!['supercerebro','oraculo','espiao'].includes(id))return;
+  const id=agAtual,box=$('novoExtra');if(!box||!['cerebro','oraculo','espiao'].includes(id))return;
   const dt=ms=>ms?new Date(ms).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'';
-  if(id==='supercerebro'){
-    box.innerHTML=`<div class="card"><h3>🌟 Regras que todos os agentes seguem <span class="mut">${regras.length}</span></h3>${regras.length?`<ul class="regras">${regras.map(r=>`<li><span>${esc(r.texto)}<small class="mut"> · ${esc(r.origem||'')}${r.em?' · '+dt(r.em):''}</small></span><button class="ghost sm" data-rgdel="${esc(r.id)}">Apagar</button></li>`).join('')}</ul>`:'<p class="mut">Nenhuma regra ainda.</p>'}</div>`;return}
+  if(id==='cerebro'){
+    box.innerHTML=`<div class="card"><h3>🌟 Regras que todos os agentes seguem <span class="mut">${regras.length}</span></h3><p class="mut">Para criar uma regra, é só mandar uma ordem: “a partir de agora, nunca...”.</p>${regras.length?`<ul class="regras">${regras.map(r=>`<li><span>${esc(r.texto)}<small class="mut"> · ${esc(r.origem||'')}${r.em?' · '+dt(r.em):''}</small></span><button class="ghost sm" data-rgdel="${esc(r.id)}">Apagar</button></li>`).join('')}</ul>`:'<p class="mut">Nenhuma regra ainda.</p>'}</div>`;return}
   const r=relat[id];
   if(id==='oraculo'){
-    if(!r){box.innerHTML='<div class="card"><h3>🔮 Relatório da semana</h3><p class="mut">O primeiro sai no domingo às 8h41.</p></div>';return}
-    const sg=r.seguidores||{},m=r.mercado||{},rt=r.reels_teste||{};
-    box.innerHTML=`<div class="card"><h3>🔮 Semana ${esc(r.semana||'')}</h3><p>${esc(r.resumo||'')}</p>
-    <div class="kpis mini"><div><b>${sg.ganho>0?'+':''}${esc(sg.ganho??'–')}</b><span>seguidores</span></div><div><b>${esc(sg.falta_10k??'–')}</b><span>faltam p/ 10 mil</span></div><div><b>${esc(m.leads??'–')}</b><span>leads MERCADO</span></div><div><b>${esc(rt.estilo_vencedor||'–')}</b><span>estilo vencedor</span></div></div>
-    <h4>🏆 Campeões</h4><ol>${(r.top_videos||[]).map(v=>`<li><b>${esc(v.titulo)}</b> <span class="mut">${esc(v.tipo||'')} · ${esc(v.horario||'')} · ${esc(v.views??'')} views</span><br><small>${esc(v.porque||'')}</small></li>`).join('')}</ol>
-    <h4>🔧 As 3 mudanças da semana</h4><ol>${(r.mudancas||[]).map(x=>`<li><b>${esc(x.o_que)}</b><br><small class="mut">${esc(x.porque||'')}</small></li>`).join('')}</ol>
+    if(!r){box.innerHTML='<div class="card"><h3>🔮 Relatório do dia</h3><p class="mut">O primeiro sai amanhã às 4h17 (todo dia, sobre o dia anterior).</p></div>';return}
+    const sg=r.seguidores||{},en=r.engajamento||{},mv=r.mais_visto||{},m=r.mercado||{},rt=r.reels_teste||{},n=v=>v==null?'–':Number(v).toLocaleString('pt-BR'),sinal=v=>v>0?'+'+n(v):n(v);
+    box.innerHTML=`<div class="card"><h3>🔮 Ontem, ${esc(r.dia||r.semana||'')}</h3><p>${esc(r.resumo||'')}</p>
+    <div class="kpis mini"><div><b>${sinal(sg.ganho)}</b><span>seguidores</span></div><div><b>${esc(en.interacoes_var||'–')}</b><span>engajamento</span></div><div><b>${n(en.alcance)}</b><span>alcance ${esc(en.alcance_var||'')}</span></div><div><b>${n(m.leads)}</b><span>leads MERCADO</span></div></div>
+    ${mv.titulo?`<h4>👀 Mais visto</h4><p><b>${esc(mv.titulo)}</b> <span class="mut">· ${n(mv.views)} views${mv.seguidores!=null?' · '+sinal(mv.seguidores)+' seguidores':''}</span>${mv.link?` · <a href="${esc(mv.link)}" target="_blank" rel="noopener">abrir</a>`:''}<br><small class="mut">${esc(mv.porque||'')}</small></p>`:''}
+    ${(r.destaques||[]).length?`<h4>⭐ Destaques</h4><ul>${r.destaques.map(d=>`<li><b>${esc(d.o_que)}:</b> ${esc(d.titulo)} <span class="mut">(${n(d.valor)})</span></li>`).join('')}</ul>`:''}
+    <h4>📈 Engajamento</h4><ul class="mut"><li>Interações: ${n(en.interacoes)} ${esc(en.interacoes_var||'')}</li><li>Contas engajadas: ${n(en.contas_engajadas)} ${esc(en.engajadas_var||'')}</li><li>Views: ${n(en.views)} ${esc(en.views_var||'')}</li><li>Visitas ao perfil: ${n(en.visitas_perfil)} ${esc(en.visitas_var||'')}</li></ul>
+    <h4>🔧 Ajustes de hoje</h4><ol>${(r.mudancas||[]).map(x=>`<li><b>${esc(x.o_que)}</b><br><small class="mut">${esc(x.porque||'')}</small></li>`).join('')}</ol>
     ${rt.nota?`<p class="mut"><b>Reels Teste:</b> ${esc(rt.nota)}</p>`:''}</div>`;return}
   const its=espiaoItens.slice().sort((a,b)=>(b.criado||0)-(a.criado||0));
   box.innerHTML=(r?`<div class="card"><h3>🕵️ Semana ${esc(r.semana||'')}</h3><p>${esc(r.resumo||'')}</p>
@@ -737,7 +743,7 @@ function pintarExtra(){
 $('novoExtra').addEventListener('click',async e=>{const d=e.target.closest('[data-rgdel]');if(!d)return;if(!d.dataset.ok){d.dataset.ok=1;d.textContent='Confirmar?';return}
   d.disabled=true;const n=regras.filter(r=>r.id!==d.dataset.rgdel);if(db)await db.doc('config/regras').update({regras:n,atualizado:Date.now()})});
 function pintarAgente(){
-  const id=agAtual,cer=id==='cerebro',a=cer?{nome:'Cérebro',papel:'Coordena todos os agentes'}:AG.find(x=>x.id===id),on=estaAtivo(id),at=ativ[id]||{};
+  const id=agAtual,cer=id==='cerebro',a=cer?{nome:'Super cérebro',papel:'Coordena os agentes e guarda as tuas regras'}:AG.find(x=>x.id===id),on=estaAtivo(id),at=ativ[id]||{};
   const top=$('agTop');top.classList.toggle('ativo',on);
   top.innerHTML=`<canvas id="agOrb" width="192" height="192" aria-hidden="true"></canvas><div><h2 style="margin:0 0 6px">${esc(a.nome)}</h2><p class="mut" style="margin:0 0 8px">${esc(a.papel)}</p><span class="pill"><span class="dot${on?' on':''}"></span>${on?'Trabalhando: '+esc(at.tarefa||''):'Em espera'}</span></div>`;
   $('agLog').innerHTML=(at.log||[]).slice(0,10).map(l=>`<div class="evt"><time>${hora(l.t)}</time><span>${esc(l.txt)}</span></div>`).join('')||'<p class="mut" style="margin:0">Sem atividade ainda.</p>';
@@ -960,6 +966,7 @@ rota();renderTarefas();renderRefs();renderPerfil();kpis();renderRoteiros();rende
   db.collection('analises').orderBy('criado','desc').limit(5).onSnapshot(s=>{ok();analises=map(s);renderAnalise()},erro);
   db.doc('config/regras').onSnapshot(s=>{regras=s.exists?(s.data().regras||[]):[];pintarExtra()},erro);
   db.collection('relatorios').onSnapshot(s=>{s.docs.forEach(d=>{if(d.id==='oraculo'||d.id==='espiao')relat[d.id]=d.data()});pintarExtra()},erro);
+  db.collection('ordens').onSnapshot(s=>{ordens=map(s);pintarOrdens()},erro);
   db.collection('espiao').onSnapshot(s=>{espiaoItens=map(s);pintarExtra()},erro);
   db.collection('atividade').onSnapshot(s=>{ok();s.docs.forEach(d=>{ativ[d.id]=d.data()});pintarNos()},erro);
 })();
