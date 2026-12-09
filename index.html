@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
-<script src="supabase.js?v=20261209010214"></script>
-<script src="app.js?v=20261209010214"></script>
+<script src="supabase.js?v=20261209010444"></script>
+<script src="app.js?v=20261209010444"></script>
 <title>TZ OFFICE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -36,7 +36,7 @@ nav{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.82);backdrop-filter:b
 nav .in{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:0 auto;padding:8px max(4vw,16px)}
 nav a{flex:none;padding:10px 16px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center}
 nav a.on{background:linear-gradient(90deg,#ffe08a,#e0a63a);color:#1a1205;box-shadow:0 0 22px rgba(255,200,80,.45)}
-.rev{display:inline-block;margin-left:8px;font-size:.78em;color:#78e678;white-space:nowrap}.regras{list-style:none;padding:0;margin:0}.regras li{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}.kpis.mini{margin:10px 0}.kpis.mini div{display:flex;flex-direction:column}.kpis.mini b{font-size:1.4em}
+.zap{display:inline-block;margin:6px 0;padding:6px 10px;border-radius:10px;background:#1f8f4e;color:#fff;font-weight:600;text-decoration:none}.rev{display:inline-block;margin-left:8px;font-size:.78em;color:#78e678;white-space:nowrap}.regras{list-style:none;padding:0;margin:0}.regras li{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}.kpis.mini{margin:10px 0}.kpis.mini div{display:flex;flex-direction:column}.kpis.mini b{font-size:1.4em}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(100%,600px)}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;backdrop-filter:blur(6px)}
 .kpi b{display:block;font:700 clamp(22px,2.8vw,30px)/1 "Space Grotesk",sans-serif;color:var(--gold)}
@@ -872,6 +872,8 @@ function renderRoteiros(){
     :`<div class="card"><h3>Nenhum roteiro ainda</h3><p class="mut">Eles chegam às 4h47. Ou toque em “Gerar 5 roteiros agora”.</p></div>`;
 }
 function seloRev(r){const v=r&&r.revisao;if(!v||!v.estado)return '';return `<span class="rev" title="${esc(v.nota||'Revisado sem mudanças')}">✅ revisado${v.estado==='corrigido'?' · corrigido':''}</span>`}
+function zapHTML(l){const n=String(l.whatsapp||'').replace(/\D/g,'');if(n.length<10)return '';const num=n.length<=11?'55'+n:n;
+  return `<a class="zap" href="https://wa.me/${num}" target="_blank" rel="noopener">📞 Chamar no WhatsApp</a>`}
 function rascunhoHTML(l){
   if(!l.rascunho)return '';
   const est=l.enviado?'<span class="ok">✓ Enviada</span>':l.erro_envio?`<span class="temp-quente">Falhou: ${esc(l.erro_envio)}</span>`:l.aprovado?'<span class="mut">Aprovada, sai na próxima rodada</span>':'';
@@ -882,7 +884,7 @@ function renderBoard(){
   const pend=leads.filter(l=>l.rascunho&&!l.aprovado&&!l.enviado).length;
   $('crmAviso').textContent=pend?`${pend} resposta${pend>1?'s':''} do SDR esperando a sua aprovação.`:'';
   $('board').innerHTML=ETAPAS.map((e,i)=>{const ls=leads.filter(l=>(l.etapa||'Novo')===e);
-    return `<div class="col"><h3>${e}<span class="mut">${ls.length}</span></h3>${ls.map(l=>`<div class="lead${l.rascunho&&!l.aprovado&&!l.enviado?' pend':''}"><b>${esc(l.nome)}</b> <span class="mut">${esc(l.insta)}</span>${l.temp?`<div class="temp-${esc(l.temp)}">${esc(l.temp)}</div>`:''}<div>${esc(l.nota)}</div>${rascunhoHTML(l)}
+    return `<div class="col"><h3>${e}<span class="mut">${ls.length}</span></h3>${ls.map(l=>`<div class="lead${l.rascunho&&!l.aprovado&&!l.enviado?' pend':''}"><b>${esc(l.nome)}</b> <span class="mut">${esc(l.insta)}</span>${l.temp?`<div class="temp-${esc(l.temp)}">${esc(l.temp)}</div>`:''}<div>${esc(l.nota)}</div>${zapHTML(l)}${rascunhoHTML(l)}
     <div class="row">${i>0?`<button class="ghost sm" data-mv="${esc(l.id)}" data-to="${i-1}" aria-label="Voltar etapa">←</button>`:''}${i<4?`<button class="sm" data-mv="${esc(l.id)}" data-to="${i+1}" aria-label="Avançar etapa">→</button>`:''}<button class="ghost sm" data-del="${esc(l.id)}">Excluir</button></div></div>`).join('')||'<p class="mut">Vazio</p>'}</div>`}).join('');
 }
 function renderPerfil(){$('pInsta').value=perfil.insta||'';$('pNicho').value=perfil.nicho||'';$('pOferta').value=perfil.oferta||'';$('pTom').value=perfil.tom||'';$('pPalavra').value=perfil.palavra||''}
