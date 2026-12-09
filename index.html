@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
-<script src="supabase.js?v=20261209010444"></script>
-<script src="app.js?v=20261209010444"></script>
+<script src="supabase.js?v=20261209174808"></script>
+<script src="app.js?v=20261209174808"></script>
 <title>TZ OFFICE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -36,7 +36,7 @@ nav{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.82);backdrop-filter:b
 nav .in{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:0 auto;padding:8px max(4vw,16px)}
 nav a{flex:none;padding:10px 16px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center}
 nav a.on{background:linear-gradient(90deg,#ffe08a,#e0a63a);color:#1a1205;box-shadow:0 0 22px rgba(255,200,80,.45)}
-.zap{display:inline-block;margin:6px 0;padding:6px 10px;border-radius:10px;background:#1f8f4e;color:#fff;font-weight:600;text-decoration:none}.rev{display:inline-block;margin-left:8px;font-size:.78em;color:#78e678;white-space:nowrap}.regras{list-style:none;padding:0;margin:0}.regras li{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}.kpis.mini{margin:10px 0}.kpis.mini div{display:flex;flex-direction:column}.kpis.mini b{font-size:1.4em}
+.zap{display:inline-block;margin:6px 0;padding:6px 10px;border-radius:10px;background:#1f8f4e;color:#fff;font-weight:600;text-decoration:none}.sep-dia{grid-column:1/-1;margin:18px 0 4px}.rev{display:inline-block;margin-left:8px;font-size:.78em;color:#78e678;white-space:nowrap}.regras{list-style:none;padding:0;margin:0}.regras li{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}.kpis.mini{margin:10px 0}.kpis.mini div{display:flex;flex-direction:column}.kpis.mini b{font-size:1.4em}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(100%,600px)}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;backdrop-filter:blur(6px)}
 .kpi b{display:block;font:700 clamp(22px,2.8vw,30px)/1 "Space Grotesk",sans-serif;color:var(--gold)}
@@ -852,9 +852,12 @@ function chamadorHTML(r){
     <p style="white-space:pre-wrap;margin:10px 0">${esc(c.texto)}</p><button class="sm ghost" type="button" data-copiar="${esc(r.id)}">Copiar story</button></details>`;
 }
 function renderRoteiros(){
-  const h=roteiros.filter(r=>r.data===hoje()).sort((a,b)=>a.n-b.n),lista=h.length?h:roteiros.slice(0,5);
+  const h=roteiros.filter(r=>r.data===hoje()).sort((a,b)=>a.n-b.n);
+  const fut=roteiros.filter(r=>r.data>hoje()&&r.tipo!=='Carrossel').sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:a.n-b.n);
+  const lista=[...(h.length?h:roteiros.filter(r=>r.data<hoje()).slice(0,5)),...fut];
   $('hojeTitulo').textContent=h.length||!lista.length?'Roteiros de hoje':'Últimos roteiros';
-  $('roteiros').innerHTML=lista.length?lista.map(r=>{const t=(r.tipo||'').toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');
+  let ultData='';const sep=r=>{if(r.data<=hoje()||r.data===ultData)return '';ultData=r.data;const [y,m,d]=r.data.split('-');const pr=fut.filter(x=>x.data===r.data),gr=pr.filter(x=>x.video_path||x.edicao).length;return `<h3 class="sep-dia">📅 Adiantado · ${d}/${m} <span class="mut">${gr}/${pr.length} gravados — grava quando puder, o Publicador posta no dia</span></h3>`};
+  $('roteiros').innerHTML=lista.length?lista.map(r=>sep(r)+(r=>{const t=(r.tipo||'').toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');
     const opts=(r.tipo==='Carrossel'?STATUS_CAR:STATUS),sel=`<label for="st-${esc(r.id)}">Status</label><select id="st-${esc(r.id)}" data-st="${esc(r.id)}">${opts.map(s=>`<option${s===r.status?' selected':''}>${s}</option>`).join('')}</select>`;
     const leg=`<details><summary>Legenda e hashtags</summary><p style="white-space:pre-wrap">${esc(r.legenda)}</p><p class="mut">${esc((r.hashtags||[]).join(' '))}</p></details>`;
     if(r.tipo==='Carrossel'){
@@ -868,7 +871,7 @@ function renderRoteiros(){
     return `<article class="card"><span class="tag ${esc(t)}">${esc(r.tipo)}</span><span class="mut">Vídeo ${esc(r.n)} · ${esc(r.horario||'')}</span>${seloRev(r)}
     <div class="hl">${esc(r.headline)}</div><p class="mut" style="margin:0">${esc(r.tema)}</p>${r.gancho?`<p class="gancho">“${esc(r.gancho)}”</p>`:''}
     <ul>${(r.roteiro||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${r.cta?`<p><b>CTA:</b> ${esc(r.cta)}</p>`:''}${r.modelo?`<p class="mut"><b>Destaques para a edição:</b> ${esc(r.modelo)}</p>`:''}${r.gravacao?`<p class="mut"><b>Gravação:</b> ${esc(r.gravacao)}</p>`:''}
-    ${leg}${videoHTML(r)}${chamadorHTML(r)}${sel}</article>`}).join('')
+    ${leg}${videoHTML(r)}${chamadorHTML(r)}${sel}</article>`})(r)).join('')
     :`<div class="card"><h3>Nenhum roteiro ainda</h3><p class="mut">Eles chegam às 4h47. Ou toque em “Gerar 5 roteiros agora”.</p></div>`;
 }
 function seloRev(r){const v=r&&r.revisao;if(!v||!v.estado)return '';return `<span class="rev" title="${esc(v.nota||'Revisado sem mudanças')}">✅ revisado${v.estado==='corrigido'?' · corrigido':''}</span>`}
