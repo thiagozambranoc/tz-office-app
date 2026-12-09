@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
-<script src="supabase.js?v=20261209005344"></script>
-<script src="app.js?v=20261209005344"></script>
+<script src="supabase.js?v=20261209005536"></script>
+<script src="app.js?v=20261209005536"></script>
 <title>TZ OFFICE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -609,7 +609,7 @@ function quadro(ts){
   else if(estaAtivo('cerebro')){etq.style.display='block';etq.textContent='Super cérebro: '+(ativ.cerebro.tarefa||'pensando');etq.style.left=L.cx+'px';etq.style.top=(L.cy-L.rc*1.22)+'px'}
   else etq.style.display='none';
 }
-const AGENDA={analista:[[4,47]],estrategista:[[4,47]],publicador:Array.from({length:34},(_,i)=>[7+(i>>1),i%2?32:2]),sdr:Array.from({length:17},(_,i)=>[7+i,7]),designer:Array.from({length:18},(_,i)=>[6+i,17]),revisor:[[4,47]],oraculo:[[4,17]],cerebro:Array.from({length:36},(_,i)=>[6+(i>>1),i%2?57:27])};
+const AGENDA={analista:[[4,47]],estrategista:[[4,47]],publicador:Array.from({length:34},(_,i)=>[7+(i>>1),i%2?32:2]),sdr:Array.from({length:17},(_,i)=>[7+i,7]),designer:Array.from({length:18},(_,i)=>[6+i,17]),revisor:[[4,47]],oraculo:[[4,17]],cerebro:Array.from({length:18},(_,i)=>[6+i,27])};
 const SOB={editor:'quando você mandar vídeo',designer:'quando tiver carrossel na fila',copy:'quando chegar vídeo extra',chamador:'logo depois dos 2 Reels escolhidos',espiao:'segunda às 9h23',cerebro:'quando você falar com ele'};
 function proxima(id){
   if(!AGENDA[id])return SOB[id]||'';
@@ -685,8 +685,8 @@ let ordens=[];
 function pintarOrdens(){
   if(agAtual!=='cerebro')return;
   const l=ordens.slice().sort((a,b)=>(a.criado||0)-(b.criado||0)).slice(-25);
-  const est={na_fila:'⏳ na fila · ele pega às HH:27 ou HH:57',fazendo:'⚙️ fazendo agora...',erro:'⚠️ não deu'};
-  $('chat').innerHTML=(l.length?'':'<div class="msg ia">Oi! Sou o Super cérebro. Me dá uma ordem e eu coloco os agentes para trabalhar. Eu pego as ordens a cada 30 min e te aviso no celular quando terminar.</div>')
+  const est={na_fila:'⏳ na fila · ele pega às HH:27 (de hora em hora)',fazendo:'⚙️ fazendo agora...',erro:'⚠️ não deu'};
+  $('chat').innerHTML=(l.length?'':'<div class="msg ia">Oi! Sou o Super cérebro. Me dá uma ordem e eu coloco os agentes para trabalhar. Eu pego as ordens de hora em hora (às HH:27) e te aviso no celular quando terminar.</div>')
    +l.map(o=>`<div class="msg eu">${esc(o.texto)}</div>`+(o.resposta?`<div class="msg ia">${esc(o.resposta)}</div>`:`<div class="msg sis">${est[o.status]||est.na_fila}${o.status==='na_fila'?` <button class="ghost sm" data-ordcancel="${esc(o.id)}">Cancelar</button>`:''}</div>`)).join('');
   $('chat').scrollTop=1e9;
 }
@@ -707,7 +707,7 @@ function abrirAgente(id){
   const cer=id==='cerebro';
   $('trabalho').style.display=cer?'none':'';$('cerebroCard').style.display=cer?'':'none';$('analistaExtra').style.display=id==='analista'?'':'none';$('novoExtra').style.display=['cerebro','oraculo','espiao'].includes(id)?'':'none';
   $('agFaz').innerHTML=(cer?['Recebe as tuas ordens aqui no app, em linguagem normal','Manda o agente certo fazer (ou faz ele mesmo): roteiro, ajuste de vídeo, Reels Teste, resposta de lead, aprovar post, tarefa','Guarda as tuas regras (o que tu aprovou e recusou): todos os agentes seguem','Aprende sozinho quando tu pede um ajuste que vale para os próximos','Te avisa no celular quando termina']:a.faz).map(x=>`<li>${esc(x)}</li>`).join('');
-  $('agQuando').textContent=cer?'Pega as tuas ordens a cada 30 min (HH:27 e HH:57, das 6h às 23h) e te avisa quando terminar.':a.quando;
+  $('agQuando').textContent=cer?'Pega as tuas ordens de hora em hora (às HH:27, das 6h às 23h) e te avisa quando terminar.':a.quando;
   $('agCon').innerHTML=(cer?AG.map(x=>x.id):a.con).map(c=>`<a href="#agente-${c}">${esc(NOMES[c])}</a>`).join(' · ');
   if(!cer){$('agLabel').textContent=a.label;$('agIn').placeholder=a.ph;$('tbDesc').textContent=a.papel+'.';$('agOut').textContent='A resposta aparece aqui.';$('agExtra').innerHTML='';$('agMsg').textContent='';
     $('agRun').textContent=id==='estrategista'?'Gerar os 5 roteiros':id==='supercerebro'?'Guardar regra':id==='espiao'?'Salvar anúncio':'Executar'}
