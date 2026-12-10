@@ -9,7 +9,7 @@ function criarBanco() {
   const canais = new Map();
 
   async function hidratar(c, docs) {
-    if (c !== 'roteiros' && c !== 'reels_teste') return;
+    if (c !== 'roteiros' && c !== 'reels_teste' && c !== 'youtube') return;
     const todos = docs.flatMap(d => [d.data.video_path, d.data.thumb_path, ...(Array.isArray(d.data.imagens) ? d.data.imagens : [])]);
     const faltam = [...new Set(todos.filter(p => p && !urls[p]))];
     if (faltam.length) {
