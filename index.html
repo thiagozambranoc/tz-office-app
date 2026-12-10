@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
-<script src="supabase.js?v=20261210095008"></script>
-<script src="app.js?v=20261210095008"></script>
+<script src="supabase.js?v=20261210095501"></script>
+<script src="app.js?v=20261210095501"></script>
 <title>TZ OFFICE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -36,7 +36,7 @@ nav{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.82);backdrop-filter:b
 nav .in{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:0 auto;padding:8px max(4vw,16px)}
 nav a{flex:none;padding:10px 16px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center}
 nav a.on{background:linear-gradient(90deg,#ffe08a,#e0a63a);color:#1a1205;box-shadow:0 0 22px rgba(255,200,80,.45)}
-.pill:empty{display:none}.zap{display:inline-block;margin:6px 0;padding:6px 10px;border-radius:10px;background:#1f8f4e;color:#fff;font-weight:600;text-decoration:none}.sep-dia{grid-column:1/-1;margin:18px 0 4px}.rev{display:inline-block;margin-left:8px;font-size:.78em;color:#78e678;white-space:nowrap}.regras{list-style:none;padding:0;margin:0}.regras li{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}.kpis.mini{margin:10px 0}.kpis.mini div{display:flex;flex-direction:column}.kpis.mini b{font-size:1.4em}
+.pill:empty{display:none}a.btn{display:inline-flex;align-items:center;text-decoration:none}a.btn.ghost{background:transparent;color:inherit;border:1px solid currentColor}.zap{display:inline-block;margin:6px 0;padding:6px 10px;border-radius:10px;background:#1f8f4e;color:#fff;font-weight:600;text-decoration:none}.sep-dia{grid-column:1/-1;margin:18px 0 4px}.rev{display:inline-block;margin-left:8px;font-size:.78em;color:#78e678;white-space:nowrap}.regras{list-style:none;padding:0;margin:0}.regras li{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}.kpis.mini{margin:10px 0}.kpis.mini div{display:flex;flex-direction:column}.kpis.mini b{font-size:1.4em}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(100%,600px)}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;backdrop-filter:blur(6px)}
 .kpi b{display:block;font:700 clamp(22px,2.8vw,30px)/1 "Space Grotesk",sans-serif;color:var(--gold)}
@@ -333,15 +333,18 @@ let db=null,sample=null,perfil={...PADRAO},roteiros=[],leads=[],analises=[],ativ
 /* ---------- YouTube ---------- */
 function ytEstado(v){
   const id=esc(v.id),player=ehBlob(v.video_url)?`<video class="player" src="${esc(v.video_url)}#t=1" controls playsinline preload="metadata"></video>`:'';
-  if(v.publicado)return `<div class="vid ok-v"><b>✓ Publicado no YouTube</b>${v.link&&String(v.link).startsWith('https://')?` · <a href="${esc(v.link)}">abrir</a>`:''}${player}</div>`;
+  if(v.publicado)return `<div class="vid ok-v"><b>✓ Agendado/publicado no YouTube</b>${v.link&&String(v.link).startsWith('https://')?` · <a href="${esc(v.link)}">abrir</a>`:''}${player}</div>`;
   if(v.erro_pub)return `<div class="vid"><span class="temp-quente">Não publicou: ${esc(v.erro_pub)}</span>${player}</div>`;
   const ed=v.edicao||'';
   if(ed==='erro')return `<div class="vid"><span class="temp-quente">O Editor não conseguiu: ${esc(v.edicao_erro||'erro')}</span><div class="row"><button class="sm" data-ytre="${id}">Tentar de novo</button></div></div>`;
   if(ed==='na_fila'||ed==='ajuste')return `<div class="vid"><b>⏳ ${ed==='ajuste'?'Ajuste pedido':'Na fila de edição'}</b><span class="mut"> · o Editor pega na próxima rodada (HH:17)</span>${ed==='ajuste'?`<p class="mut">“${esc(v.ajuste_pedido||'')}”</p>`:''}<div class="row"><button class="ghost sm" data-ytcanc="${id}">Cancelar</button></div></div>`;
   if(ed==='editando')return `<div class="vid"><b>✂️ Editando agora…</b><span class="mut"> · vídeo longo: leva de 1 a 2 horas</span></div>`;
   if(ed==='pronto'){
-    if(v.publicar)return `<div class="vid"><b>✅ Aprovado</b><span class="mut"> · sai ${esc(v.data===hoje()?'hoje':v.data.split('-').reverse().slice(0,2).join('/'))} às ${esc(v.horario||'18:00')}</span> <button class="ghost sm" data-ytdespub="${id}">Cancelar</button>${player}</div>`;
-    return `<div class="vid pend-v"><b>🎬 Vídeo pronto · assista antes de aprovar</b>${player}<div class="row"><button class="sm" data-ytpub="${id}">Aprovar e postar</button><button class="ghost sm" data-ytabre="${id}">Pedir ajuste</button></div>
+    return `<div class="vid pend-v"><b>🎬 Vídeo pronto · assista, baixe e agende no YouTube Studio</b>${player}
+      ${v.thumb_url?`<img src="${esc(v.thumb_url)}" alt="Miniatura" style="width:100%;border-radius:10px;margin-top:8px">`:''}
+      <div class="row">${ehBlob(v.video_url)?`<a class="btn sm" href="${esc(v.video_url)}" target="_blank" rel="noopener">⬇️ Baixar vídeo</a>`:''}${v.thumb_url?`<a class="btn sm ghost" href="${esc(v.thumb_url)}" target="_blank" rel="noopener">⬇️ Baixar miniatura</a>`:''}</div>
+      <div class="row"><button class="ghost sm" data-ytcop="titulo" data-id="${id}">Copiar título</button><button class="ghost sm" data-ytcop="descricao" data-id="${id}">Copiar descrição</button><button class="ghost sm" data-ytcop="tags" data-id="${id}">Copiar tags</button></div>
+      <div class="row"><button class="sm" data-ytfeito="${id}">Já agendei no YouTube ✓</button><button class="ghost sm" data-ytabre="${id}">Pedir ajuste</button><span class="mut" id="ytmsg-${id}"></span></div>
       <div hidden id="ytaj-${id}"><textarea id="ytajt-${id}" placeholder="O que mudar? Ex.: corta o trecho do 3:20"></textarea><button class="sm" data-ytaj="${id}">Enviar ajuste</button></div></div>`}
   return `<div class="vid envio"><b>📁 Gravou os takes? Mande a pasta</b><label for="ytlk-${id}">Link da PASTA do Google Drive com os takes em ordem (take 1, take 2...) · qualquer pessoa com o link</label><input id="ytlk-${id}" placeholder="https://drive.google.com/drive/folders/..." inputmode="url"><div class="row"><button class="sm" data-ytenv="${id}">Enviar para edição</button><span class="mut" id="ytmsg-${id}"></span></div></div>`;
 }
@@ -365,7 +368,8 @@ $('ytLista').addEventListener('click',async e=>{
   const t=k=>e.target.closest(`[data-${k}]`);let b;
   if(b=t('ytenv')){const id=b.dataset.ytenv,v=$('ytlk-'+id).value.trim(),p=pastaDrive(v);if(!p){$('ytmsg-'+id).textContent='Cole o link de uma PASTA do Google Drive (drive.google.com/drive/folders/...).';return}
     b.disabled=true;await mudarYt(id,{drive_pasta:p,video_bruto:v,edicao:'na_fila',edicao_pedida_em:Date.now(),status:'Gravado'});return}
-  if(b=t('ytpub')){b.disabled=true;await mudarYt(b.dataset.ytpub,{publicar:true,aprovado_pub_em:Date.now()});return}
+  if(b=t('ytcop')){const v=ytVideos.find(x=>x.id===b.dataset.id),k=b.dataset.ytcop,tx=k==='tags'?(v.tags||[]).join(', '):(v[k]||'');try{await navigator.clipboard.writeText(tx);b.textContent='Copiado ✓'}catch(_){b.textContent='Não deu: segure e copie no roteiro'}return}
+  if(b=t('ytfeito')){b.disabled=true;await mudarYt(b.dataset.ytfeito,{publicado:true,publicado_em:Date.now(),status:'Postado'});return}
   if(b=t('ytdespub')){b.disabled=true;await mudarYt(b.dataset.ytdespub,{publicar:false});return}
   if(b=t('ytcanc')){b.disabled=true;await mudarYt(b.dataset.ytcanc,{edicao:''});return}
   if(b=t('ytre')){b.disabled=true;await mudarYt(b.dataset.ytre,{edicao:'na_fila',edicao_erro:''});return}
