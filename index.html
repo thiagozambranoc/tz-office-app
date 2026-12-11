@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
-<script src="supabase.js?v=20261210095501"></script>
-<script src="app.js?v=20261210095501"></script>
+<script src="supabase.js?v=20261211162231"></script>
+<script src="app.js?v=20261211162231"></script>
 <title>TZ OFFICE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -881,7 +881,7 @@ function videoHTML(r){
       <div class="row">${r.container_id&&!venc?`<button class="sm" data-pub="${id}">✅ Aprovar e postar ${esc(quando(r))}</button>`:''}<button class="ghost sm" data-abreaj="${id}">✏️ Pedir ajuste</button></div>
       <div class="aj" id="ajbox-${id}" hidden><label for="aj-${id}">O que você quer mudar?</label><textarea id="aj-${id}" placeholder="Ex.: tira o letreiro do começo, legenda maior, troca a cor para azul"></textarea><div class="row"><button class="sm" data-ajuste="${id}">Mandar para o Editor</button></div></div></div>`;
   }
-  return `<div class="vid envio"><b>📤 Gravou? Envie para edição</b><label for="lk-${id}">Link do vídeo ou da pasta (vídeo + prints) no Google Drive · qualquer pessoa com o link</label><input id="lk-${id}" placeholder="https://drive.google.com/..." inputmode="url"><div class="row"><button class="sm" data-enviar="${id}">Enviar para edição</button><span class="mut" id="msg-${id}"></span></div></div>`;
+  return `<div class="vid envio"><b>📤 Gravou? Envie para edição</b><label for="lk-${id}">Link do vídeo OU da pasta no Google Drive (pasta: takes nomeados "take 1", "take 2"... + prints, se tiver) · qualquer pessoa com o link</label><input id="lk-${id}" placeholder="https://drive.google.com/..." inputmode="url"><div class="row"><button class="sm" data-enviar="${id}">Enviar para edição</button><span class="mut" id="msg-${id}"></span></div></div>`;
 }
 function carrosselHTML(r){
   const id=esc(r.id),ds=r.design||'',imgs=(r.imagens_url||[]).filter(u=>typeof u==='string'&&u.startsWith('https://jhwdnftfgdngwuicresy.supabase.co/storage/'));
