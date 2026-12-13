@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aureon">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
+<script>window.APP_PREFIXO="aureon_";window.APP_NOME="Aureon";</script>
+<script src="supabase.js?v=20261213021543"></script>
+<script src="app.js?v=20261213021543"></script>
+<title>Aureon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sala de comando futurista de uma operação de conteúdo
+   IDEA: um sistema solar de IA: o orquestrador é a estrela, os agentes são planetas de luz em órbita
+   PICTURE: esferas de pontos luminosos em órbitas tracejadas 3D, raio rosa até o agente que trabalha, cartões de status embaixo
+   COLOUR and TYPE: índigo profundo #0d0b2e, violeta #6c4dff, dourado #b48cff, rosa ativo #ff3d9a; Orbitron + Inter
+   LAYOUT: barra, cosmos em tela cheia, grade de cartões de status, páginas de agente em vidro */
+:root{color-scheme:dark;--bg:#000;--bg2:#0f0a1c;--card:rgba(150,100,255,.07);--line:rgba(170,120,255,.30);--ink:#f3eeff;--mut:#b3a6d6;--vi:#7c4dff;--gold:#b48cff;--hot:#ff3d9a;--cy:#7fe7ff;--ok:#7bf1a8;--warn:#a47cff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#000;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Orbitron,"Space Grotesk",sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:.02em}
+h1{font-size:clamp(24px,3.4vw,38px)}h2{font-size:22px;margin-bottom:12px}h3{font-size:16px}
+a{color:var(--gold)}
+.band{padding:clamp(16px,3vw,32px) max(4vw,16px);max-width:1240px;margin:0 auto}
+header.band{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:end;justify-content:space-between;padding-bottom:6px}
+.sub{color:var(--mut);margin:6px 0 0}
+nav{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .in{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:0 auto;padding:8px max(4vw,16px)}
+nav a{flex:none;padding:10px 16px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center}
+nav a.on{background:linear-gradient(90deg,#d6c2ff,#7c4dff);color:#12071f;box-shadow:0 0 22px rgba(150,100,255,.45)}
+.pill:empty{display:none}a.btn{display:inline-flex;align-items:center;text-decoration:none}a.btn.ghost{background:transparent;color:inherit;border:1px solid currentColor}.zap{display:inline-block;margin:6px 0;padding:6px 10px;border-radius:10px;background:#1f8f4e;color:#fff;font-weight:600;text-decoration:none}.sep-dia{grid-column:1/-1;margin:18px 0 4px}.rev{display:inline-block;margin-left:8px;font-size:.78em;color:#78e678;white-space:nowrap}.regras{list-style:none;padding:0;margin:0}.regras li{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}.kpis.mini{margin:10px 0}.kpis.mini div{display:flex;flex-direction:column}.kpis.mini b{font-size:1.4em}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(100%,600px)}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;backdrop-filter:blur(6px)}
+.kpi b{display:block;font:700 clamp(22px,2.8vw,30px)/1 "Space Grotesk",sans-serif;color:var(--gold)}
+.kpi span{font-size:13px;color:var(--mut)}
+.view{display:none}.view.on{display:block}
+/* cosmos */
+#v-central.band{max-width:none;padding-left:0;padding-right:0}
+.cosmos{position:relative;height:clamp(400px,min(78vh,108vw),780px);user-select:none;overflow:hidden}
+.cosmos canvas{position:absolute;inset:0;width:100%;height:100%}
+.alvo{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:none;border:0;padding:0;cursor:pointer;color:transparent}
+.alvo:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.dica{position:absolute;left:max(4vw,16px);bottom:10px;font-size:13px;color:var(--mut)}
+.etq{position:absolute;transform:translate(-50%,-50%);pointer-events:none;background:rgba(16,10,30,.94);border:1.5px solid rgba(190,150,255,.7);color:#fff;font:600 14px Inter,sans-serif;padding:6px 14px;border-radius:10px;white-space:nowrap;box-shadow:0 0 22px rgba(255,61,154,.45);max-width:min(80vw,420px);overflow:hidden;text-overflow:ellipsis;display:none}
+.status{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px;max-width:1240px;margin:0 auto;padding:6px max(4vw,16px) 0}
+.sc{display:grid;grid-template-columns:132px minmax(0,1fr);gap:10px;align-items:center;text-align:left;background:linear-gradient(180deg,rgba(150,100,255,.13),rgba(255,160,40,.04));border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);min-height:68px;font:500 14px/1.3 Inter,sans-serif;cursor:pointer}
+.sc b{font:800 13px/1.15 Orbitron,sans-serif;color:var(--gold);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere}
+.sc.on{border-color:var(--hot);box-shadow:0 0 18px rgba(255,61,154,.45)}
+.sc:hover{border-color:rgba(195,160,255,.75)}
+.sc:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.feedbox{max-width:1240px;margin:14px auto 0;padding:0 max(4vw,16px)}
+.fila{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;backdrop-filter:blur(6px)}
+.fila h3{font-size:14px;margin-bottom:8px;color:var(--gold);text-transform:uppercase}
+.evt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+.evt:first-of-type{border-top:0}.evt time{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mut);margin-right:6px}.dot.on{background:var(--hot);box-shadow:0 0 10px var(--hot)}
+.lado{display:flex;flex-direction:column;gap:12px}
+/* cartões e formulários */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.card{background:var(--card);border-radius:16px;padding:18px;border:1px solid var(--line);backdrop-filter:blur(6px)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--bg2);margin-right:6px}
+.tag.carrossel{background:#3a2410;color:#b89cff;border:1px solid rgba(255,170,90,.4)}.tag.alcance{background:#4a3410;color:#e2d4ff}.tag.autoridade{background:#2e2410;color:#c9b3ff;border:1px solid rgba(170,120,255,.35)}.tag.conversao{background:var(--hot);color:#fff}
+.hl{font:700 20px/1.2 "Space Grotesk",Inter,sans-serif;margin:10px 0 6px}
+.gancho{border-left:4px solid var(--gold);padding-left:10px;font-weight:600}
+.card ul{padding-left:20px;margin:8px 0}
+.mut{color:var(--mut);font-size:14px}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:linear-gradient(90deg,#d6c2ff,#7c4dff);color:#12071f;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button.sm{min-height:36px;padding:0 12px;font-size:14px}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,nav a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,textarea,select{font:16px Inter,sans-serif;width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:rgba(16,10,30,.75);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.subabas{display:flex;gap:6px;margin:0 0 16px;padding:4px;border-radius:999px;background:var(--bg2);width:max-content;max-width:100%}
+.subabas button{min-height:38px;border-radius:999px;background:transparent;color:inherit;border:0;padding:0 16px;font-weight:700}
+.subabas button.on{background:linear-gradient(90deg,#d6c2ff,#8a5cff);color:#12071f}
+.rt{display:grid;grid-template-columns:minmax(104px,36%) minmax(0,1fr);gap:12px;align-items:start}.rt-info{display:grid;gap:8px;min-width:0}
+.rt .frase{background:#fff;color:#111;font-weight:800;padding:8px 10px;border-radius:8px;line-height:1.25;font-size:14px}
+.rt img,.rt .rt-vazio{object-fit:cover;width:100%;aspect-ratio:9/16;background:#000;border-radius:12px;display:grid;place-items:center;font-size:28px}
+.rt .row{margin-top:0;gap:6px}.rt .row button{flex:1 1 100%}
+.rt.feito{opacity:.55}.rt .ok{color:#7bf1a8;font-weight:700}
+.rt-lista{display:grid;gap:4px;font-size:14px}.rt-lista small{font-size:12px}
+.rt-check{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);cursor:pointer;font-weight:700}
+.rt-check input{width:22px;height:22px;accent-color:#7bf1a8}
+.out{white-space:pre-wrap;background:rgba(16,10,30,.75);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;min-height:60px}
+.note{background:var(--card);border:1.5px dashed var(--gold);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:200px}
+.col h3{font-size:13px;display:flex;justify-content:space-between;margin-bottom:8px;color:var(--gold);text-transform:uppercase}
+.lead{background:rgba(16,10,30,.75);border-radius:10px;padding:10px;margin-bottom:8px;font-size:14px}
+.lead.pend{border:1.5px solid var(--hot);box-shadow:0 0 14px rgba(255,61,154,.3)}
+.msg-lead{margin-top:6px;font-style:italic;color:var(--mut)}
+.rasc{margin-top:8px;padding:8px 10px;border-left:3px solid var(--gold);background:rgba(180,140,255,.06);border-radius:6px;white-space:pre-wrap}
+.ok{color:var(--ok);font-weight:700}
+.vid{margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:rgba(150,100,255,.08);border:1px solid var(--line)}
+.vid.pend-v{border-color:var(--hot);box-shadow:0 0 14px rgba(255,61,154,.25)}
+.vid.ok-v{border-color:var(--ok)}
+.player{display:block;width:100%;max-height:70vh;aspect-ratio:9/16;background:#000;border-radius:12px;margin-top:10px}
+.vid label{margin-top:8px}.aj{margin-top:8px}
+#crmAviso:empty{display:none!important}
+.col h3 .mut{font-family:Inter,sans-serif}
+.lead b{font-size:15px}.lead .row{margin-top:6px;gap:6px}
+.lams{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:10px 0;padding-bottom:6px}.lams img{flex:0 0 78%;max-width:340px;aspect-ratio:4/5;object-fit:cover;border-radius:12px;border:1px solid var(--line);scroll-snap-align:start}
+.tf{display:grid;gap:8px}.tf h3{margin:0;font-size:18px;color:var(--ink)}.tf p{margin:0;white-space:pre-wrap}
+.tf.feita{opacity:.6}.tf.feita h3{text-decoration:line-through}
+.tf.atrasada{border-color:var(--hot);box-shadow:0 0 0 1px var(--hot) inset}.tf.hoje{border-color:var(--gold)}
+.urg{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px}
+.urg-Baixa{background:#1d2a1d;color:#a8e6a8}.urg-Média{background:#2e2410;color:#c9b3ff}.urg-Alta{background:#4a2a10;color:#b89cff}.urg-Urgente{background:var(--hot);color:#fff}
+.temp-quente{color:var(--hot);font-weight:700}.temp-morno{color:var(--warn);font-weight:700}.temp-frio{color:var(--mut);font-weight:700}
+.refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+/* página do agente */
+.ag-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.ag-top canvas{width:96px;height:96px}
+.pill{display:inline-flex;align-items:center;font-size:14px;font-weight:600;padding:4px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:460px;overflow:auto;padding:4px}
+.msg{padding:10px 14px;border-radius:14px;max-width:88%;white-space:pre-wrap}
+.msg.eu{align-self:flex-end;background:linear-gradient(90deg,#d6c2ff,#7c4dff);color:#12071f}.msg.ia{align-self:flex-start;background:rgba(16,10,30,.75);border:1px solid var(--line)}
+.msg.sis{align-self:center;font-size:13px;color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{background:rgba(16,10,30,.75);border:1px solid var(--line);color:var(--ink);min-height:40px;font-size:14px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sc{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- app ---- */
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#login{position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 50% 30%,#1d0f3a 0,#000 60%);display:grid;place-items:center;padding:24px}
+#login[hidden]{display:none}
+#login form{width:min(360px,100%);display:grid;gap:12px;background:rgba(150,100,255,.07);border:1px solid rgba(170,120,255,.3);border-radius:18px;padding:24px}
+#login h2{margin:0;font:800 26px/1 Orbitron,sans-serif;color:var(--gold);text-align:center;letter-spacing:.04em}
+#login p{margin:0;text-align:center}
+#login input{font-size:16px}
+#login .row{display:flex;gap:8px}#login .row button{flex:1}
+.rodape-app{text-align:center;padding:24px 0 40px}
+.kpis>div:nth-child(n+3){display:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+</style>
+</head>
+<body>
+<div id="login" hidden><form id="lgForm">
+  <h2>Aureon</h2><p class="mut">Entre para ver os teus agentes.</p>
+  <label for="lgEmail">E-mail</label><input id="lgEmail" type="email" autocomplete="username" required>
+  <label for="lgSenha">Senha</label><input id="lgSenha" type="password" autocomplete="current-password" minlength="6" required>
+  <div class="row"><button id="lgEntrar" type="submit">Entrar</button><button id="lgCriar" class="ghost" type="submit">Primeiro acesso</button></div>
+  <p class="mut" id="lgMsg" role="status" aria-live="polite"></p>
+</form></div>
+
+<header class="band">
+  <div>
+    <h1>Aureon</h1>
+    <p class="sub">Agentes de IA trabalhando na sua operação de conteúdo.</p>
+  </div>
+  <div class="kpis" id="kpis"></div>
+</header>
+<nav><div class="in" id="tabs">
+  <a href="#central">Cérebro</a><a href="#hoje">Roteiros</a><a href="#perfil">Meu perfil</a>
+</div></nav>
+
+<main>
+<section class="view band" id="v-central">
+  <div class="cosmos" id="cosmos">
+    <canvas id="fundo" aria-hidden="true"></canvas><canvas id="gl" aria-hidden="true"></canvas><canvas id="tela" aria-hidden="true"></canvas>
+    <div id="alvos"></div>
+    <div class="etq" id="etq"></div>
+    <span class="dica">Toque numa esfera para abrir o agente.</span>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="feedbox"><div class="fila"><h3>Últimas sinapses</h3><div id="feed"></div></div></div>
+</section>
+
+<section class="view band" id="v-agente">
+  <p><a href="#central">← Voltar ao cérebro</a></p>
+  <div class="ag-top" id="agTop"></div>
+  <div class="cols">
+    <div>
+      <div class="card" id="trabalho">
+        <h3 id="tbTitulo">Trabalhar com este agente</h3>
+        <p class="mut" id="tbDesc"></p>
+        <label for="agIn" id="agLabel"></label>
+        <textarea id="agIn"></textarea>
+        <div class="row"><button id="agRun">Executar</button><button class="ghost" id="agCopy">Copiar resposta</button><span class="mut" id="agMsg"></span></div>
+        <div class="out" id="agOut">A resposta aparece aqui.</div>
+        <div class="row" id="agExtra"></div>
+      </div>
+      <div class="card" id="cerebroCard" style="display:none">
+        <h3>Dê uma ordem ao Super cérebro</h3>
+        <p class="mut">Escreve normal, como se fosse no WhatsApp. Ele manda o agente certo fazer e te avisa no celular.</p>
+        <div class="chat" id="chat"></div>
+        <div class="chips" id="chips"></div>
+        <form class="row" id="chatForm"><input id="chatIn" placeholder="Ex.: troca o gancho do vídeo 3 por algo mais polêmico" style="flex:1 1 260px"><button>Enviar</button></form>
+      </div>
+      <div id="novoExtra" style="display:none;margin-top:16px"></div>
+      <div id="analistaExtra" style="display:none;margin-top:16px">
+        <div class="note"><b>Perfis analisados.</b> Os dados chegam pela API oficial todo dia. Aqui dá para colar algo a mais (ex.: transcrição de um vídeo) e rodar uma nova análise.</div>
+        <div class="refs" id="refs"></div>
+        <div class="row"><button id="salvarRefs" class="ghost">Salvar perfis</button><button id="analisar">Analisar tudo de novo</button><span class="mut" id="anaMsg"></span></div>
+        <div id="analise"></div>
+      </div>
+    </div>
+    <div class="lado">
+      <div class="fila"><h3>O que faz</h3><ul id="agFaz" style="margin:0;padding-left:20px"></ul></div>
+      <div class="fila"><h3>Quando trabalha</h3><p id="agQuando" style="margin:0"></p></div>
+      <div class="fila"><h3>Conexões</h3><p id="agCon" style="margin:0"></p></div>
+      <div class="fila"><h3>Histórico</h3><div id="agLog"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="view band" id="v-hoje">
+  <div class="subabas" role="tablist"><button class="on" data-sub="rot" role="tab">📝 Roteiros</button></div>
+  <div id="sub-yt" hidden>
+    <div class="row" style="justify-content:space-between;margin:0 0 6px"><h2 style="margin:0">YouTube</h2><span class="pill" id="ytConta"></span></div>
+    <p class="mut" style="margin:0 0 12px">1 vídeo por dia, horizontal, de 10 a 15 min. Grave os takes <b>na ordem</b> e coloque todos numa pasta do Google Drive (compartilhada como "qualquer pessoa com o link"). O Editor junta tudo na ordem dos arquivos, edita e deixa pronto para aprovar.</p>
+    <div class="grid" id="ytLista"></div>
+  </div>
+  <div id="sub-rt" hidden>
+    <div class="row" style="justify-content:space-between;margin:0 0 6px"><h2 style="margin:0" id="rtTitulo">Reels Teste de hoje</h2><span class="pill" id="rtConta"></span></div>
+    <p class="mut" style="margin:0 0 12px">20 vídeos por dia (o limite do Instagram para reels de teste é ~20 a cada 24 h), 15 a 20 s, sem som e com uma frase. Toque em <b>Salvar na galeria</b>, poste no Instagram como <b>Reel de teste</b> com uma música em alta e marque <b>Postado</b>.</p>
+    <details class="card" id="rtPastaBox" style="margin:0 0 14px"><summary><b>📁 Pasta de vídeos no Google Drive</b> <span class="mut" id="rtPastaInfo"></span></summary>
+      <p class="mut">Coloque nessa pasta os seus vídeos (pode ir adicionando sempre). Compartilhe como "qualquer pessoa com o link" e cole aqui.</p>
+      <div class="row"><input id="rtPasta" placeholder="https://drive.google.com/drive/folders/..." inputmode="url" style="flex:3 1 260px"><button class="sm" id="rtSalvarPasta">Salvar pasta</button><span class="mut" id="rtPastaMsg"></span></div><div id="rtVideos"></div></details>
+    <div class="grid" id="reelsTeste"></div>
+  </div>
+  <div id="sub-rot">
+  <div class="row" style="justify-content:space-between;margin:0 0 14px">
+    <h2 style="margin:0" id="hojeTitulo">Roteiros de hoje</h2>
+    <button id="gerarHoje">Gerar 5 roteiros agora</button>
+  </div>
+  <p class="mut" id="hojeMsg">Chegam sozinhos às 4h47. Gravou? Cole o link do Drive no roteiro e envie para edição.</p>
+  <form class="card row" id="extraForm" style="margin:0 0 14px"><b style="flex:1 1 100%">📤 Vídeo extra (fora dos roteiros)</b>
+    <input id="exTitulo" placeholder="Do que é o vídeo? (ex.: quem baixa preço)" style="flex:2 1 220px" required>
+    <input id="exLink" placeholder="Link do Google Drive (vídeo ou pasta)" style="flex:3 1 260px" required>
+    <select id="exHora" style="flex:1 1 110px" aria-label="Horário"><option>11:00</option><option>13:00</option><option selected>15:00</option><option>17:00</option><option>19:00</option></select>
+    <button>Enviar para edição</button><span class="mut" id="exMsg"></span></form>
+  <div class="grid" id="roteiros"></div>
+  </div>
+</section>
+
+<section class="view band" id="v-crm">
+  <h2>CRM de leads</h2>
+  <form class="card row" id="leadForm" style="margin:0 0 14px">
+    <input id="lNome" placeholder="Nome" required style="flex:1 1 160px">
+    <input id="lInsta" placeholder="@instagram" style="flex:1 1 160px">
+    <input id="lNota" placeholder="Observação (ex.: comentou MERCADO)" style="flex:2 1 240px">
+    <button>Adicionar lead</button>
+  </form>
+  <p class="note" id="crmAviso" style="display:block"></p><div class="board" id="board"></div>
+</section>
+
+<section class="view band" id="v-tarefas">
+  <h2>Tarefas</h2>
+  <form class="card" id="tfForm" style="margin:0 0 14px">
+    <label for="tfNome">Tarefa</label><input id="tfNome" placeholder="Ex.: gravar os vídeos 3, 4 e 5" required>
+    <label for="tfDesc">Descrição</label><textarea id="tfDesc" placeholder="Detalhes (opcional)" style="min-height:70px"></textarea>
+    <div class="row" style="align-items:flex-end">
+      <div style="flex:1 1 140px"><label for="tfUrg">Urgência</label><select id="tfUrg"><option>Baixa</option><option selected>Média</option><option>Alta</option><option>Urgente</option></select></div>
+      <div style="flex:1 1 150px"><label for="tfPrazo">Prazo (se tiver)</label><input id="tfPrazo" type="date"></div>
+      <div style="flex:1 1 150px"><label for="tfStatus">Status</label><select id="tfStatus"><option>Não começou</option><option>Em andamento</option><option>Concluída</option></select></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button>Adicionar tarefa</button><span class="mut" id="tfMsg" role="status"></span></div>
+  </form>
+  <div class="row" id="tfFiltro" style="margin:0 0 12px">
+    <button class="sm" data-f="abertas" type="button">Abertas</button><button class="sm ghost" data-f="concluidas" type="button">Concluídas</button><button class="sm ghost" data-f="todas" type="button">Todas</button>
+  </div>
+  <div class="grid" id="tarefasLista"></div>
+</section>
+
+<section class="view band" id="v-perfil">
+  <h2>Meu negócio</h2>
+  <p class="mut">O Cérebro e todos os agentes leem isso antes de trabalhar.</p>
+  <div class="card">
+    <label for="pInsta">Meu Instagram</label><input id="pInsta">
+    <label for="pNicho">Nicho</label><input id="pNicho">
+    <label for="pOferta">O que eu vendo</label><textarea id="pOferta"></textarea>
+    <label for="pTom">Meu jeito de falar</label><input id="pTom">
+    <label for="pPalavra">Palavra-chave de CTA</label><input id="pPalavra">
+    <div class="row"><button id="salvarPerfil">Salvar</button><span class="mut" id="perfilMsg"></span></div>
+  </div>
+</section>
+<p class="band mut" id="dbMsg" style="padding-top:0"></p>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hoje=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
+const hora=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'});
+const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ETAPAS=['Novo','Em conversa','Qualificado','Proposta','Fechado'];
+const STATUS=['A gravar','Gravado','Em edição','Aprovar','Postado'];
+const STATUS_CAR=['Design','Aprovar','Postado','Teste (não publicar)'];
+const PADRAO={insta:'@thiagozambranoc',nicho:'Empreendedorismo, vendas, nutra e renda extra',oferta:'Mentorias e acompanhamento individual',tom:'Direto, próximo, gaúcho, sem enrolação',palavra:'MERCADO',perfis:[]};
+const ICON={
+ analista:'<path d="M4 20V11M10 20V4M16 20v-8M21 20H3"/>',
+ estrategista:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>',
+ editor:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 3v18M16 3v18M4 8h4M4 16h4M16 8h4M16 16h4"/>',
+ copy:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ publicador:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
+ sdr:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>',
+ chamador:'<path d="M3 10v4h4l6 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',
+ designer:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+ revisor:'<path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',
+ oraculo:'<circle cx="12" cy="11" r="7"/><path d="M8 21h8M9 18l-1 3M15 18l1 3M9.5 9a3 3 0 0 1 3-2"/>',
+ espiao:'<circle cx="7" cy="15" r="3"/><circle cx="17" cy="15" r="3"/><path d="M10 15h4M2 11h20M5 11l2-6h10l2 6"/>',
+ cerebro:'<path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/>'
+};
+const AG=[
+ {id:'analista',nome:'Analista',papel:'Lê os números e assiste os virais',faz:['Puxa as métricas do seu perfil pela API oficial (views, alcance, salvamentos, compartilhamentos)','Puxa os posts das 5 referências e marca o que viralizou','Assiste os virais: transcreve a fala e estuda a edição','Entrega o aprendizado para o Cérebro e o Estrategista'],quando:'Todo dia às 4h47, sozinho. E quando você pedir.',con:['estrategista','cerebro'],label:'Pergunte algo sobre os números ou cole dados novos',ph:'Ex.: o que funcionou melhor nos meus vídeos dessa semana?'},
+ {id:'estrategista',nome:'Estrategista',papel:'Escreve os 5 roteiros do dia',faz:['Escreve 5 roteiros por dia: 2 de alcance, 2 de autoridade, 1 de conversão','Usa os ganchos e temas que viralizaram nas referências','Define headline, modelo de edição e horário de cada vídeo'],quando:'Todo dia às 4h47, logo depois do Analista.',con:['editor','copy','cerebro'],label:'Foco de hoje (opcional)',ph:'Ex.: quero vender a mentoria para quem quer começar no nutra'},
+ {id:'editor',nome:'Editor de vídeo',papel:'Edita no padrão Chip Editor (EDIT IA PRO)',faz:['Corta pela onda do áudio: nenhum respiro, a melhor tomada','Câmera viva: zoom por frase e aproximação no rosto nas palavras fortes','Letreiros grandes que entram palavra por palavra, rótulos acima da cabeça, carimbos e listas na moldura','Efeitos sonoros no tempo de cada animação, volume do Instagram e portão de qualidade','Segue o padrão que o Thiago aprovou em 01/12. A edição roda numa sessão do Claude Code; aqui ele monta o plano em blocos.'],quando:'Quando você manda os vídeos gravados (ou o link do Drive).',con:['publicador','cerebro'],label:'Cole o roteiro ou o que você falou no vídeo',ph:'Cole aqui a fala do vídeo...'},
+
+ {id:'designer',nome:'Designer',papel:'Desenha os carrosséis no padrão TZ',faz:['Pega o carrossel que o Estrategista escreveu (case de marca ou empreendedorismo)','Desenha as lâminas em preto e dourado, com as palavras-chave em destaque','Sobe para o app e deixa preparado no Instagram para tu aprovar','Refaz quando tu pede ajuste'],quando:'Automático: de hora em hora (6h17 às 23h17), quando tem carrossel na fila.',con:['estrategista','publicador','cerebro'],label:'Sobre o que é o carrossel?',ph:'Ex.: como a Apple vende todos os dias'},
+ {id:'copy',nome:'Copywriter',papel:'Legenda, CTA e hashtags',faz:['Escreve a legenda dos vídeos extras sozinho (os roteiros já vêm com legenda)','Coloca o CTA certo (comenta MERCADO)','Escolhe hashtags do nicho'],quando:'Automático: quando o Editor pega um vídeo extra.',con:['publicador','cerebro'],label:'Sobre o que é o vídeo?',ph:'Ex.: quem baixa preço não sabe vender'},
+ {id:'publicador',nome:'Publicador',papel:'Posta nos melhores horários',faz:['Sobe o Reel pela API oficial do Instagram','Posta às 11h, 13h, 15h, 17h e 19h','Vídeo atrasado sai logo depois que você aprova (em até 30 min)','Só posta o que você aprovou no painel'],quando:'Nos horários do dia.',con:['sdr','analista','cerebro'],label:'Quer um plano de horários? Cole os temas dos vídeos de hoje',ph:'Ex.: 1) CLT 2) preço 3) nutra 4) lista 5) mentoria'},
+ {id:'sdr',nome:'SDR',papel:'Responde e qualifica leads',faz:['Responde quem comentou ou mandou direct (só quem interagiu primeiro)','Qualifica: momento, objetivo, se já tentou','Classifica frio / morno / quente e joga no CRM'],quando:'Sempre que chegar comentário ou direct.',con:['cerebro'],label:'Cole a mensagem ou comentário do lead (com o @ se tiver)',ph:'@fulano: comentei MERCADO, como funciona?'},
+ {id:'chamador',nome:'Chamador',papel:'Leva gente ao post e ao direct',faz:['Escolhe com o Estrategista os 2 Reels do dia com mais potencial','Quando um deles é postado, escreve 1 story chamando para o Reels (texto + figurinha)','Aparece no cartão do vídeo, na aba Roteiros'],quando:'Automático: logo depois dos 2 Reels escolhidos do dia.',con:['sdr','cerebro'],label:'Qual post você quer impulsionar?',ph:'Ex.: o vídeo de hoje sobre primeiros clientes'},
+ {id:'revisor',nome:'Revisor',papel:'Confere tudo antes de chegar em você',faz:['Relê os 5 roteiros, o carrossel e as 20 frases dos Reels Teste logo depois que o Estrategista escreve','Confere a legenda de cada vídeo editado antes de ir para o Instagram','Confere as respostas do SDR antes de você aprovar','Procura promessa de ganho, alegação de saúde, política, falta do MERCADO, gancho fraco, erro de português e qualquer coisa que tu já recusou','Corrige sozinho e deixa o selo ✅ revisado no cartão'],quando:'Automático: depois dos roteiros (4h47), a cada vídeo editado e a cada rodada do SDR.',con:['estrategista','editor','sdr'],label:'Cole um texto para revisar (roteiro, legenda ou resposta)',ph:'Ex.: legenda do vídeo de amanhã'},
+ {id:'oraculo',nome:'Oráculo',papel:'Mede o dia de ontem e diz o que ajustar',faz:['Todo dia de madrugada olha o dia anterior','Ganho de seguidores e ganho de engajamento (comparando com o dia antes)','O vídeo mais visto, o que mais trouxe seguidores, o mais salvo e o mais compartilhado','Qual estilo de Reels Teste venceu (frase no meio ou caixa)','Quantos MERCADO viraram conversa no direct','3 ajustes para o dia: o Estrategista já aplica sozinho às 4h47'],quando:'Todo dia às 4h17, sozinho. Te avisa no celular.',con:['analista','estrategista'],label:'Pergunte sobre o relatório do dia',ph:'Ex.: por que o vídeo de ontem foi melhor?'},
+ {id:'espiao',nome:'Espião',papel:'Descobre o que os concorrentes estão vendendo',faz:['Toda segunda olha os posts de venda das referências e dos concorrentes','Anota oferta, promessa, gancho, palavra de comentário e preço das páginas de venda','Analisa os anúncios que tu salvar aqui (cola o texto ou o link)','Entrega 3 ideias para tu testar, sem copiar ninguém'],quando:'Segunda às 9h23, sozinho. Te avisa no celular.',con:['estrategista'],label:'Salvar um anúncio que tu viu (cola o texto, o @ e o link)',ph:'Ex.: @fulano — "Mentoria 90 dias, últimas 10 vagas, comenta EU QUERO" — link'}
+];
+const AU_FORA=new Set(["sdr", "chamador", "designer", "espiao"]);for(let i=AG.length-1;i>=0;i--)if(AU_FORA.has(AG[i].id))AG.splice(i,1);AG.forEach(a=>{a.con=a.con.filter(c=>!AU_FORA.has(c));if(a.id==="analista")a.papel="L\u00ea os n\u00fameros do @oaureon e assiste os virais do @aroldouchoa e do @seuproton";if(a.id==="estrategista")a.papel="Escreve os 5 Reels do dia, sempre 3 dias \u00e0 frente";if(a.id==="editor")a.papel="Edita no padr\u00e3o Aureon: caixa branca no topo, uma legenda, sem cortes de cena";if(a.id==="publicador")a.papel="Posta no @oaureon \u00e0s 11h, 13h, 15h, 17h e 19h";});
+const NOMES={cerebro:'Super cérebro',...Object.fromEntries(AG.map(a=>[a.id,a.nome]))};
+let tarefas=[],tfFiltro='abertas';
+let db=null,sample=null,perfil={...PADRAO},roteiros=[],leads=[],analises=[],ativ={},reelsTeste=[],ytVideos=[],rtCfg={},regras=[],relat={},espiaoItens=[],base=null;
+/* ---------- YouTube ---------- */
+function ytEstado(v){
+  const id=esc(v.id),player=ehBlob(v.video_url)?`<video class="player" src="${esc(v.video_url)}#t=1" controls playsinline preload="metadata"></video>`:'';
+  if(v.publicado)return `<div class="vid ok-v"><b>✓ Agendado/publicado no YouTube</b>${v.link&&String(v.link).startsWith('https://')?` · <a href="${esc(v.link)}">abrir</a>`:''}${player}</div>`;
+  if(v.erro_pub)return `<div class="vid"><span class="temp-quente">Não publicou: ${esc(v.erro_pub)}</span>${player}</div>`;
+  const ed=v.edicao||'';
+  if(ed==='erro')return `<div class="vid"><span class="temp-quente">O Editor não conseguiu: ${esc(v.edicao_erro||'erro')}</span><div class="row"><button class="sm" data-ytre="${id}">Tentar de novo</button></div></div>`;
+  if(ed==='na_fila'||ed==='ajuste')return `<div class="vid"><b>⏳ ${ed==='ajuste'?'Ajuste pedido':'Na fila de edição'}</b><span class="mut"> · o Editor pega na próxima rodada (HH:17)</span>${ed==='ajuste'?`<p class="mut">“${esc(v.ajuste_pedido||'')}”</p>`:''}<div class="row"><button class="ghost sm" data-ytcanc="${id}">Cancelar</button></div></div>`;
+  if(ed==='editando')return `<div class="vid"><b>✂️ Editando agora…</b><span class="mut"> · vídeo longo: leva de 1 a 2 horas</span></div>`;
+  if(ed==='pronto'){
+    return `<div class="vid pend-v"><b>🎬 Vídeo pronto · assista, baixe e agende no YouTube Studio</b>${player}
+      ${v.thumb_url?`<img src="${esc(v.thumb_url)}" alt="Miniatura" style="width:100%;border-radius:10px;margin-top:8px">`:''}
+      <div class="row">${ehBlob(v.video_url)?`<a class="btn sm" href="${esc(v.video_url)}" target="_blank" rel="noopener">⬇️ Baixar vídeo</a>`:''}${v.thumb_url?`<a class="btn sm ghost" href="${esc(v.thumb_url)}" target="_blank" rel="noopener">⬇️ Baixar miniatura</a>`:''}</div>
+      <div class="row"><button class="ghost sm" data-ytcop="titulo" data-id="${id}">Copiar título</button><button class="ghost sm" data-ytcop="descricao" data-id="${id}">Copiar descrição</button><button class="ghost sm" data-ytcop="tags" data-id="${id}">Copiar tags</button></div>
+      <div class="row"><button class="sm" data-ytfeito="${id}">Já agendei no YouTube ✓</button><button class="ghost sm" data-ytabre="${id}">Pedir ajuste</button><span class="mut" id="ytmsg-${id}"></span></div>
+      <div hidden id="ytaj-${id}"><textarea id="ytajt-${id}" placeholder="O que mudar? Ex.: corta o trecho do 3:20"></textarea><button class="sm" data-ytaj="${id}">Enviar ajuste</button></div></div>`}
+  return `<div class="vid envio"><b>📁 Gravou os takes? Mande a pasta</b><label for="ytlk-${id}">Link da PASTA do Google Drive com os takes em ordem (take 1, take 2...) · qualquer pessoa com o link</label><input id="ytlk-${id}" placeholder="https://drive.google.com/drive/folders/..." inputmode="url"><div class="row"><button class="sm" data-ytenv="${id}">Enviar para edição</button><span class="mut" id="ytmsg-${id}"></span></div></div>`;
+}
+function renderYouTube(){
+  const l=ytVideos.filter(v=>v.data>=hoje()).sort((a,b)=>a.data<b.data?-1:1),ant=ytVideos.filter(v=>v.data<hoje()&&!v.publicado).sort((a,b)=>a.data<b.data?1:-1).slice(0,3);
+  const lista=[...ant,...l];
+  $('ytConta').textContent=l.length?`${l.length} roteiro${l.length>1?'s':''} à frente`:'';
+  $('ytLista').innerHTML=lista.length?lista.map(v=>{const [y,m,d]=(v.data||'').split('-');
+    return `<article class="card"><span class="tag">▶️ YouTube</span><span class="mut">${v.data===hoje()?'Hoje':`${d}/${m}`} · ${esc(v.horario||'18:00')} · ${esc(v.duracao_alvo||'10–15 min')}</span>${seloRev(v)}
+    <div class="hl">${esc(v.titulo||'')}</div>
+    ${(v.titulos_alternativos||[]).length?`<p class="mut" style="margin:0">Outros títulos: ${v.titulos_alternativos.map(esc).join(' · ')}</p>`:''}
+    <details open><summary>Roteiro (tópicos para falar)</summary><ul>${(v.roteiro||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
+    ${v.gravacao?`<p class="mut"><b>Como gravar:</b> ${esc(v.gravacao)}</p>`:''}
+    ${v.miniatura?`<details><summary>Miniatura</summary><p>${esc(v.miniatura)}</p></details>`:''}
+    ${v.descricao?`<details><summary>Descrição e tags</summary><p style="white-space:pre-wrap">${esc(v.descricao)}</p><p class="mut">${esc((v.tags||[]).join(', '))}</p></details>`:''}
+    ${ytEstado(v)}</article>`}).join('')
+    :'<div class="card mut">Os roteiros do YouTube chegam junto com os do Instagram (sempre 3 dias à frente).</div>';
+}
+async function mudarYt(id,c){if(db)await db.doc('youtube/'+id).update(c);else{Object.assign(ytVideos.find(v=>v.id===id),c);renderYouTube()}}
+$('ytLista').addEventListener('click',async e=>{
+  const t=k=>e.target.closest(`[data-${k}]`);let b;
+  if(b=t('ytenv')){const id=b.dataset.ytenv,v=$('ytlk-'+id).value.trim(),p=pastaDrive(v);if(!p){$('ytmsg-'+id).textContent='Cole o link de uma PASTA do Google Drive (drive.google.com/drive/folders/...).';return}
+    b.disabled=true;await mudarYt(id,{drive_pasta:p,video_bruto:v,edicao:'na_fila',edicao_pedida_em:Date.now(),status:'Gravado'});return}
+  if(b=t('ytcop')){const v=ytVideos.find(x=>x.id===b.dataset.id),k=b.dataset.ytcop,tx=k==='tags'?(v.tags||[]).join(', '):(v[k]||'');try{await navigator.clipboard.writeText(tx);b.textContent='Copiado ✓'}catch(_){b.textContent='Não deu: segure e copie no roteiro'}return}
+  if(b=t('ytfeito')){b.disabled=true;await mudarYt(b.dataset.ytfeito,{publicado:true,publicado_em:Date.now(),status:'Postado'});return}
+  if(b=t('ytdespub')){b.disabled=true;await mudarYt(b.dataset.ytdespub,{publicar:false});return}
+  if(b=t('ytcanc')){b.disabled=true;await mudarYt(b.dataset.ytcanc,{edicao:''});return}
+  if(b=t('ytre')){b.disabled=true;await mudarYt(b.dataset.ytre,{edicao:'na_fila',edicao_erro:''});return}
+  if(b=t('ytabre')){const x=$('ytaj-'+b.dataset.ytabre);if(x)x.hidden=!x.hidden;return}
+  if(b=t('ytaj')){const id=b.dataset.ytaj,tx=$('ytajt-'+id).value.trim();if(!tx)return;b.disabled=true;await mudarYt(id,{edicao:'ajuste',ajuste_pedido:tx,ajuste_em:Date.now(),publicar:false});return}
+});
+
+/* ---------- Reels Teste ---------- */
+document.querySelector('.subabas').addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(!b)return;
+  document.querySelectorAll('.subabas button').forEach(x=>x.classList.toggle('on',x===b));$('sub-rt').hidden=b.dataset.sub!=='rt';$('sub-yt').hidden=b.dataset.sub!=='yt';$('sub-rot').hidden=b.dataset.sub!=='rot';
+  try{localStorage.setItem('tzSub',b.dataset.sub)}catch(_){}});
+try{const sv=null;if(sv==='rt'||sv==='yt')document.querySelector(`[data-sub="${sv}"]`).click()}catch(_){}
+const rtArquivos={};let rtAssin='';
+window.__rtTeste=v=>{reelsTeste=v;renderReelsTeste()};
+function renderReelsTeste(){
+  let d=hoje(),l=reelsTeste.filter(r=>r.data===d);
+  if(!l.length&&reelsTeste.length){d=reelsTeste.map(r=>r.data||'').sort().pop();l=reelsTeste.filter(r=>r.data===d)}
+  l.sort((a,b)=>(a.n||0)-(b.n||0));
+  /* os que ficaram sem postar nos dias anteriores aparecem no fim (o Instagram limita ~20 por 24 h) */
+  const sobras=reelsTeste.filter(r=>r.data<d&&!r.postado&&r.status==='pronto').sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:(a.n||0)-(b.n||0));
+  l=l.concat(sobras);
+  const assin=JSON.stringify([d,rtCfg.pasta,(rtCfg.videos||[]).length,l.map(r=>[r.id,r.status,!!r.postado,r.frase,r.thumb_path,r.erro,r.fonte,!!r.video_url,!!r.thumb_url,r.revisao&&r.revisao.estado])]);
+  if(assin===rtAssin)return;rtAssin=assin;
+  $('rtTitulo').textContent=d===hoje()?'Reels Teste de hoje':`Últimos Reels Teste (${d.split('-').reverse().slice(0,2).join('/')})`;
+  const prontos=l.filter(r=>r.status==='pronto').length,post=l.filter(r=>r.postado).length;
+  $('rtConta').textContent=l.length?`${prontos}/${l.length} prontos · ${post} postados`:'';
+  const vids=rtCfg.videos||[];
+  $('rtPastaInfo').textContent=rtCfg.pasta?(vids.length?`· ${vids.length} vídeos ✓`:'· configurada ✓'):'· falta configurar';
+  const uso={};l.forEach(r=>String(r.fonte||'').split(' + ').forEach(f=>{if(f)uso[f]=(uso[f]||0)+1}));
+  $('rtVideos').innerHTML=vids.length?`<p class="mut" style="margin:10px 0 6px">Numerados na ordem em que entraram na pasta. Hoje cada um gerou:</p><div class="rt-lista">${vids.map(v=>`<span><b>${esc(v.nome)}</b> · ${uso[v.nome]||0} reels <small class="mut">(${esc(v.original)}, ${String(v.dur).replace('.',',')} s)</small></span>`).join('')}</div>`:'';
+  if(rtCfg.link&&!$('rtPasta').value)$('rtPasta').value=rtCfg.link;
+  if(!rtCfg.pasta)$('rtPastaBox').open=true;
+  $('reelsTeste').innerHTML=l.length?l.map(r=>{const id=esc(r.id);
+    const pronto=r.status==='pronto'&&r.video_url;
+    const vid=pronto&&r.thumb_url?`<img src="${esc(r.thumb_url)}" alt="" loading="lazy" decoding="async">`:`<div class="rt-vazio" aria-hidden="true">${r.status==='erro'?'⚠️':pronto?'🎬':'⏳'}</div>`;
+    const acoes=pronto?`<div class="row"><button class="sm" data-rtbaixar="${id}">⬇️ Salvar na galeria</button><button class="sm ghost" data-rtcopiar="${id}">📋 Copiar legenda</button></div>
+      <label class="rt-check"><input type="checkbox" data-rtpost="${id}"${r.postado?' checked':''}> Postado</label>`
+      :r.status==='erro'?`<p class="mut" style="margin:0">⚠️ ${esc(r.erro||'erro na edição')}</p>`
+      :`<p class="mut" style="margin:0">${r.status==='editando'?'O Editor está fazendo este vídeo…':'Na fila do Editor'}</p>`;
+    return `<article class="card rt${r.postado?' feito':''}">${vid}<div class="rt-info"><b>${r.data!==d?`<span class="tag">de ${esc(r.data.split('-').reverse().slice(0,2).join('/'))}</span>`:''}Reels Teste ${r.n||''}${r.postado?' <span class="ok">✓</span>':''}</b>${seloRev(r)}${r.fonte?`<small class="mut">feito com ${esc(r.fonte)}</small>`:''}<div class="frase">${esc(r.frase||'')}</div>${acoes}</div></article>`}).join('')
+    :`<div class="card mut">Os Reels Teste de hoje ainda não chegaram. O Estrategista escreve as 20 frases às 4h47 e o Editor monta os vídeos a partir das 6h17.</div>`;
+}
+$('rtSalvarPasta').onclick=async()=>{const v=$('rtPasta').value.trim(),m=v.match(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([A-Za-z0-9_-]{10,})/);
+  if(!m){$('rtPastaMsg').textContent='Cole o link de uma PASTA do Google Drive.';return}
+  if(db)await db.doc('config/reels_teste').update({pasta:m[1],link:v,em:Date.now()});rtCfg={...rtCfg,pasta:m[1],link:v};$('rtPastaMsg').textContent='Pasta salva ✓';renderReelsTeste()};
+$('reelsTeste').addEventListener('click',async e=>{
+  const bx=e.target.closest('[data-rtbaixar]'),cp=e.target.closest('[data-rtcopiar]');
+  if(cp){const r=reelsTeste.find(x=>x.id===cp.dataset.rtcopiar);const t=(r.legenda||r.frase||'')+((r.hashtags||[]).length?'\n\n'+r.hashtags.join(' '):'');
+    try{await navigator.clipboard.writeText(t);cp.textContent='Copiada ✓'}catch(_){cp.textContent='Não deu para copiar'}return}
+  if(bx){const id=bx.dataset.rtbaixar,r=reelsTeste.find(x=>x.id===id),nome=`reels-teste-${r.n||id}.mp4`;
+    try{
+      if(!rtArquivos[id]){bx.textContent='Baixando…';const b=await(await fetch(r.video_url)).blob();rtArquivos[id]=new File([b],nome,{type:'video/mp4'})}
+      const f=rtArquivos[id];
+      if(navigator.canShare&&navigator.canShare({files:[f]})){
+        try{await navigator.share({files:[f]});bx.textContent='⬇️ Salvar de novo'}
+        catch(er){bx.textContent=er.name==='AbortError'?'⬇️ Salvar na galeria':'📲 Toque de novo para salvar'}
+      }else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nome;document.body.appendChild(a);a.click();a.remove();bx.textContent='✓ Baixado'}
+    }catch(er){bx.textContent='Erro ao baixar, tente de novo'}}
+});
+$('reelsTeste').addEventListener('change',async e=>{const c=e.target.closest('[data-rtpost]');if(!c)return;const id=c.dataset.rtpost,v=c.checked;
+  const r=reelsTeste.find(x=>x.id===id);if(r){r.postado=v;renderReelsTeste()}
+  if(db)await db.doc('reels_teste/'+id).update({postado:v,postado_em:v?Date.now():null})});
+let agAtual=null,ultimaResp='',conversa=[];
+
+/* ---------- atividade (estado dos neurônios) ---------- */
+const VIVO=15*60*1000;
+const VIVO_AG={editor:90*60*1000};
+const estaAtivo=id=>{const a=ativ[id];return !!(a&&a.estado==='ativo'&&Date.now()-(a.inicio||0)<(VIVO_AG[id]||VIVO))};
+let filaEscrita=Promise.resolve();
+function gravarAtiv(id,mud){
+  const atual=ativ[id]||{estado:'ocioso',log:[]};
+  const novo={...atual,...mud};
+  if(mud.evento)novo.log=[{t:Date.now(),txt:mud.evento},...(atual.log||[])].slice(0,20);
+  delete novo.evento;ativ[id]=novo;pintarNos();
+  if(db)filaEscrita=filaEscrita.then(()=>db.doc('atividade/'+id).set(novo)).catch(()=>{});
+}
+async function trabalhar(id,tarefa,fn){
+  gravarAtiv(id,{estado:'ativo',tarefa,inicio:Date.now(),evento:'Começou: '+tarefa});
+  try{const r=await fn();gravarAtiv(id,{estado:'ocioso',tarefa:'',fim:Date.now(),evento:'Concluiu: '+tarefa});return r}
+  catch(e){gravarAtiv(id,{estado:'ocioso',tarefa:'',fim:Date.now(),evento:'Falhou: '+tarefa});throw e}
+}
+
+/* ---------- cosmos 3D ---------- */
+const COR={cerebro:'180,140,255',designer:'160,120,255',analista:'155,123,255',estrategista:'200,160,255',editor:'76,201,240',copy:'241,91,181',publicador:'123,241,168',sdr:'127,231,255',chamador:'255,140,66',revisor:'120,230,120',oraculo:'190,140,255',espiao:'160,170,190'};
+const clarear=c=>c.split(',').map(v=>Math.round(+v+(255-v)*.45)).join(',');
+const cosmos=$('cosmos'),tela=$('tela'),fundo=$('fundo'),ctx=tela.getContext('2d'),fctx=fundo.getContext('2d');
+let ultimoAmb=0,ultimoQuadro=0,visivel=true,W=0,H=0,DPR=1,pulsos=[],ultimoPulso=0,L=null,cache={},assinatura='';
+function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+function gerarHolo(seed,nArcos,nPts){
+  const R=rng(seed),arcos=[],pts=[];
+  const eixos=[[0,1,0],[1,.2,0],[.3,.4,1],[-.6,1,.4]];
+  for(let i=0;i<nArcos;i++){
+    const est=R()<.55;let ax=est?eixos[Math.floor(R()*eixos.length)].map(v=>v+(R()-.5)*.12):[R()*2-1,R()*2-1,R()*2-1];const m=Math.hypot(...ax)||1;ax=ax.map(v=>v/m);
+    const ref=Math.abs(ax[1])<.9?[0,1,0]:[1,0,0];
+    let u=[ax[1]*ref[2]-ax[2]*ref[1],ax[2]*ref[0]-ax[0]*ref[2],ax[0]*ref[1]-ax[1]*ref[0]];const mu=Math.hypot(...u);u=u.map(v=>v/mu);
+    const v=[ax[1]*u[2]-ax[2]*u[1],ax[2]*u[0]-ax[0]*u[2],ax[0]*u[1]-ax[1]*u[0]];
+    const rf=est||R()<.5?.82+R()*.24:.35+R()*.5,a0=R()*Math.PI*2,len=(est?.8:.4)+R()*(est?3.2:2),n=Math.max(5,Math.round(len*7)),seg=[];
+    for(let k=0;k<=n;k++){const t=a0+len*k/n,c=Math.cos(t)*rf,s=Math.sin(t)*rf;seg.push([u[0]*c+v[0]*s,u[1]*c+v[1]*s,u[2]*c+v[2]*s])}
+    arcos.push({seg,w:.4+R()*1.3,a:.3+R()*.7,k:[1,1,-1,2][Math.floor(R()*4)],f:R()*6.283});
+  }
+  for(let i=0;i<nPts;i++){const t=R()*Math.PI*2,p=Math.acos(2*R()-1),r=Math.pow(R(),.45)*1.08;pts.push([r*Math.sin(p)*Math.cos(t),r*Math.cos(p),r*Math.sin(p)*Math.sin(t),.6+R()*1.6])}
+  return{arcos,pts};
+}
+const HOLO={cerebro:gerarHolo(11,140,520)};
+/* desenha só o holograma (sem halo), girado pelo ângulo rot (0..2π, volta completa sem emenda) */
+function holo(c,x,y,r,cor,rot,h,dourado,ativo){
+  const base=ativo?'255,61,154':cor,quente=dourado&&!ativo,claro=clarear(base);
+  c.save();c.globalCompositeOperation='lighter';c.lineCap='round';c.lineJoin='round';
+  const ci=Math.cos(.35),si=Math.sin(.35),esc=r>60?1:.8;
+  for(const a of h.arcos){
+    const ang=rot*a.k+a.f,cs=Math.cos(ang),sn=Math.sin(ang);let zs=0;
+    c.beginPath();
+    a.seg.forEach((p,k)=>{const X=p[0]*cs+p[2]*sn,Z0=-p[0]*sn+p[2]*cs,Y=p[1]*ci-Z0*si;zs+=p[1]*si+Z0*ci;k?c.lineTo(x+X*r,y+Y*r):c.moveTo(x+X*r,y+Y*r)});
+    const z=(zs/a.seg.length+1)/2,al=a.a*(.18+.82*z),lw=a.w*esc*(.5+.7*z);
+    c.strokeStyle=quente?`rgba(255,120,30,${al*.22})`:`rgba(${base},${al*.2})`;c.lineWidth=lw*4;c.stroke();
+    c.strokeStyle=quente?`rgba(255,${160+Math.round(80*z)},${50+Math.round(60*z)},${al})`:`rgba(${claro},${al})`;c.lineWidth=lw;c.stroke();
+  }
+  const cs=Math.cos(rot),sn=Math.sin(rot),spr=sprite(quente?'255,190,90':base),T=performance.now();
+  for(const p of h.pts){const X=p[0]*cs+p[2]*sn,Z0=-p[0]*sn+p[2]*cs,Y=p[1]*ci-Z0*si,z=(p[1]*si+Z0*ci+1)/2,s=p[3]*esc*5.2*(.45+.7*z);
+    c.globalAlpha=Math.min(1,(.12+.88*z*z)*(.65+.35*Math.sin(T/380*p[3]+p[0]*9)));c.drawImage(spr,x+X*r-s/2,y+Y*r-s/2,s,s)}
+  c.globalAlpha=1;
+  const nu=c.createRadialGradient(x,y,0,x,y,r*.35);nu.addColorStop(0,quente?'rgba(215,190,255,.55)':`rgba(${claro},.45)`);nu.addColorStop(1,'rgba(0,0,0,0)');
+  c.fillStyle=nu;c.beginPath();c.arc(x,y,r*.35,0,7);c.fill();
+  c.restore();
+}
+function hudCerebro(c,x,y,r,ts,ativo){
+  const cor=ativo?'255,61,154':'170,120,255',t=ts/1000;c.save();c.globalCompositeOperation='lighter';c.lineCap='round';
+  /* anel de marcações girando */
+  c.strokeStyle=`rgba(${cor},.55)`;c.lineWidth=1.4;const R1=r*1.2,n=72,g1=t*.18;
+  c.beginPath();for(let i=0;i<n;i++){const a=g1+i*6.2832/n,l=i%6?r*.03:r*.075;c.moveTo(x+Math.cos(a)*R1,y+Math.sin(a)*R1);c.lineTo(x+Math.cos(a)*(R1+l),y+Math.sin(a)*(R1+l))}c.stroke();
+  /* arcos grossos girando ao contrário */
+  const R2=r*1.36;c.lineWidth=3;[[0,.9,.7],[2.3,.5,.45],[3.6,1.3,.6]].forEach(([o,len,al])=>{c.strokeStyle=`rgba(${cor},${al})`;c.beginPath();c.arc(x,y,R2,-t*.32+o,-t*.32+o+len);c.stroke()});
+  /* anel fino tracejado */
+  c.setLineDash([2,6]);c.lineDashOffset=-t*22;c.lineWidth=1;c.strokeStyle=`rgba(${cor},.35)`;c.beginPath();c.arc(x,y,r*1.5,0,6.2832);c.stroke();c.setLineDash([]);
+  /* varredura de radar */
+  if(c.createConicGradient){const va=t*.9%6.2832,g=c.createConicGradient(va,x,y);g.addColorStop(0,`rgba(${cor},.22)`);g.addColorStop(.08,`rgba(${cor},0)`);g.addColorStop(1,`rgba(${cor},0)`);
+    c.fillStyle=g;c.beginPath();c.arc(x,y,r*1.18,0,6.2832);c.fill()}
+  /* pontos em órbita no anel */
+  const spr=sprite(cor);for(let k=0;k<3;k++){const a=t*(.7+k*.25)+k*2.1,s=r*.16;c.drawImage(spr,x+Math.cos(a)*R2-s/2,y+Math.sin(a)*R2-s/2,s,s)}
+  c.restore();
+}
+const ESTRELAS=(()=>{const R=rng(99),l=[];for(let i=0;i<140;i++)l.push([R(),R(),R()*6.283,.3+R()*1.1,.4+R()*.8]);return l})();
+function halo(c,x,y,r,cor,forca){const h=c.createRadialGradient(x,y,0,x,y,r);h.addColorStop(0,`rgba(${cor},${forca})`);h.addColorStop(.5,`rgba(${cor},${forca*.3})`);h.addColorStop(1,`rgba(${cor},0)`);c.fillStyle=h;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+const PTS=(()=>{const p=[],n=190,g=Math.PI*(3-Math.sqrt(5));for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),t=g*i;p.push([Math.cos(t)*r,y,Math.sin(t)*r])}return p})();
+/* esfera só de pontinhos de luz, sem corpo e sem contorno */
+/* brilho de cada ponto: um "sprite" desenhado uma vez por cor e depois só carimbado (rápido e liso) */
+const SPR={};
+function sprite(cor){
+  if(SPR[cor])return SPR[cor];const n=64,cv=document.createElement('canvas');cv.width=cv.height=n;const c=cv.getContext('2d'),g=c.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,`rgba(${clarear(cor)},.95)`);g.addColorStop(.45,`rgba(${cor},.35)`);g.addColorStop(1,`rgba(${cor},0)`);
+  c.fillStyle=g;c.fillRect(0,0,n,n);return SPR[cor]=cv;
+}
+const PTS2=(()=>{const p=[],n=420,g=Math.PI*(3-Math.sqrt(5)),R=rng(5);for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),t=g*i;p.push([Math.cos(t)*r,y,Math.sin(t)*r,R()*6.283,.6+R()*.8])}return p})();
+/* esfera de partículas de luz, cada uma com o seu brilho piscando, girando sem parar */
+function pontosEsfera(c,x,y,r,cor,rot,ativo,ts){
+  ts=ts||0;const base=ativo?'255,61,154':cor,spr=sprite(base),cs=Math.cos(rot),sn=Math.sin(rot),inc=.4+.08*Math.sin(ts/5200),ci=Math.cos(inc),si=Math.sin(inc);
+  const R=r*(ativo?1+.045*Math.sin(ts/240):1),tam=Math.max(3.2,r*.2);
+  c.save();c.globalCompositeOperation='lighter';
+  for(const p of PTS2){const X=p[0]*cs+p[2]*sn,Z0=-p[0]*sn+p[2]*cs,Y=p[1]*ci-Z0*si,z=(p[1]*si+Z0*ci+1)/2;
+    const pis=.7+.3*Math.sin(ts/(ativo?180:420)*p[4]+p[3]),s=tam*(.35+.75*z)*p[4]*.8;
+    c.globalAlpha=Math.min(1,(.06+.94*z*z*z)*pis);c.drawImage(spr,x+X*R-s/2,y+Y*R-s/2,s,s)}
+  c.restore();anelAgente(c,x,y,R,base,ativo,ts);
+}
+/* anel de HUD em volta do agente (inclinado, girando) */
+function anelAgente(c,x,y,R,base,ativo,ts){
+  c.save();c.globalCompositeOperation='lighter';c.lineWidth=1;const a0=ts/(ativo?700:2600);
+  for(let k=0;k<2;k++){c.strokeStyle=`rgba(${clarear(base)},${ativo?.6:.3})`;c.beginPath();
+    c.ellipse(x,y,R*(1.28+k*.12),R*(.36+k*.05),-.35+k*.2,a0*(k?-1:1),a0*(k?-1:1)+(k?2.2:4.1));c.stroke()}
+  c.restore();
+}
+/* ===== camada WebGL: todas as partículas desenhadas pela placa de vídeo ===== */
+const glc=$('gl');let gl=null,glLoc=null,glBuf=null,glArr=new Float32Array(7*30000),glN=0;
+(function(){if(reduz)return;try{gl=glc.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false})}catch(_){gl=null}if(!gl)return;
+  const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o};
+  const pr=gl.createProgram();
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;attribute float s;attribute vec4 c;uniform vec2 res;varying vec4 vc;void main(){vec2 q=p/res*2.0-1.0;gl_Position=vec4(q.x,-q.y,0.0,1.0);gl_PointSize=s;vc=c;}'));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec4 vc;void main(){vec2 d=gl_PointCoord-0.5;float r2=dot(d,d)*4.0;if(r2>1.0)discard;float core=exp(-r2*22.0);float glow=exp(-r2*5.0)*0.55;vec3 col=mix(vc.rgb,vec3(1.0),core*0.85);float a=(core+glow)*vc.a;gl_FragColor=vec4(col*a,a);}'));
+  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){gl=null;return}
+  gl.useProgram(pr);glBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,glBuf);
+  glLoc={p:gl.getAttribLocation(pr,'p'),s:gl.getAttribLocation(pr,'s'),c:gl.getAttribLocation(pr,'c'),res:gl.getUniformLocation(pr,'res')};
+  gl.enableVertexAttribArray(glLoc.p);gl.enableVertexAttribArray(glLoc.s);gl.enableVertexAttribArray(glLoc.c);
+  gl.vertexAttribPointer(glLoc.p,2,gl.FLOAT,false,28,0);gl.vertexAttribPointer(glLoc.s,1,gl.FLOAT,false,28,8);gl.vertexAttribPointer(glLoc.c,4,gl.FLOAT,false,28,12);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+  glc.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null});
+})();
+const rgb=c=>c.split(',').map(v=>+v/255);
+function gp(x,y,s,r,g,b,a){if(glN>=30000)return;const i=glN*7;glArr[i]=x*DPR;glArr[i+1]=y*DPR;glArr[i+2]=s*DPR;glArr[i+3]=r;glArr[i+4]=g;glArr[i+5]=b;glArr[i+6]=a;glN++}
+function glEsfera(x,y,r,cor,rot,ativo,ts){
+  const base=ativo?'255,61,154':cor,[cr,cg,cb]=rgb(clarear(base)),cs=Math.cos(rot),sn=Math.sin(rot),inc=.4+.08*Math.sin(ts/5200),ci=Math.cos(inc),si=Math.sin(inc);
+  const R=r*(ativo?1+.045*Math.sin(ts/240):1),tam=Math.max(4,r*.26);
+  for(const p of PTS2){const X=p[0]*cs+p[2]*sn,Z0=-p[0]*sn+p[2]*cs,Y=p[1]*ci-Z0*si,z=(p[1]*si+Z0*ci+1)/2,pis=.7+.3*Math.sin(ts/(ativo?180:420)*p[4]+p[3]);
+    gp(x+X*R,y+Y*R,tam*(.35+.75*z)*p[4]*.8,cr,cg,cb,Math.min(1,(.05+.95*z*z*z)*pis))}
+}
+function glCerebro(x,y,r,rot,ts,ativo){
+  const h=HOLO.cerebro,ci=Math.cos(.35),si=Math.sin(.35),[pr,pg,pb]=rgb('255,61,154');
+  for(const a of h.arcos){const ang=rot*a.k+a.f,cs=Math.cos(ang),sn=Math.sin(ang),seg=a.seg,n=seg.length-1,sub=6;
+    for(let k=0;k<n;k++){const A=seg[k],B=seg[k+1];for(let j=0;j<sub;j++){const t=j/sub,px=A[0]+(B[0]-A[0])*t,py=A[1]+(B[1]-A[1])*t,pz=A[2]+(B[2]-A[2])*t;
+      const X=px*cs+pz*sn,Z0=-px*sn+pz*cs,Y=py*ci-Z0*si,z=(py*si+Z0*ci+1)/2,al=a.a*(.14+.86*z)*.62,s=a.w*(2.4+3.4*z);
+      if(ativo)gp(x+X*r,y+Y*r,s,pr,pg,pb,al);else gp(x+X*r,y+Y*r,s,(150+60*z)/255,(90+60*z)/255,1,al)}}}
+  const cs=Math.cos(rot),sn=Math.sin(rot),T=ts;
+  for(const p of h.pts){const X=p[0]*cs+p[2]*sn,Z0=-p[0]*sn+p[2]*cs,Y=p[1]*ci-Z0*si,z=(p[1]*si+Z0*ci+1)/2,al=Math.min(1,(.12+.88*z*z)*(.6+.4*Math.sin(T/380*p[3]+p[0]*9)));
+    if(ativo)gp(x+X*r,y+Y*r,p[3]*(3+4*z),pr,pg,pb,al);else gp(x+X*r,y+Y*r,p[3]*(3+4*z),(190+50*z)/255,(150+70*z)/255,1,al)}
+  /* núcleo */
+  gp(x,y,r*1.1,1,ativo?.5:.85,ativo?.75:.5,.55);
+}
+function glDesenhar(){gl.viewport(0,0,glc.width,glc.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);if(!glN)return;
+  gl.uniform2f(glLoc.res,glc.width,glc.height);gl.bufferData(gl.ARRAY_BUFFER,glArr.subarray(0,glN*7),gl.DYNAMIC_DRAW);gl.drawArrays(gl.POINTS,0,glN)}
+function desenharAgente(c,x,y,r,id,rot,ativo,ts){id==='cerebro'?holo(c,x,y,r,COR[id],rot,HOLO[id],true,ativo):pontosEsfera(c,x,y,r,COR[id],rot,ativo,ts)}
+/* esfera para a página do agente (desenho ao vivo, só uma) */
+function esfera(c,x,y,r,id,rot,brilho,ativo,ts){halo(c,x,y,r*2.2*brilho,ativo?'255,61,154':COR[id],.25);desenharAgente(c,x,y,r,id,rot,ativo,ts)}
+/* quadros prontos de cada holograma: desenhados uma vez, depois só copiados */
+const NQ=48,PER={cerebro:16000},FASE={analista:.1,estrategista:.27,editor:.43,designer:.58,copy:.71,publicador:.86,sdr:.33,chamador:.64,revisor:.5,oraculo:.78,espiao:.92};
+function quadroPronto(id,r,f,ativo){
+  const chave=id+(ativo?'*':''),lista=cache[chave]||(cache[chave]=[]);
+  if(!lista[f]){const s=Math.ceil(r*2.3),cv=document.createElement('canvas');cv.width=cv.height=Math.ceil(s*DPR);const c=cv.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);
+    desenharAgente(c,s/2,s/2,r,id,f/NQ*Math.PI*2,ativo);lista[f]=cv}
+  return lista[f];
+}
+function colar(id,x,y,r,ts,ativo){
+  if(reduz){const cv=quadroPronto(id,r,0,ativo),s=cv.width/DPR;ctx.drawImage(cv,x-s/2,y-s/2,s,s);return}
+  const per=PER[id]||11000,fase=(FASE[id]||0);
+  desenharAgente(ctx,x,y,r,id,(ts/per+fase)%1*Math.PI*2,ativo,ts);
+}
+function calcular(){
+  const m=Math.min(W,H),cel=W<700,cx=W/2,cy=H/2;
+  const R=m*(cel?.355:.36),rc=Math.max(46,Math.min(130,m*.15)),rb=Math.max(24,Math.min(50,m*.07));
+  const nos=AG.map((a,i)=>{const t=-Math.PI/2+i*2*Math.PI/AG.length;return{a,x:cx+Math.cos(t)*R,y:cy+Math.sin(t)*R,r:rb}});
+  return{cx,cy,R,rc,rb,nos,cel};
+}
+function rotulo(c,txt,x,y,tam,cor){c.font=`700 ${tam}px Orbitron, "Space Grotesk", sans-serif`;c.textAlign='center';c.textBaseline='top';c.shadowColor='rgba(0,0,0,.85)';c.shadowBlur=6;c.fillStyle=cor;c.fillText(txt,x,y);c.shadowBlur=0}
+function pintarFundo(){
+  if(!L)return;const c=fctx;c.clearRect(0,0,W,H);
+  const R=rng(7);for(let i=0;i<W*H/5000;i++){c.fillStyle=`rgba(220,210,255,${.2+R()*.45})`;c.beginPath();c.arc(R()*W,R()*H,R()*1.3+.2,0,7);c.fill()}
+  c.save();c.globalCompositeOperation='lighter';
+  halo(c,L.cx,L.cy,L.rc*2.6,'255,150,40',.10);halo(c,L.cx,L.cy,L.rc*1.6,COR.cerebro,.16);
+  L.nos.forEach(n=>halo(c,n.x,n.y,n.r*2.3,estaAtivo(n.a.id)?'255,61,154':COR[n.a.id],.24));
+  c.restore();
+  const tam=L.cel?13:15;
+  L.nos.forEach(n=>rotulo(c,n.a.nome,n.x,n.y+n.r*1.2,tam,estaAtivo(n.a.id)?'#ffc2df':'#eeeaff'));
+  rotulo(c,'SUPER CÉREBRO',L.cx,L.cy+L.rc*1.08,Math.round(Math.max(14,L.rc*.15)),'#ffffff');
+}
+function tamanho(){
+  const r=cosmos.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;
+  for(const cv of [tela,fundo]){cv.width=W*DPR;cv.height=H*DPR;cv.getContext('2d').setTransform(DPR,0,0,DPR,0,0)}glc.width=W*DPR;glc.height=H*DPR;
+  L=calcular();cache={};pintarFundo();
+  alvos.querySelectorAll('.alvo').forEach(b=>{const id=b.dataset.ag,n=L.nos.find(z=>z.a.id===id),x=n?n.x:L.cx,y=n?n.y:L.cy,r=n?n.r*1.3:L.rc;
+    b.style.left=x+'px';b.style.top=y+'px';b.style.width=b.style.height=Math.max(44,r*2)+'px'});
+}
+const alvos=$('alvos');
+['cerebro',...AG.map(a=>a.id)].forEach(id=>{const b=document.createElement('button');b.className='alvo';b.dataset.ag=id;b.setAttribute('aria-label','Abrir '+NOMES[id]);b.textContent=NOMES[id];alvos.appendChild(b)});
+alvos.addEventListener('click',e=>{const b=e.target.closest('.alvo');if(b)location.hash='agente-'+b.dataset.ag});
+const roCosmos=new ResizeObserver(tamanho);roCosmos.observe(cosmos);
+const ioCosmos=new IntersectionObserver(es=>{visivel=es[0].isIntersecting});ioCosmos.observe(cosmos);
+function quadro(ts){
+  requestAnimationFrame(quadro);
+  const vc=$('v-central').classList.contains('on'),va=$('v-agente').classList.contains('on');
+  if(document.hidden||(!vc&&!va)||(vc&&!visivel)){ultimoQuadro=0;return}
+  const dt=ultimoQuadro?Math.min(50,ts-ultimoQuadro):16.7,passo=dt/33.3;ultimoQuadro=ts;
+  if(va&&agAtual){const c=$('agOrb');if(c){const k=c.getContext('2d');k.clearRect(0,0,192,192);esfera(k,96,96,52,agAtual,ts/3000,.62,estaAtivo(agAtual),ts)}}
+  if(!vc||!L)return;
+  const ativosIds=AG.map(a=>a.id).filter(estaAtivo),ass=ativosIds.join(',')+(estaAtivo('cerebro')?'+c':'');
+  if(ass!==assinatura){assinatura=ass;pintarFundo()}
+  ctx.clearRect(0,0,W,H);
+  const ativos=L.nos.filter(n=>ativosIds.includes(n.a.id)),tt=ts/1000;
+  glN=0;
+  if(gl){for(const e of ESTRELAS){const a=.25+.75*(.5+.5*Math.sin(tt*e[4]+e[2]));gp((e[0]*W+tt*e[3]*3)%W,e[1]*H,e[3]*5,.9,.86,1,a*.7)}}
+  else if(!reduz){const sp=sprite('230,220,255');ctx.globalCompositeOperation='lighter';
+    for(const e of ESTRELAS){const a=.25+.75*(.5+.5*Math.sin(tt*e[4]+e[2])),s=e[3]*4;ctx.globalAlpha=a*.7;ctx.drawImage(sp,((e[0]*W+tt*e[3]*3)%W)-s/2,e[1]*H-s/2,s,s)}
+    ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
+  ctx.lineWidth=1.2;[[1,.42,1],[1.22,.16,-.6],[.62,.22,1.6]].forEach(([k,a,v])=>{ctx.setLineDash([3,9]);ctx.lineDashOffset=-tt*14*v;ctx.strokeStyle=`rgba(190,150,255,${a})`;ctx.beginPath();ctx.arc(L.cx,L.cy,L.R*k,0,6.2832);ctx.stroke()});
+  ctx.setLineDash([2,7]);ctx.lineDashOffset=-tt*18;ctx.strokeStyle='rgba(190,150,255,.22)';L.nos.forEach(n=>{ctx.beginPath();ctx.moveTo(L.cx,L.cy);ctx.lineTo(n.x,n.y);ctx.stroke()});ctx.setLineDash([]);ctx.lineDashOffset=0;
+  ativos.forEach(n=>{ctx.strokeStyle='rgba(255,61,154,.28)';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(L.cx,L.cy);ctx.lineTo(n.x,n.y);ctx.stroke();ctx.strokeStyle='rgba(255,90,170,.95)';ctx.lineWidth=2.5;ctx.stroke()});
+  if(!reduz&&ts-ultimoAmb>(ativos.length?700:260)){ultimoAmb=ts;const n=L.nos[Math.floor(Math.random()*L.nos.length)];pulsos.push({n,t:0,ida:Math.random()<.55,cor:'255,205,110',fraco:true,vel:.018+Math.random()*.014})}
+  if(!reduz&&ts-ultimoPulso>140){ultimoPulso=ts;ativos.forEach(n=>pulsos.push({n,t:0,ida:Math.random()<.7}));
+    if(estaAtivo('cerebro')&&Math.random()<.5)pulsos.push({n:L.nos[Math.floor(Math.random()*L.nos.length)],t:0,ida:true,cor:'180,140,255'})}
+  pulsos=pulsos.filter(p=>p.t<=1);
+  pulsos.forEach(p=>{p.t+=(p.vel||.05)*passo;const t=p.ida?p.t:1-p.t,x=L.cx+(p.n.x-L.cx)*t,y=L.cy+(p.n.y-L.cy)*t,cor=p.cor||'255,61,154';
+    const al=p.fraco?.95*Math.sin(Math.PI*Math.min(1,p.t)):1,tr=p.ida?Math.max(0,t-.14):Math.min(1,t+.14),x2=L.cx+(p.n.x-L.cx)*tr,y2=L.cy+(p.n.y-L.cy)*tr;
+    const gr=ctx.createLinearGradient(x2,y2,x,y);gr.addColorStop(0,`rgba(${cor},0)`);gr.addColorStop(1,`rgba(${cor},${.8*al})`);ctx.strokeStyle=gr;ctx.lineWidth=p.fraco?2.4:3.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x,y);ctx.stroke();
+    ctx.fillStyle=`rgba(${cor},${.28*al})`;ctx.beginPath();ctx.arc(x,y,p.fraco?9:11,0,7);ctx.fill();ctx.fillStyle=`rgba(240,230,255,${al})`;ctx.beginPath();ctx.arc(x,y,p.fraco?3:3.6,0,7);ctx.fill()});
+  if(!reduz)hudCerebro(ctx,L.cx,L.cy,L.rc,ts,estaAtivo('cerebro'));
+  if(gl){const ac=estaAtivo('cerebro');glCerebro(L.cx,L.cy,L.rc,(ts/PER.cerebro)%1*Math.PI*2,ts,ac);
+    L.nos.forEach(n=>{const on=ativosIds.includes(n.a.id);glEsfera(n.x,n.y,n.r,COR[n.a.id],(ts/(PER[n.a.id]||11000)+(FASE[n.a.id]||0))%1*Math.PI*2,on,ts);anelAgente(ctx,n.x,n.y,n.r,on?'255,61,154':COR[n.a.id],on,ts)});
+    glDesenhar()}
+  else{colar('cerebro',L.cx,L.cy,L.rc,ts,false);
+  L.nos.forEach(n=>colar(n.a.id,n.x,n.y,n.r,ts,ativosIds.includes(n.a.id)))}
+  const etq=$('etq'),alvo=ativos[0];
+  if(alvo){etq.style.display='block';etq.textContent=`${alvo.a.nome}: ${ativ[alvo.a.id].tarefa||'trabalhando'}`;etq.style.left=L.cx+'px';etq.style.top=(L.cy-L.rc*1.22)+'px'}
+  else if(estaAtivo('cerebro')){etq.style.display='block';etq.textContent='Super cérebro: '+(ativ.cerebro.tarefa||'pensando');etq.style.left=L.cx+'px';etq.style.top=(L.cy-L.rc*1.22)+'px'}
+  else etq.style.display='none';
+}
+const AGENDA_AU=1;const AGENDA={analista:[[4,47]],estrategista:[[4,47]],publicador:Array.from({length:34},(_,i)=>[7+(i>>1),i%2?32:2]),sdr:Array.from({length:17},(_,i)=>[7+i,7]),designer:Array.from({length:18},(_,i)=>[6+i,17]),revisor:[[4,47]],oraculo:[[4,17]],cerebro:Array.from({length:18},(_,i)=>[6+i,27])};
+const SOB={editor:'quando você mandar vídeo',designer:'quando tiver carrossel na fila',copy:'quando chegar vídeo extra',chamador:'logo depois dos 2 Reels escolhidos',espiao:'segunda às 9h23',cerebro:'quando você falar com ele'};
+function proxima(id){
+  if(!AGENDA[id])return SOB[id]||'';
+  const p=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+  const agora=+p.find(x=>x.type==='hour').value*60+ +p.find(x=>x.type==='minute').value;
+  const lista=AGENDA[id].map(([hh,mm])=>hh*60+mm).sort((a,b)=>a-b),n=lista.find(m=>m>agora)??lista[0];
+  return 'próxima às '+Math.floor(n/60)+'h'+String(n%60).padStart(2,'0')+(n<=agora?' (amanhã)':'');
+}
+function pintarNos(){
+  $('status').innerHTML=['cerebro',...AG.map(a=>a.id)].map(id=>{const on=estaAtivo(id),a=ativ[id],ult=a&&a.log&&a.log[0];
+    const base=ult?ult.txt.replace(/^Concluiu: /,'✓ '):(id==='cerebro'?'Coordena os agentes e guarda as tuas regras':AG.find(x=>x.id===id).papel);
+    const txt=on?(a.tarefa||'trabalhando'):base+' · '+proxima(id);
+    return `<button class="sc${on?' on':''}" data-ag="${id}"><b>${esc(NOMES[id])}</b><span>${esc(txt)}</span></button>`}).join('');
+  const ev=[];for(const [id,a] of Object.entries(ativ))(a.log||[]).forEach(l=>ev.push({...l,id}));
+  ev.sort((a,b)=>b.t-a.t);
+  $('feed').innerHTML=ev.slice(0,8).map(e=>`<div class="evt"><time>${hora(e.t)}</time><span><b>${esc(NOMES[e.id]||e.id)}</b> · ${esc(e.txt)}</span></div>`).join('')||'<p class="mut" style="margin:0">Nada ainda hoje. Abra o Cérebro e peça algo.</p>';
+  if(agAtual)pintarAgente();
+}
+$('status').addEventListener('click',e=>{const b=e.target.closest('.sc');if(b)location.hash='agente-'+b.dataset.ag});
+setInterval(pintarNos,30000);
+
+/* ---------- contexto e agentes ---------- */
+function contexto(){
+  const a=analises[0];
+  return `CONTEXTO DO NEGÓCIO\nInstagram: ${perfil.insta}\nNicho: ${perfil.nicho}\nOferta: ${perfil.oferta}\nTom de voz: ${perfil.tom}\nPalavra-chave de CTA: ${perfil.palavra}\nPúblico: brasileiros que querem empreender, vender (inclusive nutra) ou ter renda extra.\nRegras: nunca prometer ganho garantido; nada de alegação de saúde/cura em nutra; nada de política partidária.\n`+(a?`\nAPRENDIZADO DA ANÁLISE DE VIRAIS (use como base):\n${JSON.stringify(a.r).slice(0,6000)}\n`:'');
+}
+async function pedir(prompt,json,onText,extra){
+  if(!sample)throw new Error('A conversa com os agentes ainda só funciona no painel do claude.ai. Aqui no app tu vê, envia e aprova tudo.');
+  try{return json?await sample.json(prompt,{modelTier:'complex'}):(await sample(prompt,{modelTier:'complex',cache:false,onText:onText?({text})=>onText(text):undefined,...(extra||{})})).text}
+  catch(e){throw new Error(e.code==='rate_limited'?'Muitos pedidos seguidos. Espere um minuto e tente de novo.':(e.message||'Falhou.'))}
+}
+const PROMPTS={
+ analista:t=>`\nTAREFA: você é o Analista. Responda com base nos dados e no aprendizado acima, com números quando houver, de forma curta e prática.\n\nPERGUNTA/DADOS:\n${t}`,
+ editor:t=>`\nTAREFA: você é o editor de Reels no padrão Chip Editor que o Thiago aprovou. Monte o PLANO EM BLOCOS (tabela: momento, fala, o que aparece): rótulo de gancho no 1º segundo; letreiros grandes de até 3 palavras tirados da fala, com a palavra-chave entre *asteriscos* (2 a 3 por minuto); rótulos acima da cabeça para conceitos; carimbo verde para a conclusão boa; listas (❌ evitar / ✅ fazer) dentro de moldura quando houver enumeração; zoom de ênfase nas palavras fortes; CTA final 'Comenta *MERCADO*' + 'e me segue' parado 1,5 s.\n\nMATERIAL:\n${t}`,
+ designer:t=>`\nTAREFA: escreva o texto de um carrossel de 6 a 8 lâminas sobre o tema abaixo (capa com título que dá vontade de arrastar, uma ideia por lâmina, última lâmina com a lição e CTA ${perfil.palavra}). Só fatos que tu tem certeza; sem promessa de ganho nem alegação de saúde.\n\nTEMA: ${t}`,
+ copy:t=>`\nTAREFA: escreva 3 opções de legenda (3 a 6 linhas, primeira linha que prende), cada uma com CTA (use ${perfil.palavra} quando fizer sentido) e 8 hashtags do nicho.\n\nVÍDEO: ${t}`,
+ publicador:t=>`\nTAREFA: monte o plano de postagem de hoje nos horários 11h, 13h, 15h, 17h e 19h: qual vídeo em qual horário e por quê, e o que fazer nos 30 minutos depois de cada post.\n\nVÍDEOS: ${t}`,
+ revisor:t=>`\nTAREFA: você é o Revisor. Revise o texto abaixo contra as regras do Thiago (${regras.map(r=>r.texto).join(' | ')}) e contra: promessa de ganho, alegação de saúde em nutra, política, CTA com ${perfil.palavra}, gancho forte na 1ª frase, erro de português. Diga em tópicos curtos o que está errado (ou "Tudo certo") e entregue a versão corrigida pronta para copiar.\n\nTEXTO:\n${t}`,
+ oraculo:t=>`\nTAREFA: você é o Oráculo. Responda com base no relatório da semana abaixo, curto e prático, em português simples. Se o dado não estiver no relatório, diga.\n\nRELATÓRIO: ${JSON.stringify(relat.oraculo||{}).slice(0,6000)}\n\nPERGUNTA: ${t}`,
+ chamador:t=>`\nTAREFA: crie um plano para levar público a este post e gerar conversas no direct: 3 sequências de stories (texto de cada tela + figurinha/enquete/caixa de pergunta), 3 respostas fixas para comentários e uma mensagem para quem responder o story. Só para quem interagiu primeiro.\n\nPOST: ${t}`
+};
+async function gerarRoteiros(foco){
+  return trabalhar('estrategista','escrevendo os 5 roteiros',async()=>{
+    const r=await pedir(contexto()+`\nTAREFA: crie os 5 roteiros de Reels de hoje (${hoje()}), 25 a 60 segundos. Vídeos 1 e 2: Alcance. 3 e 4: Autoridade. 5: Conversão. TODOS os 5 terminam com CTA "comenta ${perfil.palavra}" (adaptado ao tema) e a legenda também usa ${perfil.palavra}; nunca use outra palavra-chave. ${foco?'Foco: '+foco:''}\nGancho = a tese na 1ª frase. Varie formatos.\nResponda SOMENTE JSON: {"roteiros":[{"n":1,"tipo":"Alcance|Autoridade|Conversão","tema":"","headline":"máx 8 palavras","gancho":"","roteiro":["tópico"],"cta":"","modelo":"caixa|palavra|faixa","gravacao":"","legenda":"","hashtags":["#"],"horario":"HH:MM"}]}`,true);
+    const lista=(r&&r.roteiros)||[];if(!lista.length)throw new Error('O agente não devolveu roteiros.');
+    const d=hoje();
+    if(db){for(const x of lista)await db.collection('roteiros').doc(`${d}-${x.n}`).set({...x,data:d,status:'A gravar',criado:Date.now()})}
+    else{roteiros=lista.map(x=>({...x,id:d+'-'+x.n,data:d,status:'A gravar'})).concat(roteiros);renderRoteiros();kpis()}
+    return lista;
+  });
+}
+async function sdr(t){
+  return trabalhar('sdr','respondendo um lead',async()=>{
+    const r=await pedir(contexto()+`\nTAREFA: você é o SDR. A pessoa INTERAGIU com o perfil. Escreva a resposta ideal para o direct: humana, curta, puxando conversa e qualificando (momento, objetivo, se já tentou), sem empurrar venda na primeira mensagem. Classifique o lead.\nResponda SOMENTE JSON: {"nome":"","insta":"","temperatura":"frio|morno|quente","resumo":"","resposta":"","proximo_passo":""}\n\nMENSAGEM:\n${t}`,true);
+    await addLead({nome:r.nome||r.insta||'Lead',insta:r.insta||'',nota:r.resumo||'',temp:r.temperatura||'',etapa:'Em conversa'});
+    return r;
+  });
+}
+async function textoAgente(id,t,onText){return trabalhar(id,AG.find(a=>a.id===id).papel.toLowerCase(),()=>pedir(contexto()+PROMPTS[id](t),false,onText))}
+
+/* ---------- Cérebro (orquestrador) ---------- */
+const FERR=[
+ {name:'gerar_roteiros',description:'Pede ao Estrategista os 5 roteiros de hoje e salva no painel.',inputSchema:{type:'object',properties:{foco:{type:'string'}}},execute:async i=>{const l=await gerarRoteiros(i.foco||'');return l.map(x=>`${x.n}. [${x.tipo}] ${x.headline}`).join('\n')}},
+ {name:'responder_lead',description:'Pede ao SDR para responder uma mensagem de lead e salvar no CRM.',inputSchema:{type:'object',properties:{mensagem:{type:'string'}},required:['mensagem']},execute:async i=>JSON.stringify(await sdr(i.mensagem))},
+ {name:'escrever_legendas',description:'Pede ao Copywriter legendas para um vídeo.',inputSchema:{type:'object',properties:{tema:{type:'string'}},required:['tema']},execute:async i=>(await textoAgente('copy',i.tema)).slice(0,3000)},
+ {name:'plano_edicao',description:'Pede ao Editor um plano de edição para um roteiro ou fala.',inputSchema:{type:'object',properties:{material:{type:'string'}},required:['material']},execute:async i=>(await textoAgente('editor',i.material)).slice(0,3000)},
+ {name:'plano_divulgacao',description:'Pede ao Chamador stories e respostas para impulsionar um post.',inputSchema:{type:'object',properties:{post:{type:'string'}},required:['post']},execute:async i=>(await textoAgente('chamador',i.post)).slice(0,3000)},
+ {name:'consultar_analista',description:'Pergunta ao Analista sobre números, virais e o que funciona.',inputSchema:{type:'object',properties:{pergunta:{type:'string'}},required:['pergunta']},execute:async i=>(await textoAgente('analista',i.pergunta)).slice(0,3000)},
+ {name:'status_operacao',description:'Mostra roteiros de hoje e status, leads do CRM e números do dia.',inputSchema:{type:'object',properties:{}},execute:async()=>{const h=roteiros.filter(r=>r.data===hoje());return JSON.stringify({roteiros_hoje:h.map(r=>({n:r.n,headline:r.headline,status:r.status})),leads_por_etapa:Object.fromEntries(ETAPAS.map(e=>[e,leads.filter(l=>(l.etapa||'Novo')===e).length])),leads_quentes:leads.filter(l=>l.temp==='quente').map(l=>l.nome)})}}
+];
+function addMsg(tipo,txt){const d=document.createElement('div');d.className='msg '+tipo;d.textContent=txt;$('chat').appendChild(d);$('chat').scrollTop=1e9;return d}
+let ordens=[];
+function pintarOrdens(){
+  if(agAtual!=='cerebro')return;
+  const l=ordens.slice().sort((a,b)=>(a.criado||0)-(b.criado||0)).slice(-25);
+  const est={na_fila:'⏳ na fila · ele pega às HH:27 (de hora em hora)',fazendo:'⚙️ fazendo agora...',erro:'⚠️ não deu'};
+  $('chat').innerHTML=(l.length?'':'<div class="msg ia">Oi! Sou o Super cérebro. Me dá uma ordem e eu coloco os agentes para trabalhar. Eu pego as ordens de hora em hora (às HH:27) e te aviso no celular quando terminar.</div>')
+   +l.map(o=>`<div class="msg eu">${esc(o.texto)}</div>`+(o.resposta?`<div class="msg ia">${esc(o.resposta)}</div>`:`<div class="msg sis">${est[o.status]||est.na_fila}${o.status==='na_fila'?` <button class="ghost sm" data-ordcancel="${esc(o.id)}">Cancelar</button>`:''}</div>`)).join('');
+  $('chat').scrollTop=1e9;
+}
+async function falarCerebro(txt){
+  txt=(txt||'').trim();if(!txt)return;
+  if(!db){addMsg('sis','Sem conexão com o banco: tenta de novo.');return}
+  const id='o'+Date.now();ordens.push({id,texto:txt,status:'na_fila',criado:Date.now()});pintarOrdens();
+  try{await db.doc('ordens/'+id).update({texto:txt,status:'na_fila',criado:Date.now()})}catch(e){addMsg('sis','Não consegui enviar: '+e.message)}
+}
+$('chatForm').onsubmit=e=>{e.preventDefault();const v=$('chatIn').value;$('chatIn').value='';falarCerebro(v)};
+$('chat').addEventListener('click',async e=>{const b=e.target.closest('[data-ordcancel]');if(!b||!db)return;b.disabled=true;await db.doc('ordens/'+b.dataset.ordcancel).delete()});
+$('chips').innerHTML=['Refaz a frase do Reels Teste 3','Como foi o dia de ontem?','Aprova o vídeo 2 para sair no horário','A partir de agora, nunca usar a palavra fácil'].map(t=>`<button type="button">${t}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){$('chatIn').value=b.textContent;$('chatIn').focus()}};
+
+/* ---------- página do agente ---------- */
+function abrirAgente(id){
+  agAtual=id;const a=id==='cerebro'?null:AG.find(x=>x.id===id);
+  const cer=id==='cerebro';
+  $('trabalho').style.display=cer?'none':'';$('cerebroCard').style.display=cer?'':'none';$('analistaExtra').style.display=id==='analista'?'':'none';$('novoExtra').style.display=['cerebro','oraculo','espiao'].includes(id)?'':'none';
+  $('agFaz').innerHTML=(cer?['Recebe as tuas ordens aqui no app, em linguagem normal','Manda o agente certo fazer (ou faz ele mesmo): roteiro, ajuste de vídeo, Reels Teste, resposta de lead, aprovar post, tarefa','Guarda as tuas regras (o que tu aprovou e recusou): todos os agentes seguem','Aprende sozinho quando tu pede um ajuste que vale para os próximos','Te avisa no celular quando termina']:a.faz).map(x=>`<li>${esc(x)}</li>`).join('');
+  $('agQuando').textContent=cer?'Pega as tuas ordens de hora em hora (às HH:27, das 6h às 23h) e te avisa quando terminar.':a.quando;
+  $('agCon').innerHTML=(cer?AG.map(x=>x.id):a.con).map(c=>`<a href="#agente-${c}">${esc(NOMES[c])}</a>`).join(' · ');
+  if(!cer){$('agLabel').textContent=a.label;$('agIn').placeholder=a.ph;$('tbDesc').textContent=a.papel+'.';$('agOut').textContent='A resposta aparece aqui.';$('agExtra').innerHTML='';$('agMsg').textContent='';
+    $('agRun').textContent=id==='estrategista'?'Gerar os 5 roteiros':id==='supercerebro'?'Guardar regra':id==='espiao'?'Salvar anúncio':'Executar'}
+  $('agCopy').style.display=['espiao'].includes(id)?'none':'';$('agOut').style.display=['espiao'].includes(id)?'none':'';
+  pintarExtra();
+  if(cer){pintarOrdens();pintarExtra()}
+  pintarAgente();
+}
+function pintarExtra(){
+  const id=agAtual,box=$('novoExtra');if(!box||!['cerebro','oraculo','espiao'].includes(id))return;
+  const dt=ms=>ms?new Date(ms).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'';
+  if(id==='cerebro'){
+    const bs=base||{};
+    const baseHTML=bs.produtos?`<div class="card"><h3>📘 Base estratégica</h3><p class="mut">Todos os agentes leem antes de trabalhar. Para mudar, manda uma ordem: “na base, muda o preço do 0 aos 20K para...”.</p>
+     <h4>O que tu vende</h4><ul>${bs.produtos.map(p=>`<li><b>${esc(p.nome)}</b>: ${esc(p.o_que)} <span class="mut">· ${esc(p.valor||'')}</span></li>`).join('')}</ul>
+     <p><b>Objetivo:</b> ${esc(bs.objetivo||'')}</p><p><b>Diferencial:</b> ${esc(bs.diferencial||'')}</p><p><b>Cliente:</b> ${esc(bs.cliente||'')}</p>
+     <p><b>Objeções:</b> ${esc((bs.objecoes||[]).join(' · '))}</p><p><b>Tua história:</b> ${esc(bs.historia||'')}</p>
+     <h4>Como a venda acontece</h4><ol>${(bs.venda||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p><b>Valores:</b> ${esc(bs.valores||'')}</p></div>`:'';
+    box.innerHTML=baseHTML+`<div class="card"><h3>🌟 Regras que todos os agentes seguem <span class="mut">${regras.length}</span></h3><p class="mut">Para criar uma regra, é só mandar uma ordem: “a partir de agora, nunca...”.</p>${regras.length?`<ul class="regras">${regras.map(r=>`<li><span>${esc(r.texto)}<small class="mut"> · ${esc(r.origem||'')}${r.em?' · '+dt(r.em):''}</small></span><button class="ghost sm" data-rgdel="${esc(r.id)}">Apagar</button></li>`).join('')}</ul>`:'<p class="mut">Nenhuma regra ainda.</p>'}</div>`;return}
+  const r=relat[id];
+  if(id==='oraculo'){
+    if(!r){box.innerHTML='<div class="card"><h3>🔮 Relatório do dia</h3><p class="mut">O primeiro sai amanhã às 4h17 (todo dia, sobre o dia anterior).</p></div>';return}
+    const sg=r.seguidores||{},en=r.engajamento||{},mv=r.mais_visto||{},m=r.mercado||{},rt=r.reels_teste||{},n=v=>v==null?'–':Number(v).toLocaleString('pt-BR'),sinal=v=>v>0?'+'+n(v):n(v);
+    box.innerHTML=`<div class="card"><h3>🔮 Ontem, ${esc(r.dia||r.semana||'')}</h3><p>${esc(r.resumo||'')}</p>
+    <div class="kpis mini"><div><b>${sinal(sg.ganho)}</b><span>seguidores</span></div><div><b>${esc(en.interacoes_var||'–')}</b><span>engajamento</span></div><div><b>${n(en.alcance)}</b><span>alcance ${esc(en.alcance_var||'')}</span></div><div><b>${n(m.leads)}</b><span>leads MERCADO</span></div></div>
+    ${mv.titulo?`<h4>👀 Mais visto</h4><p><b>${esc(mv.titulo)}</b> <span class="mut">· ${n(mv.views)} views${mv.seguidores!=null?' · '+sinal(mv.seguidores)+' seguidores':''}</span>${mv.link?` · <a href="${esc(mv.link)}" target="_blank" rel="noopener">abrir</a>`:''}<br><small class="mut">${esc(mv.porque||'')}</small></p>`:''}
+    ${(r.destaques||[]).length?`<h4>⭐ Destaques</h4><ul>${r.destaques.map(d=>`<li><b>${esc(d.o_que)}:</b> ${esc(d.titulo)} <span class="mut">(${n(d.valor)})</span></li>`).join('')}</ul>`:''}
+    <h4>📈 Engajamento</h4><ul class="mut"><li>Interações: ${n(en.interacoes)} ${esc(en.interacoes_var||'')}</li><li>Contas engajadas: ${n(en.contas_engajadas)} ${esc(en.engajadas_var||'')}</li><li>Views: ${n(en.views)} ${esc(en.views_var||'')}</li><li>Visitas ao perfil: ${n(en.visitas_perfil)} ${esc(en.visitas_var||'')}</li></ul>
+    <h4>🔧 Ajustes de hoje</h4><ol>${(r.mudancas||[]).map(x=>`<li><b>${esc(x.o_que)}</b><br><small class="mut">${esc(x.porque||'')}</small></li>`).join('')}</ol>
+    ${rt.nota?`<p class="mut"><b>Reels Teste:</b> ${esc(rt.nota)}</p>`:''}</div>`;return}
+  const its=espiaoItens.slice().sort((a,b)=>(b.criado||0)-(a.criado||0));
+  box.innerHTML=(r?`<div class="card"><h3>🕵️ Semana ${esc(r.semana||'')}</h3><p>${esc(r.resumo||'')}</p>
+    ${(r.anuncios||[]).length?`<h4>📣 Anúncios na Biblioteca (os mais antigos dão lucro)</h4>${r.anuncios.slice().sort((x,y)=>(y.dias_rodando||0)-(x.dias_rodando||0)).slice(0,12).map(x=>`<details><summary><b>${esc(x.anunciante)}</b> · ${esc(x.dias_rodando??'?')} dias no ar${x.versoes>1?' · '+esc(x.versoes)+' versões':''}</summary><p>${esc(x.texto||'')}</p><p class="mut">${esc(x.formato||'')}${x.chamada?' · botão: '+esc(x.chamada):''}${x.link&&/^https?:/.test(x.link)?` · <a href="${esc(x.link)}" target="_blank" rel="noopener">destino</a>`:''}</p></details>`).join('')}`:''}
+    ${(r.perfis||[]).map(p=>`<details><summary><b>${esc(p.perfil)}</b> · ${esc(p.vendendo||'')}</summary><p class="mut">${p.palavra_comentario?'Palavra: '+esc(p.palavra_comentario)+' · ':''}${p.melhor_post?'Gancho: “'+esc(p.melhor_post.gancho||'')+'”':''}${p.pagina&&p.pagina.preco?' · Preço: '+esc(p.pagina.preco):''}</p></details>`).join('')}
+    ${(r.padroes||[]).length?`<h4>Padrões</h4><ul>${r.padroes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+    <h4>💡 3 ideias para testar</h4><ol>${(r.ideias||[]).map(x=>`<li><b>${esc(x.o_que)}</b><br><small class="mut">${esc(x.porque||'')}</small></li>`).join('')}</ol></div>`
+    :'<div class="card"><h3>🕵️ Concorrentes</h3><p class="mut">O primeiro relatório sai na segunda às 9h23. Viu um anúncio bom? Cola ali em cima.</p></div>')
+   +(its.length?`<div class="card"><h3>Anúncios que tu salvou <span class="mut">${its.length}</span></h3>${its.slice(0,15).map(a=>`<div class="evt"><time>${dt(a.criado)}</time><span>${esc(a.texto)}${a.analise?`<br><small class="mut">${a.analise.adaptar?'Tua versão: '+esc(a.analise.adaptar):''}</small>`:' <small class="mut">· analisa na segunda</small>'}</span></div>`).join('')}</div>`:'');
+}
+$('novoExtra').addEventListener('click',async e=>{const d=e.target.closest('[data-rgdel]');if(!d)return;if(!d.dataset.ok){d.dataset.ok=1;d.textContent='Confirmar?';return}
+  d.disabled=true;const n=regras.filter(r=>r.id!==d.dataset.rgdel);if(db)await db.doc('config/regras').update({regras:n,atualizado:Date.now()})});
+function pintarAgente(){
+  const id=agAtual,cer=id==='cerebro',a=cer?{nome:'Super cérebro',papel:'Coordena os agentes e guarda as tuas regras'}:AG.find(x=>x.id===id),on=estaAtivo(id),at=ativ[id]||{};
+  const top=$('agTop');top.classList.toggle('ativo',on);
+  top.innerHTML=`<canvas id="agOrb" width="192" height="192" aria-hidden="true"></canvas><div><h2 style="margin:0 0 6px">${esc(a.nome)}</h2><p class="mut" style="margin:0 0 8px">${esc(a.papel)}</p><span class="pill"><span class="dot${on?' on':''}"></span>${on?'Trabalhando: '+esc(at.tarefa||''):'Em espera'}</span></div>`;
+  $('agLog').innerHTML=(at.log||[]).slice(0,10).map(l=>`<div class="evt"><time>${hora(l.t)}</time><span>${esc(l.txt)}</span></div>`).join('')||'<p class="mut" style="margin:0">Sem atividade ainda.</p>';
+}
+$('agRun').onclick=async()=>{
+  const id=agAtual,t=$('agIn').value.trim(),out=$('agOut'),b=$('agRun');$('agExtra').innerHTML='';
+  if(id!=='estrategista'&&!t){$('agMsg').textContent='Preencha o campo primeiro.';return}
+  if(id==='supercerebro'||id==='espiao'){b.disabled=true;try{
+      if(!db)throw new Error('Sem conexão com o banco.');
+      if(id==='supercerebro'){const n=[...regras,{id:'r'+Date.now(),texto:t,origem:'Thiago (app)',em:Date.now()}];await db.doc('config/regras').update({regras:n,atualizado:Date.now()});$('agMsg').textContent='Regra guardada ✓ Todos os agentes vão seguir.'}
+      else{const pf=(t.match(/@[\w.]+/)||[''])[0],lk=(t.match(/https?:\/\/\S+/)||[''])[0];await db.doc('espiao/a'+Date.now()).update({texto:t,perfil:pf,link:lk,criado:Date.now(),analisado:false});$('agMsg').textContent='Salvo ✓ O Espião analisa na segunda.'}
+      $('agIn').value='';}catch(e){$('agMsg').textContent=e.message}b.disabled=false;return}
+  b.disabled=true;$('agMsg').textContent='Trabalhando...';out.textContent='';
+  try{
+    if(id==='estrategista'){const l=await gerarRoteiros(t);ultimaResp=l.map(x=>`${x.n}. [${x.tipo}] ${x.headline}\n   ${x.gancho}`).join('\n\n');out.textContent=ultimaResp;$('agExtra').innerHTML='<a href="#hoje">Ver os roteiros completos →</a>'}
+    else if(id==='sdr'){const r=await sdr(t);ultimaResp=r.resposta||'';out.textContent=`Temperatura: ${r.temperatura}\nO que quer: ${r.resumo}\n\nResposta para enviar:\n${r.resposta}\n\nPróximo passo: ${r.proximo_passo}\n\n✓ Lead salvo no CRM.`}
+    else{ultimaResp=await textoAgente(id,t,x=>{out.textContent=x});out.textContent=ultimaResp}
+    $('agMsg').textContent='Pronto.';
+  }catch(e){$('agMsg').textContent=e.message}
+  b.disabled=false;
+};
+$('agCopy').onclick=async()=>{try{await navigator.clipboard.writeText(ultimaResp||$('agOut').textContent);$('agMsg').textContent='Copiado.'}catch{$('agMsg').textContent='Selecione o texto e copie manualmente.'}};
+
+/* ---------- analista: perfis e análise ---------- */
+function renderRefs(){
+  const ps=[0,1,2,3,4,5].map(i=>perfil.perfis[i]||{handle:'',dados:''});
+  $('refs').innerHTML=ps.map((p,i)=>`<div class="card"><label for="rh${i}">${i===0?'Meu perfil':'Referência '+i}</label><input id="rh${i}" value="${esc(p.handle)}"><label for="rd${i}">Resumo e dados</label><textarea id="rd${i}">${esc(p.dados)}</textarea></div>`).join('');
+}
+function renderAnalise(){
+  const a=analises[0];if(!a){$('analise').innerHTML='';return}
+  const r=a.r||{},li=x=>(x||[]).map(v=>`<li>${esc(typeof v==='string'?v:Object.values(v).join(' — '))}</li>`).join('');
+  $('analise').innerHTML=`<div class="card" style="margin-top:16px"><h3>Análise de ${esc(a.data)}</h3><p>${esc(r.resumo)}</p><div class="grid">
+  <div><h3>Virais e por quê</h3><ul>${li(r.virais)}</ul></div><div><h3>Ganchos que funcionam</h3><ul>${li(r.ganchos)}</ul></div>
+  <div><h3>Temas</h3><ul>${li(r.temas)}</ul></div><div><h3>Padrões</h3><ul>${li(r.padroes)}</ul></div>
+  <div><h3>Evitar</h3><ul>${li(r.evitar)}</ul></div><div><h3>Oportunidades</h3><ul>${li(r.oportunidades)}</ul></div></div></div>`;
+}
+const lerRefs=()=>[0,1,2,3,4,5].map(i=>({handle:$('rh'+i).value.trim(),dados:$('rd'+i).value.trim()}));
+async function salvarPerfil(p){perfil={...perfil,...p};if(db)await db.doc('config/perfil').set(perfil)}
+$('salvarRefs').onclick=async()=>{await salvarPerfil({perfis:lerRefs()});$('anaMsg').textContent='Perfis salvos.'};
+$('analisar').onclick=async()=>{
+  const ps=lerRefs().filter(p=>p.dados);if(!ps.length){$('anaMsg').textContent='Preencha pelo menos um perfil.';return}
+  const b=$('analisar');b.disabled=true;$('anaMsg').textContent='Analisando...';
+  try{
+    await salvarPerfil({perfis:lerRefs()});
+    const r=await trabalhar('analista','analisando os perfis',()=>pedir(contexto()+`\nTAREFA: você é o Analista. Analise os perfis abaixo e o aprendizado acima. Diga o que viralizou e por quê, e onde o meu perfil perde oportunidade.\nResponda SOMENTE JSON: {"resumo":"","virais":[""],"ganchos":[""],"temas":[""],"padroes":[""],"evitar":[""],"oportunidades":[""]}\n\nDADOS:\n`+ps.map(p=>`=== ${p.handle} ===\n${p.dados}`).join('\n\n').slice(0,150000),true));
+    const doc={data:hoje(),criado:Date.now(),r};
+    if(db)await db.collection('analises').doc(String(doc.criado)).set(doc);else{analises.unshift(doc);renderAnalise()}
+    $('anaMsg').textContent='Análise pronta.';
+  }catch(e){$('anaMsg').textContent=e.message}
+  b.disabled=false;
+};
+
+/* ---------- roteiros, CRM, perfil ---------- */
+function kpis(){
+  const h=roteiros.filter(r=>r.data===hoje());
+  const k=[[h.length,'roteiros hoje'],[h.filter(r=>r.status==='Postado').length,'postados hoje'],[leads.filter(l=>l.etapa!=='Fechado').length,'leads ativos'],[leads.filter(l=>l.etapa==='Fechado').length,'fechados']];
+  $('kpis').innerHTML=k.map(([n,t])=>`<div class="kpi"><b>${n}</b><span>${t}</span></div>`).join('');
+}
+const quando=r=>{const h=String(r.horario||'');const agora=new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hour12:false});return (r.data&&r.data<hoje())||(h&&h<=agora)?'agora (em até 30 min)':'às '+h};
+const ehBlob=u=>typeof u==='string'&&u.startsWith('https://jhwdnftfgdngwuicresy.supabase.co/storage/');
+function videoHTML(r){
+  if(r.tipo==='Carrossel')return carrosselHTML(r);
+  const id=esc(r.id),player=ehBlob(r.video_url)?`<video class="player" src="${esc(r.video_url)}#t=0.5" controls playsinline preload="metadata"></video>`:'';
+  if(r.publicado)return `<div class="vid ok-v"><b>✓ Publicado</b>${r.permalink&&String(r.permalink).startsWith('https://')?` · <a href="${esc(r.permalink)}">ver no Instagram</a>`:''}${player}</div>`;
+  if(r.erro_pub)return `<div class="vid"><span class="temp-quente">Não publicou: ${esc(r.erro_pub)}</span>${player}</div>`;
+  const ed=r.edicao||'';
+  if(ed==='erro')return `<div class="vid"><span class="temp-quente">O Editor não conseguiu: ${esc(r.edicao_erro||'erro')}</span><div class="row"><button class="sm" data-reenviar="${id}">Tentar de novo</button></div></div>`;
+  if(ed==='na_fila'||ed==='ajuste')return `<div class="vid"><b>⏳ ${ed==='ajuste'?'Ajuste pedido':'Na fila de edição'}</b><span class="mut"> · o Editor pega na próxima rodada (de hora em hora, das 7h às 23h)</span>${ed==='ajuste'?`<p class="mut">“${esc(r.ajuste_pedido||'')}”</p>`:''}<div class="row"><button class="ghost sm" data-cancelaed="${id}">Cancelar</button></div></div>`;
+  if(ed==='editando')return `<div class="vid"><b>✂️ Editando agora…</b><span class="mut"> · leva uns 15 a 25 min por vídeo</span></div>`;
+  if(r.container_id&&!ehBlob(r.video_url)&&!r.publicar)return `<div class="vid pend-v"><b>🎬 Vídeo pronto</b><span class="mut"> · preparado no Instagram</span><div class="row"><button class="sm" data-pub="${id}">Aprovar e postar ${esc(quando(r))}</button></div></div>`;
+  if(ed==='pronto'||ehBlob(r.video_url)){
+    const venc=r.container_em&&Date.now()-r.container_em>23*3600e3;
+    if(r.publicar&&!venc)return `<div class="vid"><b>✅ Aprovado</b><span class="mut"> · sai ${esc(quando(r))}</span> <button class="ghost sm" data-despub="${id}">Cancelar</button>${player}</div>`;
+    return `<div class="vid pend-v"><b>🎬 Vídeo pronto · assista antes de aprovar</b>${player}
+      ${venc&&r.data<=hoje()?'<p class="temp-morno">A preparação no Instagram venceu (24h): o Editor prepara de novo sozinho na próxima rodada.</p>':''}
+      <div class="row">${r.container_id&&!venc?`<button class="sm" data-pub="${id}">✅ Aprovar e postar ${esc(quando(r))}</button>`:''}<button class="ghost sm" data-abreaj="${id}">✏️ Pedir ajuste</button></div>
+      <div class="aj" id="ajbox-${id}" hidden><label for="aj-${id}">O que você quer mudar?</label><textarea id="aj-${id}" placeholder="Ex.: tira o letreiro do começo, legenda maior, troca a cor para azul"></textarea><div class="row"><button class="sm" data-ajuste="${id}">Mandar para o Editor</button></div></div></div>`;
+  }
+  return `<div class="vid envio"><b>📤 Gravou? Envie para edição</b><label for="lk-${id}">Link do vídeo OU da pasta no Google Drive (pasta: takes nomeados "take 1", "take 2"... + prints, se tiver) · qualquer pessoa com o link</label><input id="lk-${id}" placeholder="https://drive.google.com/..." inputmode="url"><div class="row"><button class="sm" data-enviar="${id}">Enviar para edição</button><span class="mut" id="msg-${id}"></span></div></div>`;
+}
+function carrosselHTML(r){
+  const id=esc(r.id),ds=r.design||'',imgs=(r.imagens_url||[]).filter(u=>typeof u==='string'&&u.startsWith('https://jhwdnftfgdngwuicresy.supabase.co/storage/'));
+  const fotos=imgs.length?`<div class="lams">${imgs.map((u,i)=>`<img src="${esc(u)}" alt="Lâmina ${i+1}" loading="lazy">`).join('')}</div>`:'';
+  if(r.publicado)return `<div class="vid ok-v"><b>✓ Publicado</b>${r.permalink&&String(r.permalink).startsWith('https://')?` · <a href="${esc(r.permalink)}">ver no Instagram</a>`:''}${fotos}</div>`;
+  if(r.erro_pub)return `<div class="vid"><span class="temp-quente">Não publicou: ${esc(r.erro_pub)}</span>${fotos}</div>`;
+  if(ds==='erro')return `<div class="vid"><span class="temp-quente">O Designer não conseguiu: ${esc(r.design_erro||'erro')}</span><div class="row"><button class="sm" data-redesign="${id}">Tentar de novo</button></div></div>`;
+  if(r.edicao==='ajuste')return `<div class="vid"><b>⏳ Ajuste pedido</b><span class="mut"> · o Designer refaz na próxima rodada</span><p class="mut">“${esc(r.ajuste_pedido||'')}”</p></div>`;
+  if(ds!=='pronto')return `<div class="vid"><b>🎨 Carrossel na fila do Designer</b><span class="mut"> · as lâminas ficam prontas na próxima rodada (de hora em hora, 7h às 23h)</span></div>`;
+  const venc=r.container_em&&Date.now()-r.container_em>23*3600e3;
+  if(r.publicar&&!venc)return `<div class="vid"><b>✅ Aprovado</b><span class="mut"> · sai ${esc(quando(r))}</span> <button class="ghost sm" data-despub="${id}">Cancelar</button>${fotos}</div>`;
+  return `<div class="vid pend-v"><b>🎨 Carrossel pronto · arraste para ver as lâminas</b>${fotos}
+    ${venc?'<p class="temp-morno">A preparação no Instagram venceu (24h): toque em Pedir ajuste e escreva "preparar de novo".</p>':''}
+    <div class="row">${r.container_id&&!venc?`<button class="sm" data-pub="${id}">✅ Aprovar e postar ${esc(quando(r))}</button>`:''}<button class="ghost sm" data-abreaj="${id}">✏️ Pedir ajuste</button></div>
+    <div class="aj" id="ajbox-${id}" hidden><label for="aj-${id}">O que você quer mudar?</label><textarea id="aj-${id}" placeholder="Ex.: troca o título da capa, texto menor na lâmina 3, tira a lâmina 4"></textarea><div class="row"><button class="sm" data-ajuste="${id}">Mandar para o Designer</button></div></div></div>`;
+}
+function chamadorHTML(r){
+  const c=r.chamador;if(!c||!c.texto)return '';
+  return `<details class="vid" style="margin-top:10px"><summary><b>📣 Story do Chamador</b> <span class="mut">· poste até 30 min depois do Reels</span></summary>
+    <p style="white-space:pre-wrap;margin:10px 0">${esc(c.texto)}</p><button class="sm ghost" type="button" data-copiar="${esc(r.id)}">Copiar story</button></details>`;
+}
+function renderRoteiros(){
+  const h=roteiros.filter(r=>r.data===hoje()).sort((a,b)=>a.n-b.n);
+  const fut=roteiros.filter(r=>r.data>hoje()&&r.tipo!=='Carrossel').sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:a.n-b.n);
+  const lista=[...(h.length?h:roteiros.filter(r=>r.data<hoje()).slice(0,5)),...fut];
+  $('hojeTitulo').textContent=h.length||!lista.length?'Roteiros de hoje':'Últimos roteiros';
+  let ultData='';const sep=r=>{if(r.data<=hoje()||r.data===ultData)return '';ultData=r.data;const [y,m,d]=r.data.split('-');const pr=fut.filter(x=>x.data===r.data),gr=pr.filter(x=>x.video_path||x.edicao).length;return `<h3 class="sep-dia">📅 Adiantado · ${d}/${m} <span class="mut">${gr}/${pr.length} gravados — grava quando puder, o Publicador posta no dia</span></h3>`};
+  $('roteiros').innerHTML=lista.length?lista.map(r=>sep(r)+(r=>{const t=(r.tipo||'').toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');
+    const opts=(r.tipo==='Carrossel'?STATUS_CAR:STATUS),sel=`<label for="st-${esc(r.id)}">Status</label><select id="st-${esc(r.id)}" data-st="${esc(r.id)}">${opts.map(s=>`<option${s===r.status?' selected':''}>${s}</option>`).join('')}</select>`;
+    const leg=`<details><summary>Legenda e hashtags</summary><p style="white-space:pre-wrap">${esc(r.legenda)}</p><p class="mut">${esc((r.hashtags||[]).join(' '))}</p></details>`;
+    if(r.tipo==='Carrossel'){
+      const fontes=(r.fontes||[]).filter(u=>/^https?:\/\//.test(u));
+      return `<article class="card"><span class="tag carrossel">🎨 Carrossel</span><span class="mut">Post do dia · ${esc(r.horario||'')}</span>${seloRev(r)}
+      <div class="hl">${esc(r.headline)}</div><p class="mut" style="margin:0">${esc(r.tema)}</p>
+      ${(r.roteiro||[]).length?`<details><summary>O que tem em cada lâmina</summary><ol>${r.roteiro.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`:''}
+      ${fontes.length?`<details><summary>Fontes pesquisadas (${fontes.length})</summary><ul>${fontes.map(u=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/,'').slice(0,60))}</a></li>`).join('')}</ul></details>`:''}
+      ${leg}${videoHTML(r)}${chamadorHTML(r)}${sel}</article>`;
+    }
+    return `<article class="card"><span class="tag ${esc(t)}">${esc(r.tipo)}</span><span class="mut">Vídeo ${esc(r.n)} · ${esc(r.horario||'')}</span>${seloRev(r)}
+    <div class="hl">${esc(r.headline)}</div><p class="mut" style="margin:0">${esc(r.tema)}</p>${r.gancho?`<p class="gancho">“${esc(r.gancho)}”</p>`:''}
+    <ul>${(r.roteiro||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${r.cta?`<p><b>CTA:</b> ${esc(r.cta)}</p>`:''}${r.modelo?`<p class="mut"><b>Destaques para a edição:</b> ${esc(r.modelo)}</p>`:''}${r.gravacao?`<p class="mut"><b>Gravação:</b> ${esc(r.gravacao)}</p>`:''}
+    ${leg}${videoHTML(r)}${chamadorHTML(r)}${sel}</article>`})(r)).join('')
+    :`<div class="card"><h3>Nenhum roteiro ainda</h3><p class="mut">Eles chegam às 4h47. Ou toque em “Gerar 5 roteiros agora”.</p></div>`;
+}
+function seloRev(r){const v=r&&r.revisao;if(!v||!v.estado)return '';return `<span class="rev" title="${esc(v.nota||'Revisado sem mudanças')}">✅ revisado${v.estado==='corrigido'?' · corrigido':''}</span>`}
+function zapHTML(l){const n=String(l.whatsapp||'').replace(/\D/g,'');if(n.length<10)return '';const num=n.length<=11?'55'+n:n;
+  return `<a class="zap" href="https://wa.me/${num}" target="_blank" rel="noopener">📞 Chamar no WhatsApp</a>`}
+function rascunhoHTML(l){
+  if(!l.rascunho)return '';
+  const est=l.enviado?'<span class="ok">✓ Enviada</span>':l.erro_envio?`<span class="temp-quente">Falhou: ${esc(l.erro_envio)}</span>`:l.aprovado?'<span class="mut">Aprovada, sai na próxima rodada</span>':'';
+  return `${l.mensagem?`<div class="msg-lead">“${esc(l.mensagem)}”</div>`:''}<div class="rasc"><span class="mut">Resposta sugerida${l.origem?' · '+esc(l.origem):''}</span>${seloRev(l)}<div>${esc(l.rascunho)}</div></div>
+  <div class="row"><button class="ghost sm" data-copy="${esc(l.id)}">Copiar</button>${!l.aprovado&&!l.enviado?`<button class="sm" data-aprova="${esc(l.id)}">Aprovar envio</button>`:''}${est}</div>`;
+}
+function renderBoard(){
+  const pend=leads.filter(l=>l.rascunho&&!l.aprovado&&!l.enviado).length;
+  $('crmAviso').textContent=pend?`${pend} resposta${pend>1?'s':''} do SDR esperando a sua aprovação.`:'';
+  $('board').innerHTML=ETAPAS.map((e,i)=>{const ls=leads.filter(l=>(l.etapa||'Novo')===e);
+    return `<div class="col"><h3>${e}<span class="mut">${ls.length}</span></h3>${ls.map(l=>`<div class="lead${l.rascunho&&!l.aprovado&&!l.enviado?' pend':''}"><b>${esc(l.nome)}</b> <span class="mut">${esc(l.insta)}</span>${l.temp?`<div class="temp-${esc(l.temp)}">${esc(l.temp)}</div>`:''}<div>${esc(l.nota)}</div>${zapHTML(l)}${rascunhoHTML(l)}
+    <div class="row">${i>0?`<button class="ghost sm" data-mv="${esc(l.id)}" data-to="${i-1}" aria-label="Voltar etapa">←</button>`:''}${i<4?`<button class="sm" data-mv="${esc(l.id)}" data-to="${i+1}" aria-label="Avançar etapa">→</button>`:''}<button class="ghost sm" data-del="${esc(l.id)}">Excluir</button></div></div>`).join('')||'<p class="mut">Vazio</p>'}</div>`}).join('');
+}
+function renderPerfil(){$('pInsta').value=perfil.insta||'';$('pNicho').value=perfil.nicho||'';$('pOferta').value=perfil.oferta||'';$('pTom').value=perfil.tom||'';$('pPalavra').value=perfil.palavra||''}
+async function addLead(l){const x={nome:l.nome,insta:l.insta||'',nota:l.nota||'',temp:l.temp||'',etapa:l.etapa||'Novo',criado:Date.now()};
+  if(db)await db.collection('leads').add(x);else{leads.push({...x,id:String(x.criado)});renderBoard();kpis()}}
+$('gerarHoje').onclick=async()=>{const b=$('gerarHoje');b.disabled=true;$('hojeMsg').textContent='O Estrategista está escrevendo... (até 1 minuto)';try{await gerarRoteiros('');$('hojeMsg').textContent='Pronto! 5 roteiros gerados.'}catch(e){$('hojeMsg').textContent=e.message}b.disabled=false};
+$('salvarPerfil').onclick=async()=>{await salvarPerfil({insta:$('pInsta').value.trim(),nicho:$('pNicho').value.trim(),oferta:$('pOferta').value.trim(),tom:$('pTom').value.trim(),palavra:$('pPalavra').value.trim().toUpperCase()||'MERCADO'});$('perfilMsg').textContent='Salvo.'};
+$('leadForm').onsubmit=async e=>{e.preventDefault();await addLead({nome:$('lNome').value.trim(),insta:$('lInsta').value.trim(),nota:$('lNota').value.trim()});e.target.reset()};
+$('board').onclick=async e=>{const m=e.target.closest('[data-mv]'),d=e.target.closest('[data-del]'),cp=e.target.closest('[data-copy]'),ap=e.target.closest('[data-aprova]');
+  if(cp){const l=leads.find(x=>x.id===cp.dataset.copy);try{await navigator.clipboard.writeText(l.rascunho);cp.textContent='Copiado ✓'}catch{cp.textContent='Selecione e copie'}}
+  if(ap){const id=ap.dataset.aprova;ap.disabled=true;if(db)await db.doc('leads/'+id).update({aprovado:true,aprovado_em:Date.now()});else{leads.find(l=>l.id===id).aprovado=true;renderBoard()}}
+  if(m){const id=m.dataset.mv,et=ETAPAS[+m.dataset.to];if(db)await db.doc('leads/'+id).update({etapa:et});else{leads.find(l=>l.id===id).etapa=et;renderBoard();kpis()}}
+  if(d){if(d.dataset.ok){const id=d.dataset.del;if(db)await db.doc('leads/'+id).delete();else{leads=leads.filter(l=>l.id!==id);renderBoard();kpis()}}else{d.dataset.ok=1;d.textContent='Confirmar?'}}};
+const pastaDrive=v=>{const m=String(v||'').match(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([A-Za-z0-9_-]{10,})/);return m?m[1]:null};
+const origemDrive=v=>{const p=pastaDrive(v);if(p)return{drive_pasta:p,drive_id:''};const f=linkDrive(v);return f?{drive_id:f,drive_pasta:''}:null};
+const linkDrive=v=>{const m=String(v||'').match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([A-Za-z0-9_-]{10,})/)||String(v||'').match(/[?&]id=([A-Za-z0-9_-]{10,})/);return m?m[1]:null};
+async function mudar(id,campos){if(db)await db.doc('roteiros/'+id).update(campos);else{Object.assign(roteiros.find(r=>r.id===id),campos);renderRoteiros()}}
+$('roteiros').addEventListener('click',async e=>{
+  const env=e.target.closest('[data-enviar]'),aj=e.target.closest('[data-ajuste]'),abre=e.target.closest('[data-abreaj]'),canc=e.target.closest('[data-cancelaed]'),re=e.target.closest('[data-reenviar]'),rd=e.target.closest('[data-redesign]');
+  if(rd){rd.disabled=true;await mudar(rd.dataset.redesign,{design:'na_fila',design_erro:''});return}
+  if(abre){const b=$('ajbox-'+abre.dataset.abreaj);if(b){b.hidden=!b.hidden}return}
+  if(env){const id=env.dataset.enviar,v=$('lk-'+id).value.trim(),o=origemDrive(v);if(!o){$('msg-'+id).textContent='Cole um link do Google Drive válido (de um arquivo ou de uma pasta).';return}
+    env.disabled=true;await mudar(id,{video_bruto:v,...o,edicao:'na_fila',edicao_pedida_em:Date.now(),status:'Gravado'});return}
+  if(aj){const id=aj.dataset.ajuste,t=$('aj-'+id).value.trim();if(!t)return;aj.disabled=true;await mudar(id,{edicao:'ajuste',ajuste_pedido:t,ajuste_em:Date.now(),publicar:false});return}
+  if(canc){canc.disabled=true;await mudar(canc.dataset.cancelaed,{edicao:''});return}
+  if(re){re.disabled=true;await mudar(re.dataset.reenviar,{edicao:'na_fila',edicao_erro:''});return}
+});
+$('roteiros').addEventListener('click',async e=>{const b=e.target.closest('[data-copiar]');if(!b)return;const r=roteiros.find(x=>x.id===b.dataset.copiar);
+  try{await navigator.clipboard.writeText(r.chamador.texto);b.textContent='Copiado ✓'}catch(_){b.textContent='Não deu para copiar: selecione o texto'}});
+$('roteiros').onclick=async e=>{const p=e.target.closest('[data-pub]'),d=e.target.closest('[data-despub]');const id=(p||d)?.dataset.pub||(p||d)?.dataset.despub;if(!id)return;
+  const v=!!p;(p||d).disabled=true;if(db)await db.doc('roteiros/'+id).update({publicar:v,aprovado_pub_em:Date.now()});else{roteiros.find(r=>r.id===id).publicar=v;renderRoteiros()}};
+$('extraForm').onsubmit=async e=>{e.preventDefault();const v=$('exLink').value.trim(),o=origemDrive(v);if(!o){$('exMsg').textContent='Cole um link do Google Drive válido (de um arquivo ou de uma pasta).';return}
+  const d=hoje(),id=d+'-x'+Date.now().toString(36),doc={n:0,tipo:'Extra',tema:$('exTitulo').value.trim(),headline:$('exTitulo').value.trim(),gancho:'',roteiro:[],cta:'Comenta MERCADO',horario:$('exHora').value,data:d,status:'Gravado',criado:Date.now(),video_bruto:v,...o,edicao:'na_fila',edicao_pedida_em:Date.now()};
+  if(db)await db.collection('roteiros').doc(id).set(doc);else{roteiros.unshift({...doc,id});renderRoteiros()}
+  e.target.reset();$('exMsg').textContent='Enviado! O Editor pega na próxima rodada.'};
+$('roteiros').onchange=async e=>{const s=e.target.closest('[data-st]');if(!s)return;const id=s.dataset.st;if(db)await db.doc('roteiros/'+id).update({status:s.value});else{roteiros.find(r=>r.id===id).status=s.value;kpis()}};
+
+/* ---------- tarefas ---------- */
+const URG={Urgente:0,Alta:1,'Média':2,Baixa:3},ST=['Não começou','Em andamento','Concluída'];
+function dataBR(d){if(!d)return '';const [a,m,dd]=d.split('-');return `${dd}/${m}/${a}`}
+function renderTarefas(){
+  const el=$('tarefasLista');if(!el)return;const h=hoje();
+  let l=tarefas.filter(t=>tfFiltro==='todas'||(tfFiltro==='concluidas'?t.status==='Concluída':t.status!=='Concluída'));
+  l.sort((a,b)=>(a.status==='Concluída')-(b.status==='Concluída')||(URG[a.urgencia]??9)-(URG[b.urgencia]??9)||(a.prazo||'9999').localeCompare(b.prazo||'9999')||(a.criado||0)-(b.criado||0));
+  el.innerHTML=l.length?l.map(t=>{const id=esc(t.id),feita=t.status==='Concluída',atras=!feita&&t.prazo&&t.prazo<h,ehHoje=!feita&&t.prazo===h;
+    return `<article class="card tf${feita?' feita':''}${atras?' atrasada':''}${ehHoje?' hoje':''}">
+      <div><span class="urg urg-${esc(t.urgencia||'Média')}">${esc(t.urgencia||'Média')}</span>${t.prazo?` <span class="${atras?'temp-quente':ehHoje?'temp-morno':'mut'}">${atras?'⚠️ Atrasada · ':ehHoje?'📌 Hoje · ':'📅 '}${dataBR(t.prazo)}</span>`:''}</div>
+      <h3>${esc(t.nome)}</h3>${t.desc?`<p class="mut">${esc(t.desc)}</p>`:''}
+      <div class="row" style="align-items:center"><select aria-label="Status de ${esc(t.nome)}" data-tfst="${id}" style="flex:1 1 160px">${ST.map(x=>`<option${x===t.status?' selected':''}>${x}</option>`).join('')}</select>
+      ${feita?'':`<button class="sm" data-tfok="${id}" type="button">✓ Concluir</button>`}<button class="sm ghost" data-tfdel="${id}" type="button">Apagar</button></div></article>`}).join('')
+    :`<div class="card"><p class="mut" style="margin:0">${tfFiltro==='concluidas'?'Nenhuma tarefa concluída ainda.':'Nenhuma tarefa aberta. 🎉'}</p></div>`;
+}
+$('tfForm').onsubmit=async e=>{e.preventDefault();const nome=$('tfNome').value.trim();if(!nome)return;
+  const doc={nome,desc:$('tfDesc').value.trim(),urgencia:$('tfUrg').value,prazo:$('tfPrazo').value||'',status:$('tfStatus').value,criado:Date.now()},id='t'+Date.now().toString(36);
+  if(db)await db.collection('tarefas').doc(id).set(doc);else{tarefas.push({...doc,id});renderTarefas()}
+  e.target.reset();$('tfUrg').value='Média';$('tfMsg').textContent='Tarefa adicionada.';setTimeout(()=>$('tfMsg').textContent='',2500)};
+async function mudarTarefa(id,campos){if(db)await db.doc('tarefas/'+id).update(campos);else{Object.assign(tarefas.find(t=>t.id===id),campos);renderTarefas()}}
+$('tarefasLista').addEventListener('change',e=>{const s=e.target.closest('[data-tfst]');if(s)mudarTarefa(s.dataset.tfst,{status:s.value,...(s.value==='Concluída'?{concluida_em:Date.now()}:{})})});
+$('tarefasLista').addEventListener('click',async e=>{const ok=e.target.closest('[data-tfok]'),d=e.target.closest('[data-tfdel]');
+  if(ok){ok.disabled=true;await mudarTarefa(ok.dataset.tfok,{status:'Concluída',concluida_em:Date.now()});return}
+  if(d){if(!d.dataset.ok){d.dataset.ok=1;d.textContent='Confirmar?';return}const id=d.dataset.tfdel;if(db)await db.doc('tarefas/'+id).delete();else{tarefas=tarefas.filter(t=>t.id!==id);renderTarefas()}}});
+$('tfFiltro').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;tfFiltro=b.dataset.f;$('tfFiltro').querySelectorAll('button').forEach(x=>x.classList.toggle('ghost',x!==b));renderTarefas()};
+
+/* ---------- rotas ---------- */
+function rota(){
+  let h=(location.hash||'#central').slice(1);if(h==='oraculo'||h==='espiao')h='agente-'+h;
+  let v=h.startsWith('agente-')?'agente':h;if(!$('v-'+v))v='central';
+  if(v==='agente'){const id=h.slice(7);if(id==='cerebro'||AG.some(a=>a.id===id))abrirAgente(id);else v='central'}else agAtual=null;
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(v==='agente'?'central':v)));
+  if(v==='central')tamanho();
+}
+addEventListener('hashchange',()=>{rota();scrollTo(0,0)});
+rota();renderTarefas();renderRefs();renderPerfil();kpis();renderRoteiros();renderReelsTeste();renderYouTube();renderBoard();pintarNos();requestAnimationFrame(quadro);
+
+(async()=>{
+  db=await new Promise(r=>iniciarApp(r));
+  const t=setTimeout(()=>{$('dbMsg').textContent='Ainda carregando seus dados... confira a conexão.'},10000);
+  const ok=()=>{clearTimeout(t);if($('dbMsg').textContent.startsWith('Ainda'))$('dbMsg').textContent=''};
+  const map=s=>s.docs.map(d=>({...d.data(),id:d.id}));
+  const erro=e=>{clearTimeout(t);$('dbMsg').textContent='Erro ao carregar dados: '+(e.message||e.code)};
+  db.doc('config/perfil').onSnapshot(s=>{ok();if(s.exists){perfil={...PADRAO,...s.data()};renderRefs();renderPerfil()}},erro);
+  db.collection('roteiros').orderBy('criado','desc').limit(60).onSnapshot(s=>{ok();roteiros=map(s);kpis();renderRoteiros()},erro);
+  db.collection('youtube').onSnapshot(s=>{ok();ytVideos=map(s);renderYouTube()},erro);
+  db.collection('reels_teste').onSnapshot(s=>{ok();reelsTeste=map(s);renderReelsTeste()},erro);
+  db.doc('config/reels_teste').onSnapshot(s=>{rtCfg=s.exists?s.data():{};renderReelsTeste()},erro);
+  db.collection('leads').orderBy('criado','asc').limit(500).onSnapshot(s=>{ok();leads=map(s);kpis();renderBoard()},erro);
+  db.collection('tarefas').onSnapshot(s=>{ok();tarefas=map(s);renderTarefas()},erro);
+  db.collection('analises').orderBy('criado','desc').limit(5).onSnapshot(s=>{ok();analises=map(s);renderAnalise()},erro);
+  db.doc('config/base').onSnapshot(s=>{base=s.exists?s.data():null;pintarExtra()},erro);
+  db.doc('config/regras').onSnapshot(s=>{regras=s.exists?(s.data().regras||[]):[];pintarExtra()},erro);
+  db.collection('relatorios').onSnapshot(s=>{s.docs.forEach(d=>{if(d.id==='oraculo'||d.id==='espiao')relat[d.id]=d.data()});pintarExtra()},erro);
+  db.collection('ordens').onSnapshot(s=>{ordens=map(s);pintarOrdens()},erro);
+  db.collection('espiao').onSnapshot(s=>{espiaoItens=map(s);pintarExtra()},erro);
+  db.collection('atividade').onSnapshot(s=>{ok();s.docs.forEach(d=>{ativ[d.id]=d.data()});pintarNos()},erro);
+})();
+}
+</script>
+<div class="rodape-app"><button id="btPush" class="ghost sm" type="button">🔔 Ativar notificações</button> <button id="btSair" class="ghost sm" type="button">Sair do app</button><p class="mut" id="pushMsgRod" role="status"></p></div>
+</body>
+</html>

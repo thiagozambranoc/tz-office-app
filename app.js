@@ -3,6 +3,10 @@ const SUPA = 'https://jhwdnftfgdngwuicresy.supabase.co';
 const SUPA_KEY = 'sb_publishable_HJXoN32Obq_RQvRwQttNEw_8ZRoohij';
 const sb = supabase.createClient(SUPA, SUPA_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 
+const PREFIXO = window.APP_PREFIXO || '';
+const NOME_APP = window.APP_NOME || 'TZ OFFICE';
+const col = c => PREFIXO + c;
+
 function criarBanco() {
   const urls = {};
   const ouvintes = new Map(); // colecao -> Set de funções de recarga
@@ -22,7 +26,7 @@ function criarBanco() {
     });
   }
   async function buscar(c) {
-    const { data, error } = await sb.from('docs').select('id,data,version,updated_at').eq('colecao', c);
+    const { data, error } = await sb.from('docs').select('id,data,version,updated_at').eq('colecao', col(c));
     if (error) throw error;
     await hidratar(c, data);
     return data;
@@ -34,8 +38,8 @@ function criarBanco() {
     ouvintes.get(c).add(recarga);
     if (!canais.has(c)) {
       let t = null;
-      const ch = sb.channel('docs-' + c)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'docs', filter: 'colecao=eq.' + c },
+      const ch = sb.channel('docs-' + col(c))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'docs', filter: 'colecao=eq.' + col(c) },
           () => { clearTimeout(t); t = setTimeout(() => ouvintes.get(c).forEach(f => f()), 250); })
         .subscribe();
       canais.set(c, ch);
@@ -50,15 +54,15 @@ function criarBanco() {
   function doc(c, id) {
     return {
       async update(campos) {
-        const { error } = await sb.rpc('doc_merge', { p_colecao: c, p_id: id, p_patch: campos });
+        const { error } = await sb.rpc('doc_merge', { p_colecao: col(c), p_id: id, p_patch: campos });
         if (error) throw error;
       },
       async set(data) {
-        const { error } = await sb.from('docs').upsert({ colecao: c, id, data });
+        const { error } = await sb.from('docs').upsert({ colecao: col(c), id, data });
         if (error) throw error;
       },
       async delete() {
-        const { error } = await sb.from('docs').delete().eq('colecao', c).eq('id', id);
+        const { error } = await sb.from('docs').delete().eq('colecao', col(c)).eq('id', id);
         if (error) throw error;
       },
       onSnapshot(cb, erro) {
@@ -143,22 +147,22 @@ async function idAparelho(endpoint) {
 async function ativarPush(msg) {
   try {
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-      msg.textContent = /iPhone|iPad/.test(navigator.userAgent) ? 'No iPhone, abra o TZ OFFICE pelo ícone da tela inicial (não pelo Safari) para ativar.' : 'Este navegador não aceita notificações.';
+      msg.textContent = /iPhone|iPad/.test(navigator.userAgent) ? 'No iPhone, abra o ' + NOME_APP + ' pelo ícone da tela inicial (não pelo Safari) para ativar.' : 'Este navegador não aceita notificações.';
       return;
     }
     const perm = await Notification.requestPermission();
-    if (perm !== 'granted') { msg.textContent = 'Notificações bloqueadas. Libere nos Ajustes do celular → Notificações → TZ OFFICE.'; return; }
+    if (perm !== 'granted') { msg.textContent = 'Notificações bloqueadas. Libere nos Ajustes do celular → Notificações → ' + NOME_APP + '.'; return; }
     const reg = await navigator.serviceWorker.ready;
     const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUB) });
     const id = await idAparelho(sub.endpoint);
-    const { error } = await sb.from('docs').upsert({ colecao: 'push', id, data: { sub: sub.toJSON(), criado: Date.now(), aparelho: navigator.userAgent.slice(0, 120) } });
+    const { error } = await sb.from('docs').upsert({ colecao: col('push'), id, data: { sub: sub.toJSON(), criado: Date.now(), aparelho: navigator.userAgent.slice(0, 120) } });
     if (error) throw error;
     msg.textContent = '✅ Notificações ativadas neste aparelho.';
     document.getElementById('pushBanner')?.remove();
   } catch (e) { msg.textContent = 'Não deu para ativar: ' + (e.message || e); }
 }
 function mostrarBannerPush() {
-  if (!('Notification' in window) || Notification.permission === 'granted' || localStorage.getItem('pushDispensado')) return;
+  if (!('Notification' in window) || Notification.permission === 'granted' || localStorage.getItem(PREFIXO + 'pushDispensado')) return;
   const d = document.createElement('div');
   d.id = 'pushBanner';
   d.className = 'band';
@@ -166,6 +170,6 @@ function mostrarBannerPush() {
     <button type="button" id="pushSim">Ativar avisos</button><button type="button" class="ghost sm" id="pushNao">Agora não</button><span class="mut" id="pushMsg" role="status" style="flex:1 1 100%"></span></div>`;
   document.querySelector('nav')?.after(d);
   d.querySelector('#pushSim').onclick = () => ativarPush(d.querySelector('#pushMsg'));
-  d.querySelector('#pushNao').onclick = () => { localStorage.setItem('pushDispensado', '1'); d.remove(); };
+  d.querySelector('#pushNao').onclick = () => { localStorage.setItem(PREFIXO + 'pushDispensado', '1'); d.remove(); };
 }
 document.addEventListener('click', e => { if (e.target.id === 'btPush') ativarPush(document.getElementById('pushMsgRod')); });
