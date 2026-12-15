@@ -13,8 +13,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <script>window.APP_PREFIXO="aureon_";window.APP_NOME="Aureon";</script>
-<script src="supabase.js?v=20261213021543"></script>
-<script src="app.js?v=20261213021543"></script>
+<script src="supabase.js?v=20261215141214"></script>
+<script src="app.js?v=20261215141214"></script>
 <title>Aureon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -865,11 +865,13 @@ function kpis(){
   $('kpis').innerHTML=k.map(([n,t])=>`<div class="kpi"><b>${n}</b><span>${t}</span></div>`).join('');
 }
 const quando=r=>{const h=String(r.horario||'');const agora=new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hour12:false});return (r.data&&r.data<hoje())||(h&&h<=agora)?'agora (em até 30 min)':'às '+h};
+const MANUAL=!!window.APP_PREFIXO;
 const ehBlob=u=>typeof u==='string'&&u.startsWith('https://jhwdnftfgdngwuicresy.supabase.co/storage/');
 function videoHTML(r){
   if(r.tipo==='Carrossel')return carrosselHTML(r);
   const id=esc(r.id),player=ehBlob(r.video_url)?`<video class="player" src="${esc(r.video_url)}#t=0.5" controls playsinline preload="metadata"></video>`:'';
-  if(r.publicado)return `<div class="vid ok-v"><b>✓ Publicado</b>${r.permalink&&String(r.permalink).startsWith('https://')?` · <a href="${esc(r.permalink)}">ver no Instagram</a>`:''}${player}</div>`;
+  if(r.publicado)return `<div class="vid ok-v"><b>✓ Publicado</b>${r.permalink&&String(r.permalink).startsWith('https://')?` · <a href="${esc(r.permalink)}">ver no Instagram</a>`:''}${MANUAL?` <button class="ghost sm" data-desfeito="${id}">Desmarcar</button>`:''}${player}</div>`;
+  if(MANUAL)return `<div class="vid envio"><b>📲 Postagem manual</b><span class="mut"> · grave, edite e poste pelo Instagram com a legenda acima; depois marque aqui</span>${player}<div class="row"><button class="ghost sm" data-copleg="${id}">Copiar legenda</button><button class="sm" data-feito="${id}">✓ Publicado</button><span class="mut" id="cl-${id}"></span></div></div>`;
   if(r.erro_pub)return `<div class="vid"><span class="temp-quente">Não publicou: ${esc(r.erro_pub)}</span>${player}</div>`;
   const ed=r.edicao||'';
   if(ed==='erro')return `<div class="vid"><span class="temp-quente">O Editor não conseguiu: ${esc(r.edicao_erro||'erro')}</span><div class="row"><button class="sm" data-reenviar="${id}">Tentar de novo</button></div></div>`;
@@ -911,7 +913,7 @@ function renderRoteiros(){
   const fut=roteiros.filter(r=>r.data>hoje()&&r.tipo!=='Carrossel').sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:a.n-b.n);
   const lista=[...(h.length?h:roteiros.filter(r=>r.data<hoje()).slice(0,5)),...fut];
   $('hojeTitulo').textContent=h.length||!lista.length?'Roteiros de hoje':'Últimos roteiros';
-  let ultData='';const sep=r=>{if(r.data<=hoje()||r.data===ultData)return '';ultData=r.data;const [y,m,d]=r.data.split('-');const pr=fut.filter(x=>x.data===r.data),gr=pr.filter(x=>x.video_path||x.edicao).length;return `<h3 class="sep-dia">📅 Adiantado · ${d}/${m} <span class="mut">${gr}/${pr.length} gravados — grava quando puder, o Publicador posta no dia</span></h3>`};
+  let ultData='';const sep=r=>{if(r.data<=hoje()||r.data===ultData)return '';ultData=r.data;const [y,m,d]=r.data.split('-');const pr=fut.filter(x=>x.data===r.data),gr=pr.filter(x=>MANUAL?x.publicado:(x.video_path||x.edicao)).length;return `<h3 class="sep-dia">📅 Adiantado · ${d}/${m} <span class="mut">${gr}/${pr.length} ${MANUAL?'publicados — grava quando puder e marca ✓ Publicado quando postar':'gravados — grava quando puder, o Publicador posta no dia'}</span></h3>`};
   $('roteiros').innerHTML=lista.length?lista.map(r=>sep(r)+(r=>{const t=(r.tipo||'').toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');
     const opts=(r.tipo==='Carrossel'?STATUS_CAR:STATUS),sel=`<label for="st-${esc(r.id)}">Status</label><select id="st-${esc(r.id)}" data-st="${esc(r.id)}">${opts.map(s=>`<option${s===r.status?' selected':''}>${s}</option>`).join('')}</select>`;
     const leg=`<details><summary>Legenda e hashtags</summary><p style="white-space:pre-wrap">${esc(r.legenda)}</p><p class="mut">${esc((r.hashtags||[]).join(' '))}</p></details>`;
@@ -963,6 +965,10 @@ async function mudar(id,campos){if(db)await db.doc('roteiros/'+id).update(campos
 $('roteiros').addEventListener('click',async e=>{
   const env=e.target.closest('[data-enviar]'),aj=e.target.closest('[data-ajuste]'),abre=e.target.closest('[data-abreaj]'),canc=e.target.closest('[data-cancelaed]'),re=e.target.closest('[data-reenviar]'),rd=e.target.closest('[data-redesign]');
   if(rd){rd.disabled=true;await mudar(rd.dataset.redesign,{design:'na_fila',design_erro:''});return}
+  const fe=e.target.closest('[data-feito]'),dfe=e.target.closest('[data-desfeito]'),cl=e.target.closest('[data-copleg]');
+  if(fe){fe.disabled=true;await mudar(fe.dataset.feito,{publicado:true,publicado_em:Date.now(),status:'Postado'});return}
+  if(dfe){dfe.disabled=true;await mudar(dfe.dataset.desfeito,{publicado:false,status:'A gravar'});return}
+  if(cl){const r=roteiros.find(x=>x.id===cl.dataset.copleg);if(r){const t=(r.legenda||'')+((r.hashtags||[]).length?'\n\n'+r.hashtags.join(' '):'');try{await navigator.clipboard.writeText(t);$('cl-'+r.id).textContent='Copiada ✓'}catch(_){$('cl-'+r.id).textContent='Não deu para copiar: segure o texto da legenda e copie'}}return}
   if(abre){const b=$('ajbox-'+abre.dataset.abreaj);if(b){b.hidden=!b.hidden}return}
   if(env){const id=env.dataset.enviar,v=$('lk-'+id).value.trim(),o=origemDrive(v);if(!o){$('msg-'+id).textContent='Cole um link do Google Drive válido (de um arquivo ou de uma pasta).';return}
     env.disabled=true;await mudar(id,{video_bruto:v,...o,edicao:'na_fila',edicao_pedida_em:Date.now(),status:'Gravado'});return}
