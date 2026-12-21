@@ -13,8 +13,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <script>window.APP_PREFIXO="aureon_";window.APP_NOME="Aureon";</script>
-<script src="supabase.js?v=20261217200837"></script>
-<script src="app.js?v=20261217200837"></script>
+<script src="supabase.js?v=20261221155108"></script>
+<script src="app.js?v=20261221155108"></script>
 <title>Aureon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -218,7 +218,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 </section>
 
 <section class="view band" id="v-hoje">
-  <div class="subabas" role="tablist"><button class="on" data-sub="rot" role="tab">📝 Roteiros</button></div>
+  <div class="subabas" role="tablist"><button class="on" data-sub="rot" role="tab">📝 Roteiros</button><button data-sub="im" role="tab" id="subIm" hidden>🖼️ Imagens</button></div>
   <div id="sub-yt" hidden>
     <div class="row" style="justify-content:space-between;margin:0 0 6px"><h2 style="margin:0">YouTube</h2><span class="pill" id="ytConta"></span></div>
     <p class="mut" style="margin:0 0 12px">1 vídeo por dia, horizontal, de 10 a 15 min. Grave os takes <b>na ordem</b> e coloque todos numa pasta do Google Drive (compartilhada como "qualquer pessoa com o link"). O Editor junta tudo na ordem dos arquivos, edita e deixa pronto para aprovar.</p>
@@ -231,6 +231,12 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
       <p class="mut">Coloque nessa pasta os seus vídeos (pode ir adicionando sempre). Compartilhe como "qualquer pessoa com o link" e cole aqui.</p>
       <div class="row"><input id="rtPasta" placeholder="https://drive.google.com/drive/folders/..." inputmode="url" style="flex:3 1 260px"><button class="sm" id="rtSalvarPasta">Salvar pasta</button><span class="mut" id="rtPastaMsg"></span></div><div id="rtVideos"></div></details>
     <div class="grid" id="reelsTeste"></div>
+  </div>
+  <div id="sub-im" hidden>
+    <div class="row" style="justify-content:space-between;margin:0 0 6px"><h2 style="margin:0" id="imTitulo">Imagens</h2>
+      <div class="row" id="imIdioma" style="gap:6px"><button class="sm" data-imlang="imagens">🇧🇷 Aureon</button><button class="ghost sm" data-imlang="imagens_es">🇪🇸 Don Aureon</button></div></div>
+    <p class="mut" style="margin:0 0 12px">Posts de foto com a frase no papel. Toque em <b>Abrir imagem</b>, segure e salve na galeria, poste no feed com a legenda e marque <b>✓ Publicado</b>.</p>
+    <div class="grid" id="imLista"></div>
   </div>
   <div id="sub-rot">
   <div class="row" style="justify-content:space-between;margin:0 0 14px">
@@ -385,9 +391,9 @@ $('ytLista').addEventListener('click',async e=>{
 
 /* ---------- Reels Teste ---------- */
 document.querySelector('.subabas').addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(!b)return;
-  document.querySelectorAll('.subabas button').forEach(x=>x.classList.toggle('on',x===b));$('sub-rt').hidden=b.dataset.sub!=='rt';$('sub-yt').hidden=b.dataset.sub!=='yt';$('sub-rot').hidden=b.dataset.sub!=='rot';
+  document.querySelectorAll('.subabas button').forEach(x=>x.classList.toggle('on',x===b));$('sub-rt').hidden=b.dataset.sub!=='rt';$('sub-yt').hidden=b.dataset.sub!=='yt';$('sub-rot').hidden=b.dataset.sub!=='rot';$('sub-im').hidden=b.dataset.sub!=='im';
   try{localStorage.setItem('tzSub',b.dataset.sub)}catch(_){}});
-try{const sv=null;if(sv==='rt'||sv==='yt')document.querySelector(`[data-sub="${sv}"]`).click()}catch(_){}
+try{const sv=null;if(sv==='rt'||sv==='yt'||(sv==='im'&&window.APP_PREFIXO))document.querySelector(`[data-sub="${sv}"]`).click()}catch(_){}
 const rtArquivos={};let rtAssin='';
 window.__rtTeste=v=>{reelsTeste=v;renderReelsTeste()};
 function renderReelsTeste(){
@@ -869,6 +875,19 @@ function kpis(){
 }
 const quando=r=>{const h=String(r.horario||'');const agora=new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hour12:false});return (r.data&&r.data<hoje())||(h&&h<=agora)?'agora (em até 30 min)':'às '+h};
 const MANUAL=!!window.APP_PREFIXO;
+let IC='imagens',imagensPt=[],imagensEs=[];
+function renderImagens(){const L=(IC==='imagens_es'?imagensEs:imagensPt).slice().sort((a,b)=>((b.data||'')+(b.hora||'')).localeCompare((a.data||'')+(a.hora||'')));
+  $('imTitulo').textContent=(IC==='imagens_es'?'Don Aureon · ':'')+'Imagens';
+  const pend=L.filter(x=>!x.publicado).length;
+  if(!L.length){$('imLista').innerHTML='<p class="mut">Ainda não tem imagens. Elas chegam todo dia junto com os roteiros.</p>';return}
+  let ult='';$('imLista').innerHTML=`<p class="mut" style="grid-column:1/-1;margin:0">${pend} para postar · ${L.length-pend} publicadas</p>`+L.map(r=>{const [y,m,d]=(r.data||'--').split('-');
+    const cab=r.data!==ult?(ult=r.data,`<h3 class="sep-dia" style="grid-column:1/-1">📅 ${d}/${m}</h3>`):'';
+    const leg=(r.legenda||'')+((r.hashtags||[]).length?'\n\n'+r.hashtags.join(' '):'');
+    return cab+`<div class="card" style="${r.publicado?'opacity:.55':''}"><div class="row" style="justify-content:space-between;margin:0 0 8px"><b>${esc(r.hora||'')}</b><span class="pill">${r.publicado?'✓ Publicado':'Para postar'}</span></div>
+      ${r.image_url?`<img src="${r.image_url}" alt="" loading="lazy" style="width:100%;border-radius:12px;display:block">`:'<p class="mut">Imagem carregando…</p>'}
+      <p style="margin:10px 0 4px"><b>${esc(r.frase||'')}</b></p>
+      <details><summary class="mut">Ver legenda</summary><p style="white-space:pre-wrap;margin:6px 0">${esc(leg)}</p></details>
+      <div class="row" style="margin-top:8px">${r.image_url?`<a class="btn ghost sm" href="${r.image_url}" target="_blank" rel="noopener" download>Abrir imagem</a>`:''}<button class="ghost sm" data-imcop="${r.id}">Copiar legenda</button>${r.publicado?`<button class="ghost sm" data-imdes="${r.id}">Desmarcar</button>`:`<button class="sm" data-imfeito="${r.id}">✓ Publicado</button>`}<span class="mut" id="imc-${r.id}"></span></div></div>`}).join('')}
 const legTk=r=>r.legenda_tiktok||((r.headline||'')+(r.legenda?'\n'+String(r.legenda).split('\n').slice(1).filter(l=>!/^Segue/i.test(l)).join('\n'):''));
 const tagsTk=r=>(r.hashtags_tiktok||[...(r.hashtags||[]).slice(0,4),'#fyp']).join(' ');
 function tkHTML(r){if(RC==='roteiros_es'||!r.data||r.data<'2026-12-16')return '';const id=esc(r.id);
@@ -969,6 +988,12 @@ $('board').onclick=async e=>{const m=e.target.closest('[data-mv]'),d=e.target.cl
 const pastaDrive=v=>{const m=String(v||'').match(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([A-Za-z0-9_-]{10,})/);return m?m[1]:null};
 const origemDrive=v=>{const p=pastaDrive(v);if(p)return{drive_pasta:p,drive_id:''};const f=linkDrive(v);return f?{drive_id:f,drive_pasta:''}:null};
 const linkDrive=v=>{const m=String(v||'').match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([A-Za-z0-9_-]{10,})/)||String(v||'').match(/[?&]id=([A-Za-z0-9_-]{10,})/);return m?m[1]:null};
+$('imIdioma').onclick=e=>{const b=e.target.closest('[data-imlang]');if(!b)return;IC=b.dataset.imlang;$('imIdioma').querySelectorAll('[data-imlang]').forEach(x=>x.classList.toggle('ghost',x!==b));renderImagens()};
+$('imLista').addEventListener('click',async e=>{const c=e.target.closest('[data-imcop]'),f=e.target.closest('[data-imfeito]'),u=e.target.closest('[data-imdes]');
+  const L=IC==='imagens_es'?imagensEs:imagensPt;
+  if(c){const r=L.find(x=>x.id===c.dataset.imcop);const t=(r.legenda||'')+((r.hashtags||[]).length?'\n\n'+r.hashtags.join(' '):'');try{await navigator.clipboard.writeText(t);$('imc-'+r.id).textContent='Copiada ✓'}catch(_){$('imc-'+r.id).textContent='Abra "Ver legenda", segure e copie'}return}
+  if(f){f.disabled=true;await db.doc(IC+'/'+f.dataset.imfeito).update({publicado:true,publicado_em:new Date().toISOString()});return}
+  if(u){u.disabled=true;await db.doc(IC+'/'+u.dataset.imdes).update({publicado:false,publicado_em:null});return}});
 $('rtIdioma').onclick=e=>{const b=e.target.closest('[data-lang]');if(!b)return;RC=b.dataset.lang;roteiros=RC==='roteiros_es'?roteirosEs:roteirosPt;
   $('rtIdioma').querySelectorAll('[data-lang]').forEach(x=>x.classList.toggle('ghost',x!==b));renderRoteiros()};
 async function mudar(id,campos){if(db)await db.doc(RC+'/'+id).update(campos);else{Object.assign(roteiros.find(r=>r.id===id),campos);renderRoteiros()}}
@@ -1046,7 +1071,10 @@ rota();renderTarefas();renderRefs();renderPerfil();kpis();renderRoteiros();rende
   const erro=e=>{clearTimeout(t);$('dbMsg').textContent='Erro ao carregar dados: '+(e.message||e.code)};
   db.doc('config/perfil').onSnapshot(s=>{ok();if(s.exists){perfil={...PADRAO,...s.data()};renderRefs();renderPerfil()}},erro);
   db.collection('roteiros').orderBy('criado','desc').limit(60).onSnapshot(s=>{ok();roteirosPt=map(s);if(RC==='roteiros')roteiros=roteirosPt;kpis();renderRoteiros()},erro);
-  if(window.APP_PREFIXO){$('rtIdioma').hidden=false;db.collection('roteiros_es').orderBy('criado','desc').limit(60).onSnapshot(s=>{roteirosEs=map(s);if(RC==='roteiros_es'){roteiros=roteirosEs;renderRoteiros()}},erro)}
+  if(window.APP_PREFIXO){$('subIm').hidden=false;
+    db.collection('imagens').orderBy('criado','desc').limit(80).onSnapshot(s=>{imagensPt=map(s);if(IC==='imagens')renderImagens()},erro);
+    db.collection('imagens_es').orderBy('criado','desc').limit(80).onSnapshot(s=>{imagensEs=map(s);if(IC==='imagens_es')renderImagens()},erro);
+    $('rtIdioma').hidden=false;db.collection('roteiros_es').orderBy('criado','desc').limit(60).onSnapshot(s=>{roteirosEs=map(s);if(RC==='roteiros_es'){roteiros=roteirosEs;renderRoteiros()}},erro)}
   db.collection('youtube').onSnapshot(s=>{ok();ytVideos=map(s);renderYouTube()},erro);
   db.collection('reels_teste').onSnapshot(s=>{ok();reelsTeste=map(s);renderReelsTeste()},erro);
   db.doc('config/reels_teste').onSnapshot(s=>{rtCfg=s.exists?s.data():{};renderReelsTeste()},erro);

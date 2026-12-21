@@ -13,15 +13,15 @@ function criarBanco() {
   const canais = new Map();
 
   async function hidratar(c, docs) {
-    if (c !== 'roteiros' && c !== 'roteiros_es' && c !== 'reels_teste' && c !== 'youtube') return;
-    const todos = docs.flatMap(d => [d.data.video_path, d.data.thumb_path, ...(Array.isArray(d.data.imagens) ? d.data.imagens : [])]);
+    if (c !== 'roteiros' && c !== 'roteiros_es' && c !== 'reels_teste' && c !== 'youtube' && c !== 'imagens' && c !== 'imagens_es') return;
+    const todos = docs.flatMap(d => [d.data.video_path, d.data.thumb_path, d.data.image_path, ...(Array.isArray(d.data.imagens) ? d.data.imagens : [])]);
     const faltam = [...new Set(todos.filter(p => p && !urls[p]))];
     if (faltam.length) {
       const { data } = await sb.storage.from('videos').createSignedUrls(faltam, 12 * 3600);
       (data || []).forEach(x => { if (x.signedUrl) urls[x.path] = x.signedUrl; });
     }
     docs.forEach(d => {
-      const p = d.data.video_path; d.data.video_url = p && urls[p] ? urls[p] : ''; const tp = d.data.thumb_path; d.data.thumb_url = tp && urls[tp] ? urls[tp] : '';
+      const p = d.data.video_path; d.data.video_url = p && urls[p] ? urls[p] : ''; const tp = d.data.thumb_path; d.data.thumb_url = tp && urls[tp] ? urls[tp] : ''; const ip = d.data.image_path; if (ip) d.data.image_url = urls[ip] || '';
       if (Array.isArray(d.data.imagens)) d.data.imagens_url = d.data.imagens.map(x => urls[x]).filter(Boolean);
     });
   }
