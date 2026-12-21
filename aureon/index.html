@@ -13,8 +13,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <script>window.APP_PREFIXO="aureon_";window.APP_NOME="Aureon";</script>
-<script src="supabase.js?v=20261221155201"></script>
-<script src="app.js?v=20261221155201"></script>
+<script src="supabase.js?v=20261221192439"></script>
+<script src="app.js?v=20261221192439"></script>
 <title>Aureon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -798,6 +798,8 @@ function pintarExtra(){
     box.innerHTML=`<div class="card"><h3>🔮 Ontem, ${esc(r.dia||r.semana||'')}</h3><p>${esc(r.resumo||'')}</p>
     <div class="kpis mini"><div><b>${sinal(sg.ganho)}</b><span>seguidores</span></div><div><b>${esc(en.interacoes_var||'–')}</b><span>engajamento</span></div><div><b>${n(en.alcance)}</b><span>alcance ${esc(en.alcance_var||'')}</span></div><div><b>${n(m.leads)}</b><span>leads MERCADO</span></div></div>
     ${mv.titulo?`<h4>👀 Mais visto</h4><p><b>${esc(mv.titulo)}</b> <span class="mut">· ${n(mv.views)} views${mv.seguidores!=null?' · '+sinal(mv.seguidores)+' seguidores':''}</span>${mv.link?` · <a href="${esc(mv.link)}" target="_blank" rel="noopener">abrir</a>`:''}<br><small class="mut">${esc(mv.porque||'')}</small></p>`:''}
+    ${(r.taxa_envio||[]).length?`<h4>📤 Taxa de envio (envios ÷ alcance, 7 dias)</h4><p class="mut" style="margin:0 0 6px">Acima de 2,5% 🔥 = chance de ganhar as próximas ondas. Média comum: 0,5% a 1%.</p>${['pt','es'].map(c=>{const L=r.taxa_envio.filter(x=>(x.conta||'pt')===c).sort((x,y)=>(y.taxa||0)-(x.taxa||0));return L.length?`<p style="margin:8px 0 4px"><b>${c==='es'?'🇪🇸 Don Aureon':'🇧🇷 Aureon'}</b></p><ul>${L.map(x=>`<li>${(x.taxa||0)>=2.5?'🔥 ':''}<b>${Number(x.taxa||0).toLocaleString('pt-BR',{maximumFractionDigits:1})}%</b> · ${esc(x.titulo||'')} <span class="mut">(${n(x.envios)} envios ÷ ${n(x.alcance)} · ${esc(x.data||'')}${x.tipo==='imagem'?' · imagem':''})</span></li>`).join('')}</ul>`:''}).join('')}`:''}
+    ${r.imagens&&r.imagens.melhor?`<p class="mut"><b>🖼️ Melhor imagem:</b> ${esc(r.imagens.melhor)} (${n(r.imagens.views)} views · ${n(r.imagens.saved)} salvos · ${n(r.imagens.shares)} envios)</p>`:''}
     ${(r.destaques||[]).length?`<h4>⭐ Destaques</h4><ul>${r.destaques.map(d=>`<li><b>${esc(d.o_que)}:</b> ${esc(d.titulo)} <span class="mut">(${n(d.valor)})</span></li>`).join('')}</ul>`:''}
     <h4>📈 Engajamento</h4><ul class="mut"><li>Interações: ${n(en.interacoes)} ${esc(en.interacoes_var||'')}</li><li>Contas engajadas: ${n(en.contas_engajadas)} ${esc(en.engajadas_var||'')}</li><li>Views: ${n(en.views)} ${esc(en.views_var||'')}</li><li>Visitas ao perfil: ${n(en.visitas_perfil)} ${esc(en.visitas_var||'')}</li></ul>
     <h4>🔧 Ajustes de hoje</h4><ol>${(r.mudancas||[]).map(x=>`<li><b>${esc(x.o_que)}</b><br><small class="mut">${esc(x.porque||'')}</small></li>`).join('')}</ol>
