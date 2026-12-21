@@ -13,8 +13,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <script>window.APP_PREFIXO="aureon_";window.APP_NOME="Aureon";</script>
-<script src="supabase.js?v=20261221155108"></script>
-<script src="app.js?v=20261221155108"></script>
+<script src="supabase.js?v=20261221155201"></script>
+<script src="app.js?v=20261221155201"></script>
 <title>Aureon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -876,7 +876,7 @@ function kpis(){
 const quando=r=>{const h=String(r.horario||'');const agora=new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hour12:false});return (r.data&&r.data<hoje())||(h&&h<=agora)?'agora (em até 30 min)':'às '+h};
 const MANUAL=!!window.APP_PREFIXO;
 let IC='imagens',imagensPt=[],imagensEs=[];
-function renderImagens(){const L=(IC==='imagens_es'?imagensEs:imagensPt).slice().sort((a,b)=>((b.data||'')+(b.hora||'')).localeCompare((a.data||'')+(a.hora||'')));
+function renderImagens(){const L=(IC==='imagens_es'?imagensEs:imagensPt).slice().sort((a,b)=>(b.data||'').localeCompare(a.data||'')||(a.hora||'').localeCompare(b.hora||''));
   $('imTitulo').textContent=(IC==='imagens_es'?'Don Aureon · ':'')+'Imagens';
   const pend=L.filter(x=>!x.publicado).length;
   if(!L.length){$('imLista').innerHTML='<p class="mut">Ainda não tem imagens. Elas chegam todo dia junto com os roteiros.</p>';return}
