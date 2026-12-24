@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
-<script src="supabase.js?v=20261221192439"></script>
-<script src="app.js?v=20261221192439"></script>
+<script src="supabase.js?v=20261224190338"></script>
+<script src="app.js?v=20261224190338"></script>
 <title>TZ OFFICE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -897,7 +897,7 @@ function videoHTML(r){
   if(r.tipo==='Carrossel')return carrosselHTML(r);
   const id=esc(r.id),player=ehBlob(r.video_url)?`<video class="player" src="${esc(r.video_url)}#t=0.5" controls playsinline preload="metadata"></video>`:'';
   if(r.publicado)return `<div class="vid ok-v"><b>✓ Publicado</b>${r.permalink&&String(r.permalink).startsWith('https://')?` · <a href="${esc(r.permalink)}">ver no Instagram</a>`:''}${MANUAL?` <button class="ghost sm" data-desfeito="${id}">Desmarcar</button>`:''}${player}${MANUAL?tkHTML(r):''}</div>`;
-  if(MANUAL)return `<div class="vid envio"><b>📲 Postagem manual</b><span class="mut"> · grave, edite e poste pelo Instagram com a legenda acima; depois marque aqui</span>${player}<div class="row"><button class="ghost sm" data-copleg="${id}">Copiar legenda</button><button class="sm" data-feito="${id}">✓ Publicado</button><span class="mut" id="cl-${id}"></span></div>${tkHTML(r)}</div>`;
+  if(MANUAL)return `<div class="vid envio"><b>📲 Postagem manual</b><span class="mut"> · grave, edite e poste pelo Instagram com a legenda acima; depois marque aqui</span>${player}<label class="grav" style="display:flex;align-items:center;gap:10px;margin:10px 0;font-weight:600;cursor:pointer"><input type="checkbox" data-gravado="${id}" ${r.gravado?'checked':''} style="width:22px;height:22px;accent-color:#8a5cff"> 🎬 Gravado${r.gravado?' <span class="mut" style="font-weight:400">· pronto para postar</span>':''}</label><div class="row"><button class="ghost sm" data-copleg="${id}">Copiar legenda</button><button class="sm" data-feito="${id}">✓ Publicado</button><span class="mut" id="cl-${id}"></span></div>${tkHTML(r)}</div>`;
   if(r.erro_pub)return `<div class="vid"><span class="temp-quente">Não publicou: ${esc(r.erro_pub)}</span>${player}</div>`;
   const ed=r.edicao||'';
   if(ed==='erro')return `<div class="vid"><span class="temp-quente">O Editor não conseguiu: ${esc(r.edicao_erro||'erro')}</span><div class="row"><button class="sm" data-reenviar="${id}">Tentar de novo</button></div></div>`;
@@ -1003,6 +1003,7 @@ $('roteiros').addEventListener('click',async e=>{
   if(tf){tf.disabled=true;await mudar(tf.dataset.tkfeito,{tiktok_publicado:true,tiktok_em:Date.now()});return}
   if(tdf){tdf.disabled=true;await mudar(tdf.dataset.tkdesfeito,{tiktok_publicado:false});return}
   if(tc){const r=roteiros.find(x=>x.id===tc.dataset.tkcop);if(r){const t=legTk(r)+'\n\n'+tagsTk(r);try{await navigator.clipboard.writeText(t);$('tkc-'+r.id).textContent='Copiada ✓'}catch(_){$('tkc-'+r.id).textContent='Segure o texto e copie'}}return}
+  const gv=e.target.closest('[data-gravado]');if(gv&&gv.tagName==='INPUT'){gv.disabled=true;await mudar(gv.dataset.gravado,{gravado:gv.checked,gravado_em:gv.checked?Date.now():null,status:gv.checked?'Gravado':'A gravar'});return}
   const fe=e.target.closest('[data-feito]'),dfe=e.target.closest('[data-desfeito]'),cl=e.target.closest('[data-copleg]');
   if(fe){fe.disabled=true;await mudar(fe.dataset.feito,{publicado:true,publicado_em:Date.now(),status:'Postado'});return}
   if(dfe){dfe.disabled=true;await mudar(dfe.dataset.desfeito,{publicado:false,status:'A gravar'});return}
