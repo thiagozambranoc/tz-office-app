@@ -66,6 +66,17 @@ details[open] summary:after{content:"–"}
 details p{margin:10px 0 0;font-size:15.5px;color:#4a3d2c}
 .carta{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:22px;line-height:1.4}
 .assin{font-family:'Cormorant Garamond',Georgia,serif;font-size:30px;font-style:italic;color:var(--ouro3)}
+.vsl{position:relative;width:100%;max-width:420px;margin:24px auto 0;aspect-ratio:9/16;border-radius:18px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.6);border:1px solid rgba(230,185,85,.35);background:#000}
+.vsl video{width:100%;height:100%;display:block;object-fit:cover}
+.play{position:absolute;inset:0;border:0;background:rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;color:#fff;font-family:inherit}
+.play span{width:96px;height:96px;border-radius:50%;background:linear-gradient(180deg,#f0c96a,#c9962e);color:#1a1208;font-size:40px;display:flex;align-items:center;justify-content:center;padding-left:6px;box-shadow:0 0 0 10px rgba(230,185,85,.25)}
+.play em{font-style:normal;font-weight:600;font-size:15px;background:rgba(0,0,0,.55);padding:6px 14px;border-radius:99px}
+.play.pausado span{padding-left:0}
+.trava{margin-top:16px;font-size:13.5px;color:#bfa977}
+body:not(.liberado) .compra,body:not(.liberado) .fixo,body:not(.liberado) #preco .btn,body:not(.liberado) .btn{display:none!important}
+body.liberado .trava{display:none}
+.compra,.btn{animation:surge .6s ease}
+@keyframes surge{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 footer{background:#070503;color:#8a7a5c;text-align:center;font-size:12.5px;padding:28px 22px 90px}
 .fixo{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(15,12,8,.94);backdrop-filter:blur(6px);display:none;z-index:9}
 .fixo .btn{font-size:16px;padding:14px}
@@ -80,9 +91,15 @@ footer{background:#070503;color:#8a7a5c;text-align:center;font-size:12.5px;paddi
     <div class="selo">Desafio de 21 dias</div>
     <h1>Tua era de ouro<br>começa agora</h1>
     <p>10 minutos por dia com Deus para começar 2027 do jeito certo.</p>
-    <img class="capa" src="img/capa.jpg" alt="Capa do ebook Era de Ouro com Aureon">
-    <a class="btn" href="https://pay.cakto.com.br/3c8ma95_1592569">QUERO COMEÇAR MEUS 21 DIAS</a>
+    <div class="vsl" id="vsl">
+      <video id="vid" src="video/era-de-ouro.mp4" poster="video/poster.jpg" playsinline preload="metadata"></video>
+      <button class="play" id="play" aria-label="Assistir"><span>▶</span><em>Toca pra assistir com som</em></button>
+    </div>
+    <div class="trava" id="aviso">🔊 Assiste com som · o acesso aparece durante o vídeo</div>
+    <div class="compra">
+    <a class="btn" href="https://pay.cakto.com.br/3c8ma95_1592569" style="margin-top:26px">QUERO COMEÇAR MEUS 21 DIAS</a>
     <div class="sub" style="color:#a08a62">Ebook digital · acesso imediato no teu e-mail</div>
+    </div>
   </div>
 </header>
 
@@ -193,6 +210,16 @@ footer{background:#070503;color:#8a7a5c;text-align:center;font-size:12.5px;paddi
 <script>
 const f=document.getElementById('fixo'),p=document.getElementById('preco');
 addEventListener('scroll',()=>{const r=p.getBoundingClientRect();f.classList.toggle('on',scrollY>520&&(r.top>innerHeight||r.bottom<0))},{passive:true});
+
+const v=document.getElementById('vid'),pl=document.getElementById('play'),LIB=40;
+function libera(){if(!document.body.classList.contains('liberado')){document.body.classList.add('liberado');try{localStorage.setItem('edo_lib','1')}catch(e){}}}
+try{if(localStorage.getItem('edo_lib'))libera()}catch(e){}
+pl.addEventListener('click',()=>{v.play()});
+v.addEventListener('click',()=>{v.paused?v.play():v.pause()});
+v.addEventListener('play',()=>{pl.style.display='none'});
+v.addEventListener('pause',()=>{pl.style.display='flex';pl.querySelector('em').textContent='Toca pra continuar';});
+v.addEventListener('timeupdate',()=>{if(v.currentTime>=LIB)libera()});
+v.addEventListener('ended',libera);
 </script>
 </body>
 </html>
