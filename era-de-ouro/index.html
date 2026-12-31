@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Era de Ouro com Aureon · 21 dias com Deus para começar 2027</title>
+<meta name="description" content="Um desafio de 21 dias, 10 minutos por dia: versículo, reflexão, tarefa e oração para começar 2027 com Deus no centro.">
+<meta property="og:title" content="Era de Ouro com Aureon">
+<meta property="og:description" content="21 dias com Deus para começar 2027. 10 minutos por dia.">
+<meta property="og:image" content="img/produto.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ouro:#e6b955;--ouro2:#c9962e;--ouro3:#9a6a1c;--escuro:#0f0c08;--creme:#fbf6ea;--tinta:#2b2217}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;color:var(--tinta);background:var(--creme);line-height:1.55;-webkit-font-smoothing:antialiased}
+.serif{font-family:'Cormorant Garamond',Georgia,serif}
+h1,h2,h3,.carta,.dia b{font-variant-numeric:lining-nums}
+.wrap{max-width:560px;margin:0 auto;padding:0 22px}
+section{padding:56px 0}
+.selo{font-size:12px;letter-spacing:.28em;text-transform:uppercase;font-weight:600;color:var(--ouro3)}
+h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:34px;line-height:1.1;margin:10px 0 18px;font-weight:700}
+p{font-size:17px;margin-bottom:14px}
+.btn{display:block;text-align:center;background:linear-gradient(180deg,#f0c96a,#c9962e);color:#1a1208;font-weight:800;font-size:18px;letter-spacing:.02em;padding:18px 20px;border-radius:12px;text-decoration:none;box-shadow:0 8px 24px rgba(201,150,46,.35);transition:transform .15s}
+.btn:active{transform:scale(.98)}
+.sub{text-align:center;font-size:13px;color:#7a6a55;margin-top:10px}
+/* hero */
+.hero{background:radial-gradient(120% 70% at 50% 0%,#2a1f10 0%,#120d07 60%,#070503 100%);color:#f3e6c4;padding:40px 0 56px;text-align:center}
+.hero .selo{color:var(--ouro2)}
+.av{border-radius:50%;object-fit:cover;border:2px solid var(--ouro2);box-shadow:0 0 24px rgba(230,185,85,.3)}
+.chip{display:inline-flex;align-items:center;gap:10px;background:rgba(230,185,85,.08);border:1px solid rgba(230,185,85,.25);border-radius:99px;padding:5px 14px 5px 5px;margin-bottom:18px;font-size:14px;color:#e9d7ab}
+.hero h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:44px;line-height:1.02;color:var(--ouro);margin:14px 0 14px;text-shadow:0 0 30px rgba(230,185,85,.25)}
+.hero p{color:#e9d7ab;font-size:18px}
+.hero img.capa{width:62%;max-width:280px;border-radius:4px 10px 10px 4px;box-shadow:24px 30px 50px rgba(0,0,0,.6);margin:22px auto 28px;display:block;transform:rotate(-3deg)}
+.escuro{background:var(--escuro);color:#f3e6c4}
+.escuro .selo{color:var(--ouro2)}
+.escuro h2{color:var(--ouro)}
+.escuro p{color:#e2d2a8}
+.lista{list-style:none;margin:8px 0 6px}
+.lista li{padding:12px 0 12px 34px;position:relative;font-size:17px;border-bottom:1px solid rgba(154,106,28,.18)}
+.lista li:before{content:"✦";position:absolute;left:4px;top:11px;color:var(--ouro2);font-size:18px}
+.escuro .lista li{border-color:rgba(230,185,85,.15)}
+.semana{background:#fff;border:1px solid #ead9ad;border-radius:14px;padding:20px;margin-bottom:14px}
+.semana .n{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--ouro3);font-weight:700}
+.semana h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;margin:4px 0 6px}
+.semana p{font-size:15.5px;margin:0;color:#4a3d2c}
+.dia{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.dia div{background:#1b140b;border:1px solid #3a2a12;border-radius:12px;padding:14px;text-align:center;font-size:15px;color:#f3e6c4}
+.dia b{display:block;color:var(--ouro);font-family:'Cormorant Garamond',Georgia,serif;font-size:22px}
+.foto{width:100%;border-radius:12px;display:block;margin:18px 0}
+.preco{background:#fff;border:2px solid var(--ouro2);border-radius:18px;padding:28px 22px;text-align:center;box-shadow:0 10px 30px rgba(154,106,28,.12)}
+.preco .valor{font-size:52px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px}
+.preco .valor small{font-size:22px;font-weight:600}
+.preco ul{list-style:none;text-align:left;margin:18px 0 22px}
+.preco li{padding:8px 0 8px 28px;position:relative;font-size:16px}
+.preco li:before{content:"✓";position:absolute;left:2px;color:var(--ouro3);font-weight:800}
+.garantia{display:flex;gap:16px;align-items:center;background:#fff;border-radius:14px;padding:18px;border:1px solid #ead9ad}
+.garantia .ico{font-size:38px}
+.garantia p{margin:0;font-size:15.5px}
+details{background:#fff;border:1px solid #ead9ad;border-radius:12px;padding:16px 18px;margin-bottom:10px}
+summary{font-weight:600;cursor:pointer;font-size:16.5px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";flex:none;color:var(--ouro3);font-weight:800}
+details[open] summary:after{content:"–"}
+details p{margin:10px 0 0;font-size:15.5px;color:#4a3d2c}
+.carta{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:22px;line-height:1.4}
+.assin{font-family:'Cormorant Garamond',Georgia,serif;font-size:30px;font-style:italic;color:var(--ouro3)}
+footer{background:#070503;color:#8a7a5c;text-align:center;font-size:12.5px;padding:28px 22px 90px}
+.fixo{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(15,12,8,.94);backdrop-filter:blur(6px);display:none;z-index:9}
+.fixo .btn{font-size:16px;padding:14px}
+.fixo.on{display:block}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="chip"><img class="av" src="img/aureon.jpg" alt="Aureon" style="width:34px;height:34px;flex:none;border-width:1px;box-shadow:none"><span>com <b style="color:#f3e6c4">Aureon</b> · @oaureon</span></div>
+    <div class="selo">Desafio de 21 dias</div>
+    <h1>Tua era de ouro<br>começa agora</h1>
+    <p>10 minutos por dia com Deus para começar 2027 do jeito certo.</p>
+    <img class="capa" src="img/capa.jpg" alt="Capa do ebook Era de Ouro com Aureon">
+    <a class="btn" href="https://pay.cakto.com.br/3c8ma95_1592569">QUERO COMEÇAR MEUS 21 DIAS</a>
+    <div class="sub" style="color:#a08a62">Ebook digital · acesso imediato no teu e-mail</div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="selo">Pra quem é</div>
+    <h2>Ano novo não muda nada sozinho</h2>
+    <p>O que muda é o que tu faz com os primeiros dias dele. Esse desafio é pra ti se:</p>
+    <ul class="lista">
+      <li>Tu chegou no fim do ano cansado, querendo recomeçar</li>
+      <li>Tu sabe que precisa de Deus mais perto, mas não sabe por onde começar</li>
+      <li>Tu começa a ler a Bíblia empolgado e para no meio</li>
+      <li>Tu quer leveza pra soltar 2026 e direção pra construir 2027</li>
+    </ul>
+  </div>
+</section>
+
+<section class="escuro">
+  <div class="wrap">
+    <div class="selo">Como funciona</div>
+    <h2>Um dia por vez. 10 minutos.</h2>
+    <p>Sem complicação. Cada dia tem quatro partes, no mesmo jeito dos vídeos do Aureon:</p>
+    <div class="dia">
+      <div><b>Versículo</b>pra guardar no coração</div>
+      <div><b>Reflexão</b>curta e direta</div>
+      <div><b>Tarefa</b>prática, pra fazer hoje</div>
+      <div><b>Oração</b>pronta pra te guiar</div>
+    </div>
+    <img class="foto" src="img/paginas.jpg" alt="Páginas do Dia 1 do ebook">
+    <p style="text-align:center;font-size:15px">Feito pra ler no celular, com espaço pras tuas anotações.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="selo">O caminho</div>
+    <h2>3 semanas, 3 viradas</h2>
+    <div class="semana"><div class="n">Semana 1 · Dias 1 a 7</div><h3>Soltar 2026</h3><p>Agradecer, perdoar e largar o peso que não vai junto contigo pro ano novo.</p></div>
+    <div class="semana"><div class="n">Semana 2 · Dias 8 a 14</div><h3>Arrumar a casa por dentro</h3><p>Pensamentos, palavras, paz e família: ordem no lugar onde ninguém vê, mas onde tudo começa.</p></div>
+    <div class="semana"><div class="n">Semana 3 · Dias 15 a 21</div><h3>Construir 2027</h3><p>Escrever a visão, dar os primeiros passos e entregar o ano nas mãos de Deus.</p></div>
+    <a class="btn" href="https://pay.cakto.com.br/3c8ma95_1592569" style="margin-top:22px">COMEÇAR AGORA</a>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="selo">O que tu recebe</div>
+    <h2>Tudo pra chegar no dia 21</h2>
+    <ul class="lista">
+      <li>Ebook com os 21 dias completos (52 páginas)</li>
+      <li>Página "Meu caminho de 21 dias" pra marcar o teu progresso</li>
+      <li>Página "Minha visão de 2027" pra escrever os teus planos</li>
+      <li>"Meu compromisso" pra assinar no final</li>
+      <li>Acesso pra sempre, no celular ou no computador</li>
+    </ul>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="preco" id="preco">
+      <div class="selo">Era de Ouro com Aureon</div>
+      <div class="valor">R$ 27<small>,90</small></div>
+      <div style="font-size:14px;color:#7a6a55">pagamento único · Pix ou cartão</div>
+      <ul>
+        <li>21 dias com Deus, 10 minutos por dia</li>
+        <li>Começa quando tu quiser</li>
+        <li>Acesso imediato no teu e-mail</li>
+      </ul>
+      <a class="btn" href="https://pay.cakto.com.br/3c8ma95_1592569">QUERO MINHA ERA DE OURO</a>
+      <div class="sub">🔒 Compra segura pela Cakto</div>
+    </div>
+    <div class="garantia" style="margin-top:16px">
+      <div class="ico">🛡️</div>
+      <p><b>Garantia de 7 dias.</b> Se não gostar, é só pedir o reembolso dentro de 7 dias e tu recebe o teu dinheiro de volta.</p>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="selo">Dúvidas</div>
+    <h2>Perguntas frequentes</h2>
+    <details><summary>Como eu recebo?</summary><p>Na hora, no teu e-mail, logo depois da confirmação do pagamento. Se não aparecer, confere a caixa de spam ou promoções.</p></details>
+    <details><summary>É livro físico?</summary><p>Não. É um ebook (PDF) feito pra ler no celular, mas tu também pode abrir no computador ou imprimir.</p></details>
+    <details><summary>Preciso começar no dia 1º de janeiro?</summary><p>Não. Tu começa quando quiser. São 21 dias seguidos a partir do teu primeiro dia.</p></details>
+    <details><summary>E se eu perder um dia?</summary><p>Continua no seguinte. Não precisa recomeçar. O importante é chegar no 21.</p></details>
+    <details><summary>Preciso ser de alguma igreja?</summary><p>Não. É pra qualquer pessoa que quer começar o ano mais perto de Deus.</p></details>
+  </div>
+</section>
+
+<section class="escuro">
+  <div class="wrap" style="text-align:center">
+    <img class="av" src="img/aureon.jpg" alt="Aureon" style="width:112px;height:112px;margin:0 auto 22px;display:block">
+    <p class="carta" style="color:#f3e6c4">"Muita gente começa. Pouca gente termina. Eu quero caminhar contigo até o dia 21."</p>
+    <div class="assin" style="color:var(--ouro);margin:6px 0 26px">Aureon</div>
+    <a class="btn" href="https://pay.cakto.com.br/3c8ma95_1592569">COMEÇAR MEUS 21 DIAS</a>
+    <div class="sub" style="color:#a08a62">R$ 27,90 · acesso imediato · garantia de 7 dias</div>
+  </div>
+</section>
+
+<footer>
+  Era de Ouro com Aureon · <a href="https://www.instagram.com/oaureon/" style="color:#c9962e">@oaureon</a><br>
+  Conteúdo de fé e devoção. Não substitui acompanhamento profissional de nenhum tipo.
+</footer>
+
+<div class="fixo" id="fixo"><a class="btn" href="https://pay.cakto.com.br/3c8ma95_1592569">COMEÇAR MEUS 21 DIAS · R$ 27,90</a></div>
+<script>
+const f=document.getElementById('fixo'),p=document.getElementById('preco');
+addEventListener('scroll',()=>{const r=p.getBoundingClientRect();f.classList.toggle('on',scrollY>520&&(r.top>innerHeight||r.bottom<0))},{passive:true});
+</script>
+</body>
+</html>
